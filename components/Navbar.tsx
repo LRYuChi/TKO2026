@@ -1,128 +1,150 @@
 import React, { useState, useEffect } from 'react';
-import { Menu, X } from 'lucide-react';
+import { Menu, X, ArrowUpRight } from 'lucide-react';
+import { KendamaMarkIcon } from './BrandMotifs';
 
 const Navbar: React.FC = () => {
   const [isOpen, setIsOpen] = useState(false);
   const [isScrolled, setIsScrolled] = useState(false);
 
-  // Logo 圖片連結
-  const LOGO_SRC = "https://lh3.googleusercontent.com/d/17pdbWsG9ZXzfpXo-UmR04dmvrc4pQy6M"; 
-
   useEffect(() => {
     const handleScroll = () => {
-      setIsScrolled(window.scrollY > 50);
+      setIsScrolled(window.scrollY > 32);
     };
-    window.addEventListener('scroll', handleScroll);
+    window.addEventListener('scroll', handleScroll, { passive: true });
     return () => window.removeEventListener('scroll', handleScroll);
   }, []);
 
   const scrollToSection = (e: React.MouseEvent<HTMLAnchorElement>, id: string) => {
-    e.preventDefault(); 
+    e.preventDefault();
     const element = document.getElementById(id);
     if (element) {
       element.scrollIntoView({ behavior: 'smooth' });
     }
-    setIsOpen(false); 
+    setIsOpen(false);
   };
 
   const navLinks = [
-    { name: '活動介紹', id: 'details' },
-    { name: '報名資訊', id: 'registration' },
-    { name: '賽制規則', id: 'rules' },
-    { name: '活動賽程', id: 'schedule' },
+    { name: '活動內容', en: 'Categories', id: 'details' },
+    { name: '報名資訊', en: 'Register', id: 'registration' },
+    { name: '賽制規則', en: 'Rules', id: 'rules' },
+    { name: '活動賽程', en: 'Schedule', id: 'schedule' },
   ];
 
   return (
-    <nav className={`fixed w-full z-50 transition-all duration-300 ${isScrolled ? 'bg-tko-black/95 backdrop-blur-md shadow-md py-2 border-b border-white/10' : 'bg-transparent py-4 md:py-6'}`}>
+    <header
+      className={`fixed top-0 inset-x-0 z-50 transition-all duration-300 ${
+        isScrolled
+          ? 'bg-tko-ivory/95 backdrop-blur-md border-b border-tko-foil/10 py-3 shadow-[0_4px_24px_-12px_rgba(17,17,14,0.1)]'
+          : 'bg-tko-ivory/70 backdrop-blur-sm border-b border-tko-foil/5 py-4'
+      }`}
+    >
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        {/* 將 h-16 改為 min-h，讓較大的 Logo 不會被裁切 */}
-        <div className="flex justify-between items-center min-h-[64px]">
-          <div className="flex-shrink-0 flex items-center gap-3 md:gap-4 cursor-pointer" onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}>
-            
-            {/* Logo Image - 加大尺寸 */}
-            <img 
-                src={LOGO_SRC} 
-                alt="TAIWAN KENDAMA OPEN" 
-                className="h-20 md:h-28 w-auto object-contain drop-shadow-md"
-                onError={(e) => {
-                    e.currentTarget.style.display = 'none';
-                }}
-            />
-
-            {/* Restored Text Logo - 保留並顯示文字 */}
-            <div className="flex flex-col justify-center">
-                 <span className={`font-heading font-bold text-xl md:text-3xl tracking-tighter leading-none text-white`}>
-                  TAIWAN <span className="text-tko-yellow">KENDAMA</span> OPEN
-                </span>
-                <span className="text-[10px] md:text-xs font-bold tracking-[0.2em] text-gray-400 uppercase hidden sm:block">
-                    Official Event 2026
-                </span>
+        <div className="flex justify-between items-center">
+          {/* 2027 Brand Lockup */}
+          <a
+            href="#top"
+            onClick={(e) => {
+              e.preventDefault();
+              window.scrollTo({ top: 0, behavior: 'smooth' });
+            }}
+            className="flex items-center gap-3.5 group focus:outline-none"
+            aria-label="2027 Taiwan Kendama Open Home"
+          >
+            <div className="flex items-center justify-center bg-tko-lemon px-2.5 py-2 border border-tko-foil/15 group-hover:bg-tko-foil group-hover:text-tko-lemon transition-colors duration-200">
+              <KendamaMarkIcon className="h-4 w-auto" />
             </div>
 
-          </div>
+            <div className="flex items-baseline gap-2">
+              <span className="font-display font-extralight text-2xl sm:text-3xl tracking-tight text-tko-foil leading-none">
+                2027
+              </span>
+              <div className="flex flex-col leading-none">
+                <span className="font-heading font-extrabold text-lg sm:text-xl tracking-tight text-tko-foil">
+                  TAIWAN{' '}
+                  <span className="text-tko-amber">KENDAMA OPEN</span>
+                </span>
+                <span className="text-[10px] font-medium tracking-[0.22em] text-tko-muted mt-0.5">
+                  臺灣劍玉公開賽 · KAOHSIUNG
+                </span>
+              </div>
+            </div>
+          </a>
 
-          {/* Desktop Menu */}
-          <div className="hidden md:flex space-x-8 items-center">
+          {/* Desktop Navigation */}
+          <nav className="hidden md:flex items-center gap-8" aria-label="主要導覽">
             {navLinks.map((link) => (
               <a
-                key={link.name}
+                key={link.id}
                 href={`#${link.id}`}
                 onClick={(e) => scrollToSection(e, link.id)}
-                className={`text-sm font-bold tracking-widest uppercase transition-colors duration-200 hover:text-tko-yellow ${
-                  isScrolled ? 'text-gray-300' : 'text-white/90'
-                }`}
+                className="group relative py-1 text-sm font-semibold tracking-wider text-tko-ink/80 hover:text-tko-foil transition-colors"
               >
-                {link.name}
+                <span>{link.name}</span>
+                <span className="absolute left-0 bottom-0 h-[2px] w-0 bg-tko-amber group-hover:w-full transition-all duration-200" />
               </a>
             ))}
+
             <a
+              id="nav-register-btn"
               href="#registration"
               onClick={(e) => scrollToSection(e, 'registration')}
-              className="px-6 py-2 bg-tko-green hover:bg-green-700 text-white text-sm font-bold tracking-widest uppercase skew-x-[-10deg] transition-all transform hover:translate-y-[-2px] border-l-4 border-tko-yellow"
+              className="inline-flex items-center gap-2 px-5 py-2.5 bg-tko-foil text-tko-ivory text-sm font-bold tracking-widest hover:bg-tko-lemon hover:text-tko-foil border border-tko-foil transition-colors duration-200"
             >
-              <span className="block skew-x-[10deg]">立即報名</span>
+              <span>立即報名</span>
+              <ArrowUpRight className="w-4 h-4" />
             </a>
-          </div>
+          </nav>
 
-          {/* Mobile Menu Button */}
-          <div className="md:hidden flex items-center">
-            <button
-              onClick={() => setIsOpen(!isOpen)}
-              className={`p-2 rounded-md ${isScrolled ? 'text-white' : 'text-white'}`}
-            >
-              {isOpen ? <X size={28} /> : <Menu size={28} />}
-            </button>
-          </div>
+          {/* Mobile Menu Toggle */}
+          <button
+            id="mobile-menu-toggle"
+            type="button"
+            onClick={() => setIsOpen(!isOpen)}
+            className="md:hidden p-2 text-tko-foil hover:bg-tko-lemon/50 transition-colors"
+            aria-label={isOpen ? '關閉選單' : '開啟選單'}
+            aria-expanded={isOpen}
+          >
+            {isOpen ? <X size={26} /> : <Menu size={26} />}
+          </button>
         </div>
       </div>
 
-      {/* Mobile Menu Panel */}
+      {/* Mobile Drawer */}
       {isOpen && (
-        <div className="md:hidden bg-tko-black absolute w-full shadow-xl border-t border-gray-800">
-          <div className="px-4 pt-4 pb-6 space-y-2">
-            {navLinks.map((link) => (
+        <div className="md:hidden bg-tko-ivory border-t border-tko-foil/10 shadow-xl animate-fade-in">
+          <div className="px-4 pt-3 pb-6 space-y-1">
+            {navLinks.map((link, idx) => (
               <a
-                key={link.name}
+                key={link.id}
                 href={`#${link.id}`}
                 onClick={(e) => scrollToSection(e, link.id)}
-                className="block px-3 py-4 text-base font-bold text-gray-300 hover:text-tko-yellow hover:bg-white/5 border-b border-white/5 last:border-0"
+                className="flex items-center justify-between px-3 py-3.5 text-base font-semibold text-tko-ink hover:bg-tko-lemon/40 border-b border-tko-foil/10 last:border-0 transition-colors"
               >
-                {link.name}
+                <span className="flex items-center gap-3">
+                  <span className="font-mono text-xs text-tko-amber">
+                    0{idx + 1}
+                  </span>
+                  <span>{link.name}</span>
+                </span>
+                <span className="font-mono text-xs uppercase tracking-widest text-tko-muted">
+                  {link.en}
+                </span>
               </a>
             ))}
             <div className="pt-4">
-               <a
+              <a
                 href="#registration"
                 onClick={(e) => scrollToSection(e, 'registration')}
-                className="block w-full text-center px-5 py-4 bg-tko-green text-white text-base font-bold hover:bg-green-700 uppercase tracking-widest"
+                className="flex items-center justify-center gap-2 w-full px-5 py-3.5 bg-tko-foil text-tko-lemon font-bold text-base tracking-widest hover:bg-tko-amber hover:text-white transition-colors"
               >
-                立即報名
+                <span>立即報名 REGISTER</span>
+                <ArrowUpRight className="w-4 h-4" />
               </a>
             </div>
           </div>
         </div>
       )}
-    </nav>
+    </header>
   );
 };
 
