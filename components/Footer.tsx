@@ -1,47 +1,121 @@
 import React from 'react';
-import { Facebook, Instagram, Mail } from 'lucide-react';
+import { Facebook, Instagram, Mail, ArrowUp } from 'lucide-react';
+import { KendamaMarkIcon, KineticSwooshMark } from './BrandMotifs';
 
 const Footer: React.FC = () => {
-  // 同步更新 Footer 的 Logo
-  const LOGO_SRC = "https://lh3.googleusercontent.com/d/17pdbWsG9ZXzfpXo-UmR04dmvrc4pQy6M"; 
+  const scrollToTop = () => {
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
 
   return (
-    <footer className="bg-black text-white py-16 border-t border-white/10">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="flex flex-col md:flex-row justify-between items-center gap-8">
-          <div className="text-center md:text-left flex flex-col items-center md:items-start gap-4">
-            
-            {/* Footer Logo Image */}
-            <img 
-                src={LOGO_SRC} 
-                alt="TKO Logo" 
-                className="h-12 w-auto opacity-80 hover:opacity-100 transition-opacity"
-                onError={(e) => {
-                   e.currentTarget.style.display = 'none';
-                   // 如果圖片掛了，顯示下方的文字標題
-                   const textTitle = document.getElementById('footer-text-title');
-                   if (textTitle) textTitle.style.display = 'block';
-                }}
-            />
-            
-            {/* Fallback Text */}
-            <div id="footer-text-title" className="hidden">
-                 <h3 className="text-3xl font-heading font-bold mb-2 tracking-tighter">TKO <span className="text-tko-yellow">2026</span></h3>
+    <footer className="foil-surface text-tko-ivory relative overflow-hidden">
+      {/* Signature 2027 Sunlit Lemon Top Band */}
+      <div className="bg-tko-lemon text-tko-foil py-5 border-y border-tko-foil/15">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-4">
+          <div className="flex items-center gap-4">
+            <KineticSwooshMark className="w-24 h-6 text-white shrink-0" />
+            <span className="font-heading font-bold text-lg sm:text-xl tracking-[0.14em] text-tko-amber-dark uppercase">
+              YOU&apos;RE INVITED · COME JOIN US IN KAOHSIUNG
+            </span>
+          </div>
+          <span className="font-mono text-xs font-bold tracking-[0.2em] uppercase text-tko-foil">
+            2027.03.27 — 03.28
+          </span>
+        </div>
+      </div>
+
+      {/* Main Black Foil Colophon */}
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16">
+        <div className="grid grid-cols-1 md:grid-cols-12 gap-10 pb-12 border-b border-white/10">
+          {/* Brand Column */}
+          <div className="md:col-span-5">
+            <div className="flex items-center gap-3.5 mb-5">
+              <div className="bg-tko-lemon text-tko-foil px-2.5 py-2">
+                <KendamaMarkIcon className="h-4 w-auto" />
+              </div>
+              <div className="flex items-baseline gap-2">
+                <span className="font-display font-extralight text-3xl text-white leading-none">
+                  2027
+                </span>
+                <span className="font-heading font-extrabold text-xl tracking-tight text-white">
+                  TAIWAN <span className="text-tko-lemon">KENDAMA OPEN</span>
+                </span>
+              </div>
+            </div>
+            <p className="text-sm text-tko-ivory/65 leading-relaxed max-w-sm">
+              2027 臺灣劍玉公開賽官方活動頁面。凝聚台灣與國際劍玉社群，邀請所有熱愛劍玉的玩家在高雄見面。
+            </p>
+          </div>
+
+          {/* Organizers Column (Directly from 2027 flyer) */}
+          <div className="md:col-span-4 space-y-4">
+            <div>
+              <div className="font-mono text-[11px] font-bold tracking-[0.2em] uppercase text-tko-lemon mb-1">
+                ORGANIZER · 主辦單位
+              </div>
+              <div className="font-heading font-bold text-lg tracking-wider text-white">
+                SOUTH KENDAMA
+              </div>
+            </div>
+            <div>
+              <div className="font-mono text-[11px] font-bold tracking-[0.2em] uppercase text-tko-amber mb-1">
+                CO-ORGANIZER · 協辦單位
+              </div>
+              <div className="font-heading font-bold text-lg tracking-wider text-white">
+                CENTRAL KENDAMA
+              </div>
+            </div>
+          </div>
+
+          {/* Connect & Back to Top */}
+          <div className="md:col-span-3 flex flex-col justify-between md:items-end gap-6">
+            <div>
+              <div className="font-mono text-[11px] font-bold tracking-[0.2em] uppercase text-white/50 mb-3 md:text-right">
+                FOLLOW US
+              </div>
+              <div className="flex items-center gap-3">
+                <a
+                  href="#"
+                  aria-label="Instagram"
+                  className="w-10 h-10 border border-white/15 flex items-center justify-center text-white/75 hover:bg-tko-lemon hover:text-tko-foil hover:border-tko-lemon transition-colors"
+                >
+                  <Instagram size={18} />
+                </a>
+                <a
+                  href="#"
+                  aria-label="Facebook"
+                  className="w-10 h-10 border border-white/15 flex items-center justify-center text-white/75 hover:bg-tko-lemon hover:text-tko-foil hover:border-tko-lemon transition-colors"
+                >
+                  <Facebook size={18} />
+                </a>
+                <a
+                  href="#"
+                  aria-label="Email"
+                  className="w-10 h-10 border border-white/15 flex items-center justify-center text-white/75 hover:bg-tko-amber hover:text-white hover:border-tko-amber transition-colors"
+                >
+                  <Mail size={18} />
+                </a>
+              </div>
             </div>
 
-            <p className="text-sm text-gray-500 font-mono tracking-widest uppercase">Taiwan Kendama Open Official Page</p>
+            <button
+              id="back-to-top-btn"
+              type="button"
+              onClick={scrollToTop}
+              className="inline-flex items-center gap-2 font-mono text-xs uppercase tracking-[0.2em] text-white/60 hover:text-tko-lemon transition-colors self-start md:self-end"
+            >
+              <span>BACK TO TOP</span>
+              <ArrowUp className="w-3.5 h-3.5" />
+            </button>
           </div>
-          
-          <div className="flex gap-8">
-            <a href="#" className="text-gray-500 hover:text-tko-yellow transition-colors"><Instagram size={28} /></a>
-            <a href="#" className="text-gray-500 hover:text-white transition-colors"><Facebook size={28} /></a>
-            <a href="#" className="text-gray-500 hover:text-tko-green transition-colors"><Mail size={28} /></a>
-          </div>
+        </div>
 
-          <div className="text-center md:text-right text-sm text-gray-600 font-mono">
-            <p>&copy; 2026 Taiwan Kendama Open.</p>
-            <p className="mt-1">All rights reserved.</p>
-          </div>
+        {/* Bottom Copyright Row */}
+        <div className="pt-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs font-mono text-white/45">
+          <p>&copy; 2027 Taiwan Kendama Open. All rights reserved.</p>
+          <p className="tracking-widest uppercase">
+            KAOHSIUNG, TAIWAN · MARCH 27–28, 2027
+          </p>
         </div>
       </div>
     </footer>

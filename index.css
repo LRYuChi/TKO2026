@@ -1,0 +1,230 @@
+/* ==========================================================================
+   2027 TAIWAN KENDAMA OPEN — Editorial Mineral Paper & Black Foil Design System
+   Inspired by the 2027 Print Invitation Key Visual
+   ========================================================================== */
+
+:root {
+  --tko-ivory: #FAF9F4;
+  --tko-paper: #F3F1E6;
+  --tko-white: #FFFFFF;
+  --tko-lemon: #EEEC65;
+  --tko-lemon-soft: #F7F5A6;
+  --tko-lemon-pale: #FBFBE0;
+  --tko-lemon-deep: #DDD83E;
+  --tko-amber: #DF7E1A;
+  --tko-amber-dark: #B8610D;
+  --tko-foil: #11110E;
+  --tko-foil-soft: #1C1C18;
+  --tko-ink: #1F1E1A;
+  --tko-muted: #5F5D52;
+  --tko-rule: rgba(17, 17, 14, 0.12);
+}
+
+html,
+body {
+  font-family: 'IBM Plex Sans TC', sans-serif;
+  background-color: var(--tko-ivory);
+  color: var(--tko-ink);
+  overflow-x: hidden;
+}
+
+/* Subtle Mineral Paper Grain Overlay (echoing 細紋映畫 礦物壓紋 240g) */
+.paper-grain {
+  position: relative;
+}
+
+.paper-grain::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 1;
+  opacity: 0.032;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  background-size: 180px 180px;
+}
+
+/* Black Foil Subtle Metallic Sheen (echoing 燙黑 finish) */
+.foil-surface {
+  background: radial-gradient(120% 90% at 15% 0%, #24241E 0%, #141411 52%, #0D0D0A 100%);
+}
+
+.foil-text-sheen {
+  color: var(--tko-foil);
+  text-shadow: 0 1px 0 rgba(255, 255, 255, 0.35);
+}
+
+/* Signature 2027 Lemon-to-Ivory Gradient (from back/outer cover of card) */
+.tko-sun-gradient {
+  background: linear-gradient(180deg, #EEEC65 0%, #F4F292 48%, #FAF9F4 100%);
+}
+
+.tko-sun-gradient-up {
+  background: linear-gradient(0deg, #EEEC65 0%, #F5F39A 55%, #FAF9F4 100%);
+}
+
+/* Horizontal Stripe Fill matching the 2027 front cover discs */
+.striped-lemon-fill {
+  background-image: repeating-linear-gradient(
+    to bottom,
+    #EEEC65 0px,
+    #EEEC65 5px,
+    #FAF9F4 5px,
+    #FAF9F4 11px
+  );
+}
+
+.striped-lemon-fine {
+  background-image: repeating-linear-gradient(
+    to bottom,
+    #EEEC65 0px,
+    #EEEC65 3.5px,
+    #FFFFFF 3.5px,
+    #FFFFFF 8px
+  );
+}
+
+/* Vertical editorial typography */
+.writing-vertical-rl {
+  writing-mode: vertical-rl;
+  text-orientation: mixed;
+}
+
+/* Custom Scrollbar */
+::-webkit-scrollbar {
+  width: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: #FAF9F4;
+}
+
+::-webkit-scrollbar-thumb {
+  background: #C7C4B4;
+  border-radius: 4px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: #DF7E1A;
+}
+
+/* Tactile Print Fold Line (壓線) */
+.fold-crease {
+  position: relative;
+}
+
+.fold-crease::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 50%;
+  height: 1px;
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    rgba(17, 17, 14, 0.14) 15%,
+    rgba(17, 17, 14, 0.14) 85%,
+    transparent 100%
+  );
+  pointer-events: none;
+}
+
+/* Tactile Ticket Perforation Divider */
+.ticket-divider {
+  background-image: linear-gradient(to right, rgba(17, 17, 14, 0.22) 50%, transparent 50%);
+  background-size: 10px 1px;
+  background-repeat: repeat-x;
+  height: 1px;
+}
+
+.ticket-divider-light {
+  background-image: linear-gradient(to right, rgba(250, 249, 244, 0.28) 50%, transparent 50%);
+  background-size: 10px 1px;
+  background-repeat: repeat-x;
+  height: 1px;
+}
+
+/* Interactive 3D Invitation Card Flip */
+.perspective-1200 {
+  perspective: 1200px;
+}
+
+.card-3d-inner {
+  transform-style: preserve-3d;
+  transition: transform 0.75s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.card-3d-inner.is-flipped {
+  transform: rotateY(180deg);
+}
+
+.card-face {
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+}
+
+.card-face-back {
+  transform: rotateY(180deg);
+}
+
+/* Subtle Entrance & Ambient Motion */
+@keyframes fadeSlideUp {
+  from {
+    opacity: 0;
+    transform: translateY(18px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes rippleBreath {
+  0%,
+  100% {
+    transform: scale(1);
+    opacity: 0.72;
+  }
+  50% {
+    transform: scale(1.03);
+    opacity: 0.95;
+  }
+}
+
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.animate-fade-slide-up {
+  animation: fadeSlideUp 0.7s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.animate-fade-in {
+  animation: fadeIn 0.35s ease-out forwards;
+}
+
+.animate-ripple-breath {
+  animation: rippleBreath 8s ease-in-out infinite;
+}
+
+/* Crisp Editorial Shadow for Paper Cards */
+.paper-shadow {
+  box-shadow:
+    0 1px 2px rgba(17, 17, 14, 0.04),
+    0 12px 32px -12px rgba(17, 17, 14, 0.09);
+}
+
+.invitation-shadow {
+  box-shadow:
+    0 2px 6px rgba(17, 17, 14, 0.06),
+    0 24px 48px -16px rgba(17, 17, 14, 0.18),
+    0 0 0 1px rgba(17, 17, 14, 0.06);
+}
