@@ -1,5 +1,5 @@
 import React from 'react';
-import { Target, Zap, Crown, Flame, Award, Users, ArrowUpRight } from 'lucide-react';
+import { Target, Zap, Flame, Award, Users, ArrowUpRight } from 'lucide-react';
 import { ConcentricRipples, KineticSwooshMark } from './BrandMotifs';
 
 const EventDetails: React.FC = () => {
@@ -24,15 +24,6 @@ const EventDetails: React.FC = () => {
     },
     {
       num: '03',
-      title: 'Ken Game',
-      en: 'OPEN BATTLE',
-      desc: '策略、心理戰與招式庫深度的正面較量。',
-      groups: ['公開賽'],
-      icon: <Crown className="w-5 h-5" />,
-      badgeBg: 'bg-tko-foil text-tko-lemon',
-    },
-    {
-      num: '04',
       title: 'Freestyle',
       en: 'FREESTYLE BATTLE',
       desc: '個人風格、流暢度、難度與創意的極致展現。',
@@ -96,12 +87,12 @@ const EventDetails: React.FC = () => {
             </h2>
           </div>
           <p className="text-tko-muted text-base sm:text-lg max-w-xl leading-relaxed">
-            本次賽事涵蓋四大競技項目，無論是剛踏入劍玉世界的新手，或是身經百戰的資深好手，都有屬於你的對戰舞台。
+            本次賽事涵蓋三大競技項目，無論是剛踏入劍玉世界的新手，或是身經百戰的資深好手，都有屬於你的對戰舞台。
           </p>
         </div>
 
-        {/* 4 Category Editorial Cards */}
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-20">
+        {/* 3 Category Editorial Cards */}
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-20">
           {categories.map((cat) => (
             <article
               key={cat.num}

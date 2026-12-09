@@ -68,7 +68,7 @@ const Hero: React.FC = () => {
                   COME JOIN US
                 </div>
                 <p className="text-tko-muted text-base md:text-lg leading-relaxed max-w-xl">
-                  2027 年 3 月 27 日至 28 日，齊聚高雄。從速度賽、指定賽、Ken Game 到 Freestyle Battle，邀請全台與海內外玩家共襄盛舉。
+                  2027 年 3 月 27 日至 28 日，齊聚高雄。從速度賽、指定賽到 Freestyle Battle，邀請全台與海內外玩家共襄盛舉。
                 </p>
               </div>
 

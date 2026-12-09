@@ -1,10 +1,8 @@
 import React, { useState } from 'react';
 import {
   Play,
-  AlertCircle,
   Shield,
   Swords,
-  Crown,
   Flame,
   Zap,
   Target,
@@ -14,12 +12,11 @@ import {
 import { ConcentricRipples, KendamaMarkIcon } from './BrandMotifs';
 
 const RulesSection: React.FC = () => {
-  const [activeTab, setActiveTab] = useState<'novice' | 'advanced' | 'ken'>('novice');
+  const [activeTab, setActiveTab] = useState<'novice' | 'advanced'>('novice');
 
-  const tabs: Array<{ id: 'novice' | 'advanced' | 'ken'; label: string; en: string }> = [
+  const tabs: Array<{ id: 'novice' | 'advanced'; label: string; en: string }> = [
     { id: 'novice', label: '新手 / 初階組', en: 'Novice & Beginner' },
     { id: 'advanced', label: '進階 / 挑戰組', en: 'Advanced & Challenge' },
-    { id: 'ken', label: 'Ken Game', en: 'Open Battle' },
   ];
 
   const generalRules = [
@@ -91,7 +88,7 @@ const RulesSection: React.FC = () => {
           {/* Architectural Category Tabs */}
           <div className="flex justify-center mb-12">
             <div
-              className="inline-grid grid-cols-1 sm:grid-cols-3 w-full max-w-3xl bg-white border border-tko-foil/15 p-1.5 gap-1.5 paper-shadow"
+              className="inline-grid grid-cols-1 sm:grid-cols-2 w-full max-w-2xl bg-white border border-tko-foil/15 p-1.5 gap-1.5 paper-shadow"
               role="tablist"
               aria-label="組別賽制切換"
             >
@@ -131,7 +128,6 @@ const RulesSection: React.FC = () => {
           <div className="animate-fade-in min-h-[400px]" key={activeTab}>
             {activeTab === 'novice' && <NoviceRules />}
             {activeTab === 'advanced' && <AdvancedRules />}
-            {activeTab === 'ken' && <KenGameRules />}
           </div>
         </div>
       </section>
@@ -652,70 +648,6 @@ const AdvancedRules = () => (
           <TrickItem index={12} text="離轉兩圈 juggle 2tap juggle 止劍" isFinal />
           <TrickItem index={13} text="月面 - 月上月 1 2 3 - 收劍" isFinal />
         </ul>
-      </div>
-    </div>
-  </div>
-);
-
-const KenGameRules = () => (
-  <div className="max-w-5xl mx-auto bg-white p-8 sm:p-12 border border-tko-foil/15 paper-shadow">
-    <div className="flex items-center gap-4 pb-8 mb-8 border-b border-tko-foil/12">
-      <div className="w-12 h-12 bg-tko-foil text-tko-lemon flex items-center justify-center shrink-0">
-        <Crown className="w-6 h-6" />
-      </div>
-      <div>
-        <span className="font-mono text-[11px] font-bold uppercase tracking-[0.2em] text-tko-amber block">
-          OPEN TOURNAMENT
-        </span>
-        <h3 className="text-2xl sm:text-3xl font-bold text-tko-foil">
-          Ken Game 公開賽
-        </h3>
-      </div>
-    </div>
-
-    <div className="grid grid-cols-1 md:grid-cols-2 gap-10">
-      <div>
-        <h4 className="font-mono text-xs font-bold uppercase tracking-[0.2em] text-tko-muted pb-3 mb-5 border-b border-tko-foil/12">
-          BASIC FORMAT · 基本規則
-        </h4>
-        <ul className="space-y-4 text-base sm:text-lg text-tko-ink">
-          <li className="flex gap-3">
-            <span className="font-mono text-xs font-bold text-tko-amber-dark uppercase w-16 shrink-0 pt-1">
-              FORMAT
-            </span>
-            <span>1 v 1 樹狀圖對戰。</span>
-          </li>
-          <li className="flex gap-3">
-            <span className="font-mono text-xs font-bold text-tko-amber-dark uppercase w-16 shrink-0 pt-1">
-              START
-            </span>
-            <span>轉劍玉決定誰先出招。</span>
-          </li>
-          <li className="flex gap-3">
-            <span className="font-mono text-xs font-bold text-tko-amber-dark uppercase w-16 shrink-0 pt-1">
-              ATT/DEF
-            </span>
-            <span>每人有一次出招機會、兩次跟招機會。</span>
-          </li>
-        </ul>
-
-        <div className="mt-6 p-4 bg-tko-lemon/50 border border-tko-foil/15 font-bold text-tko-foil text-lg">
-          先拿到 &ldquo;K&rdquo;、&ldquo;E&rdquo;、&ldquo;N&rdquo; 三個字母的選手落敗。
-        </div>
-      </div>
-
-      <div className="bg-tko-ivory p-7 border-l-4 border-tko-amber">
-        <h4 className="font-heading font-bold text-tko-amber-dark mb-4 flex items-center gap-2.5 uppercase tracking-wider text-xl">
-          <AlertCircle className="w-6 h-6" />
-          <span>Prove it! Rule</span>
-        </h4>
-        <p className="text-base text-tko-ink leading-relaxed mb-4">
-          當 A 賽點時，B 兩次跟招皆失敗，B 可選擇喊{' '}
-          <strong className="text-tko-foil">&ldquo;Prove it!&rdquo;</strong>（限一次）或做第三次。
-        </p>
-        <p className="text-base text-tko-muted leading-relaxed">
-          若喊 &ldquo;Prove it!&rdquo;，A 須重做該招。A 成功則贏；A 失敗則無人失分，換 B 出招。
-        </p>
       </div>
     </div>
   </div>
