@@ -1,6 +1,6 @@
 import React from 'react';
 import { Facebook, Instagram, Mail, ArrowUp } from 'lucide-react';
-import { KendamaMarkIcon, KineticSwooshMark, TkoHeaderLockup } from './BrandMotifs';
+import { TkoBrandLogo, TkoHeaderLockup } from './BrandMotifs';
 
 const Footer: React.FC = () => {
   const scrollToTop = () => {
@@ -13,7 +13,7 @@ const Footer: React.FC = () => {
       <div className="bg-tko-lemon text-tko-foil py-5 border-y border-tko-foil/15">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-4">
           <div className="flex items-center gap-4">
-            <KineticSwooshMark className="w-28 h-auto text-tko-foil shrink-0" />
+            <TkoBrandLogo className="w-28 h-auto text-tko-foil shrink-0" />
             <span className="font-heading font-bold text-lg sm:text-xl tracking-[0.14em] text-tko-amber-dark uppercase">
               YOU&apos;RE INVITED · COME JOIN US IN KAOHSIUNG
             </span>
@@ -29,9 +29,9 @@ const Footer: React.FC = () => {
         <div className="grid grid-cols-1 md:grid-cols-12 gap-10 pb-12 border-b border-white/10">
           {/* Brand Column */}
           <div className="md:col-span-5">
-            <div className="flex items-center gap-3.5 mb-5">
-              <div className="bg-tko-lemon text-tko-foil px-2.5 py-2 shrink-0">
-                <KendamaMarkIcon className="h-4 w-auto" />
+            <div className="flex flex-wrap items-center gap-3.5 mb-5">
+              <div className="bg-tko-lemon text-tko-foil px-3 py-2 shrink-0">
+                <TkoBrandLogo className="h-4 w-auto" />
               </div>
               <TkoHeaderLockup className="h-7 sm:h-8 w-auto" tone="dark" />
             </div>

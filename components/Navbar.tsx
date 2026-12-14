@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { Menu, X, ArrowUpRight } from 'lucide-react';
-import { KendamaMarkIcon, TkoHeaderLockup } from './BrandMotifs';
+import { TkoBrandLogo, TkoHeaderLockup } from './BrandMotifs';
 
 const Navbar: React.FC = () => {
   const [isOpen, setIsOpen] = useState(false);
@@ -40,20 +40,20 @@ const Navbar: React.FC = () => {
     >
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="flex justify-between items-center">
-          {/* Authentic 2027 Brand Lockup from AI source */}
+          {/* Authentic 2027 TKO Primary Brand Logo + Wordmark */}
           <a
             href="#top"
             onClick={(e) => {
               e.preventDefault();
               window.scrollTo({ top: 0, behavior: 'smooth' });
             }}
-            className="flex items-center gap-3 group focus:outline-none"
+            className="flex items-center gap-2.5 sm:gap-3.5 group focus:outline-none min-w-0"
             aria-label="2027 Taiwan Kendama Open Home"
           >
-            <div className="flex items-center justify-center bg-tko-lemon px-2.5 py-2 border border-tko-foil/15 text-tko-foil group-hover:bg-tko-foil group-hover:text-tko-lemon transition-colors duration-200">
-              <KendamaMarkIcon className="h-4 w-auto" />
+            <div className="flex items-center justify-center bg-tko-lemon px-2.5 sm:px-3 py-2 border border-tko-foil/15 text-tko-foil group-hover:bg-tko-foil group-hover:text-tko-lemon transition-colors duration-200 shrink-0">
+              <TkoBrandLogo className="h-3.5 sm:h-4 w-auto" />
             </div>
-            <TkoHeaderLockup className="h-6 sm:h-7 w-auto" tone="light" />
+            <TkoHeaderLockup className="h-5 sm:h-7 w-auto" tone="light" />
           </a>
 
           {/* Desktop Navigation */}

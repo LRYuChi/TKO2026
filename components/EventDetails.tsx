@@ -1,6 +1,6 @@
 import React from 'react';
 import { Target, Zap, Flame, Award, Users, ArrowUpRight } from 'lucide-react';
-import { ConcentricRipples, KineticSwooshMark } from './BrandMotifs';
+import { ConcentricRipples, TkoBrandLogo } from './BrandMotifs';
 
 const EventDetails: React.FC = () => {
   const categories = [
@@ -166,7 +166,7 @@ const EventDetails: React.FC = () => {
               </div>
 
               <div className="mt-8 pt-6 border-t border-tko-foil/15 flex items-center justify-between">
-                <KineticSwooshMark className="w-36 h-auto text-tko-foil/90" />
+                <TkoBrandLogo className="w-36 h-auto text-tko-foil/90" />
                 <span className="font-mono text-xs font-bold tracking-widest uppercase text-tko-amber-dark flex items-center gap-1">
                   4 AWARDS <ArrowUpRight className="w-3.5 h-3.5" />
                 </span>

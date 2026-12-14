@@ -6,8 +6,8 @@ import stripedDiscsTopUrl from '../assets/tko-striped-discs-top.webp';
 import ripplesGlowUrl from '../assets/tko-ripples-glow.webp';
 
 /**
- * Authentic horizontal geometric Kendama emblem extracted directly from 2027TKO_給檔CS5.ai
- * (Two stacked right-facing cups + circular tama + vertical oval bar, matching the 80x110mm card)
+ * Secondary decorative geometric Kendama accent icon from 2027TKO_給檔CS5.ai
+ * (Note: Secondary visual motif only — use TkoBrandLogo for the primary tournament brand logo.)
  */
 export const KendamaMarkIcon: React.FC<{ className?: string }> = ({
   className = 'h-4 w-auto',
@@ -28,9 +28,10 @@ export const KendamaMarkIcon: React.FC<{ className?: string }> = ({
 );
 
 /**
- * Authentic kinetic kendama silhouette extracted directly from 2027TKO_給檔CS5.ai
+ * Official 2027 Taiwan Kendama Open (TKO) Primary Brand Logo
+ * Extracted directly from 2027TKO_給檔CS5.ai
  */
-export const KineticSwooshMark: React.FC<{
+export const TkoBrandLogo: React.FC<{
   className?: string;
   orientation?: 'horizontal' | 'vertical';
 }> = ({ className = 'w-44 h-auto', orientation = 'horizontal' }) => {
@@ -70,6 +71,8 @@ export const KineticSwooshMark: React.FC<{
     </svg>
   );
 };
+
+export const KineticSwooshMark = TkoBrandLogo;
 
 /**
  * Authentic 2027 Cover Title Lockup (Vertical hairline 2027 + bespoke wavy TAIWAN + KENDAMA OPEN)

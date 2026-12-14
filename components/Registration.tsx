@@ -1,6 +1,6 @@
 import React from 'react';
 import { Check, GraduationCap, Info } from 'lucide-react';
-import { KendamaMarkIcon } from './BrandMotifs';
+import { TkoBrandLogo } from './BrandMotifs';
 
 const Registration: React.FC = () => {
   return (
@@ -32,11 +32,11 @@ const Registration: React.FC = () => {
           {/* Pass 01: Standard Entry (Ivory White Paper) */}
           <div className="bg-white border border-tko-foil/15 p-8 flex flex-col justify-between paper-shadow hover:-translate-y-1 transition-transform duration-300">
             <div>
-              <div className="flex items-center justify-between mb-6">
+              <div className="flex items-center justify-between gap-3 mb-6">
                 <span className="font-mono text-xs font-bold tracking-[0.2em] uppercase text-tko-muted">
                   PASS 01 · ENTRY LEVEL
                 </span>
-                <KendamaMarkIcon className="h-4 w-auto text-tko-foil/40" />
+                <TkoBrandLogo className="h-3.5 w-auto text-tko-foil/40 shrink-0" />
               </div>
 
               <h3 className="text-2xl font-bold text-tko-foil mb-2">
@@ -141,11 +141,11 @@ const Registration: React.FC = () => {
           {/* Pass 03: Full Gear (Black Foil Obsidian Pass) */}
           <div className="foil-surface text-tko-ivory border border-tko-foil p-8 flex flex-col justify-between paper-shadow hover:-translate-y-1 transition-transform duration-300">
             <div>
-              <div className="flex items-center justify-between mb-6">
+              <div className="flex items-center justify-between gap-3 mb-6">
                 <span className="font-mono text-xs font-bold tracking-[0.2em] uppercase text-tko-lemon">
                   PASS 03 · FULL GEAR
                 </span>
-                <KendamaMarkIcon className="h-4 w-auto text-tko-lemon" />
+                <TkoBrandLogo className="h-3.5 w-auto text-tko-lemon shrink-0" />
               </div>
 
               <h3 className="text-2xl font-bold text-white mb-2">大全配</h3>
