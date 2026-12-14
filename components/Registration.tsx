@@ -36,7 +36,7 @@ const Registration: React.FC = () => {
                 <span className="font-mono text-xs font-bold tracking-[0.2em] uppercase text-tko-muted">
                   PASS 01 · ENTRY LEVEL
                 </span>
-                <KendamaMarkIcon className="h-3.5 w-auto text-tko-foil/35" />
+                <KendamaMarkIcon className="h-6 w-auto text-tko-foil/40" />
               </div>
 
               <h3 className="text-2xl font-bold text-tko-foil mb-2">
@@ -145,7 +145,7 @@ const Registration: React.FC = () => {
                 <span className="font-mono text-xs font-bold tracking-[0.2em] uppercase text-tko-lemon">
                   PASS 03 · FULL GEAR
                 </span>
-                <KendamaMarkIcon className="h-3.5 w-auto text-tko-lemon" />
+                <KendamaMarkIcon className="h-6 w-auto text-tko-lemon" />
               </div>
 
               <h3 className="text-2xl font-bold text-white mb-2">大全配</h3>

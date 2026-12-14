@@ -101,19 +101,21 @@ const Schedule: React.FC = () => {
             </h2>
           </div>
 
-          {/* 2027 Invitation Date Signature Badge (3 / MARCH 27/28) */}
-          <div className="flex items-center gap-5 bg-tko-lemon px-6 py-4 border border-tko-foil/15 self-start lg:self-auto paper-shadow">
-            <span className="font-display font-bold text-6xl leading-[0.8] text-white select-none">
+          {/* 2027 Invitation Date Signature Badge (3 / MARCH 27/28 matching AI inner spread) */}
+          <div className="flex items-center gap-4 bg-tko-lemon px-6 py-4 border border-tko-foil/15 self-start lg:self-auto paper-shadow">
+            <span className="font-display font-bold text-6xl leading-[0.78] text-white drop-shadow-[0_1px_2px_rgba(35,31,32,0.2)] select-none">
               3
             </span>
-            <div className="border-l border-tko-foil/15 pl-5">
+            <div className="border-l border-tko-amber-dark/40 pl-5">
               <div className="font-heading font-bold text-sm tracking-[0.18em] text-tko-amber-dark uppercase">
-                MARCH 2027
+                MARCH · 2027
               </div>
-              <div className="font-display font-bold text-3xl text-tko-foil leading-none mt-0.5">
-                27 / 28
+              <div className="font-display font-bold text-3xl text-tko-amber-dark leading-none mt-1 flex items-center gap-1.5">
+                <span>27</span>
+                <span className="inline-block w-[1.5px] h-7 bg-tko-amber-dark rotate-[28deg] mx-0.5" />
+                <span>28</span>
               </div>
-              <div className="flex items-center gap-1 text-xs font-semibold text-tko-foil/75 mt-1.5">
+              <div className="flex items-center gap-1 text-xs font-semibold text-tko-foil/85 mt-1.5">
                 <MapPin className="w-3.5 h-3.5 text-tko-amber-dark" />
                 <span>KAOHSIUNG, TAIWAN</span>
               </div>

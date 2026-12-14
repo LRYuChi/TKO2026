@@ -1,14 +1,11 @@
 import React, { useState } from 'react';
-import { ArrowRight, MapPin, RotateCw, ChevronDown } from 'lucide-react';
-import {
-  KendamaMarkIcon,
-  KineticSwooshMark,
-  StripedSunDiscs,
-  ConcentricRipples,
-} from './BrandMotifs';
+import { ArrowRight, BookOpen, ChevronDown, Maximize2, Layers } from 'lucide-react';
+import { StripedSunDiscs, TkoHeroLockup } from './BrandMotifs';
+import cardFrontUrl from '../assets/tko-card-front.webp';
+import cardInnerUrl from '../assets/tko-card-inner.webp';
 
 const Hero: React.FC = () => {
-  const [isCardFlipped, setIsCardFlipped] = useState(false);
+  const [cardView, setCardView] = useState<'front' | 'inner'>('front');
 
   const scrollToSection = (e: React.MouseEvent<HTMLAnchorElement>, id: string) => {
     e.preventDefault();
@@ -18,29 +15,44 @@ const Hero: React.FC = () => {
     }
   };
 
+  const toggleCard = () => {
+    setCardView((prev) => (prev === 'front' ? 'inner' : 'front'));
+  };
+
   return (
     <section
       id="top"
       className="relative min-h-[760px] lg:min-h-[min(100vh,920px)] flex flex-col justify-between overflow-hidden bg-tko-ivory paper-grain pt-20"
     >
-      {/* Signature 2027 Background: Concentric Striped Sun Discs radiating from top */}
-      <div className="absolute top-0 left-0 right-0 h-[280px] sm:h-[380px] lg:h-[620px] pointer-events-none z-0 overflow-hidden opacity-35 sm:opacity-55 lg:opacity-80">
-        <div className="w-full max-w-[1160px] mx-auto h-full translate-x-0 lg:translate-x-[12%]">
-          <StripedSunDiscs idPrefix="hero-bg-discs" className="w-full h-full" />
+      {/* Authentic 2027 Background: Luminous Striped Concentric Discs from original AI artwork */}
+      <div
+        className="absolute top-0 right-0 left-0 h-[360px] sm:h-[460px] lg:h-[660px] pointer-events-none z-0 overflow-hidden opacity-65 sm:opacity-75 lg:opacity-85"
+        style={{
+          WebkitMaskImage:
+            'linear-gradient(to left, rgba(0,0,0,1) 38%, rgba(0,0,0,0.45) 68%, rgba(0,0,0,0) 94%)',
+          maskImage:
+            'linear-gradient(to left, rgba(0,0,0,1) 38%, rgba(0,0,0,0.45) 68%, rgba(0,0,0,0) 94%)',
+        }}
+      >
+        <div className="w-full h-full flex justify-end">
+          <StripedSunDiscs
+            idPrefix="hero-bg-discs"
+            className="w-full lg:w-[88%] max-w-[1440px] h-full object-cover object-top"
+          />
         </div>
         {/* Soft fade into ivory paper */}
-        <div className="absolute inset-x-0 bottom-0 h-36 lg:h-44 bg-gradient-to-t from-tko-ivory via-tko-ivory/80 to-transparent" />
+        <div className="absolute inset-x-0 bottom-0 h-44 lg:h-56 bg-gradient-to-t from-tko-ivory via-tko-ivory/85 to-transparent" />
       </div>
 
       {/* Main Editorial Hero Content */}
       <div className="relative z-10 flex-grow flex items-center">
-        <div className="max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-12 md:py-16 lg:py-16">
+        <div className="max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-12 md:py-16">
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-10 items-center">
-            {/* Left Column: 2027 Editorial Typography & CTA */}
-            <div className="lg:col-span-7 animate-fade-slide-up">
+            {/* Left Column: Authentic 2027 Key Visual Wordmark & CTA */}
+            <div className="lg:col-span-6 animate-fade-slide-up">
               {/* Invitation Eyebrow */}
               <div className="flex items-center gap-3 mb-6">
-                <span className="font-heading font-bold text-sm md:text-base tracking-[0.26em] uppercase text-tko-amber-dark">
+                <span className="font-heading font-bold text-sm md:text-base tracking-[0.26em] uppercase text-tko-amber">
                   YOU&apos;RE INVITED
                 </span>
                 <span className="h-[1px] w-10 bg-tko-foil/25" />
@@ -49,17 +61,10 @@ const Hero: React.FC = () => {
                 </span>
               </div>
 
-              {/* Monumental 2027 Title Lockup matching the flyer's thin 2027 + heavy foil TAIWAN + amber KENDAMA OPEN */}
-              <h1 className="mb-6">
-                <span className="block font-display font-extralight text-6xl sm:text-7xl md:text-8xl tracking-[-0.02em] leading-[0.88] text-tko-foil">
-                  2027
-                </span>
-                <span className="block font-heading font-extrabold text-6xl sm:text-7xl md:text-[5.75rem] tracking-[-0.03em] leading-[0.9] text-tko-foil foil-text-sheen mt-1">
-                  TAIWAN
-                </span>
-                <span className="block font-heading font-bold text-4xl sm:text-5xl md:text-6xl tracking-[0.04em] leading-[1.02] text-tko-amber mt-1">
-                  KENDAMA OPEN
-                </span>
+              {/* Authentic 2027 Bespoke Key Visual Lockup (Vector SVG straight from 2027TKO_給檔CS5.ai) */}
+              <h1 className="mb-7">
+                <span className="sr-only">2027 TAIWAN KENDAMA OPEN 臺灣劍玉公開賽</span>
+                <TkoHeroLockup className="w-full max-w-[520px] h-auto drop-shadow-[0_1px_0_rgba(255,255,255,0.6)]" />
               </h1>
 
               {/* Editorial Invitation Subcopy */}
@@ -78,7 +83,7 @@ const Hero: React.FC = () => {
                   id="hero-register-cta"
                   href="#registration"
                   onClick={(e) => scrollToSection(e, 'registration')}
-                  className="group inline-flex items-center justify-center gap-3 px-8 py-4 bg-tko-foil text-tko-lemon font-bold text-base tracking-[0.16em] uppercase hover:bg-tko-amber hover:text-white transition-all duration-200 shadow-[0_10px_24px_-12px_rgba(17,17,14,0.45)]"
+                  className="group inline-flex items-center justify-center gap-3 px-8 py-4 bg-tko-foil text-tko-lemon font-bold text-base tracking-[0.16em] uppercase hover:bg-tko-amber hover:text-white transition-all duration-200 shadow-[0_10px_24px_-12px_rgba(35,31,32,0.45)]"
                 >
                   <span>立即報名 Register</span>
                   <ArrowRight className="w-5 h-5 group-hover:translate-x-1 transition-transform" />
@@ -88,180 +93,125 @@ const Hero: React.FC = () => {
                   id="hero-rules-cta"
                   href="#rules"
                   onClick={(e) => scrollToSection(e, 'rules')}
-                  className="inline-flex items-center justify-center gap-2 px-8 py-4 bg-white/85 backdrop-blur-sm border border-tko-foil/25 text-tko-foil font-bold text-base tracking-[0.16em] uppercase hover:border-tko-foil hover:bg-tko-lemon/40 transition-all duration-200"
+                  className="inline-flex items-center justify-center gap-2 px-8 py-4 bg-white/90 backdrop-blur-sm border border-tko-foil/25 text-tko-foil font-bold text-base tracking-[0.16em] uppercase hover:border-tko-foil hover:bg-tko-lemon/50 transition-all duration-200"
                 >
                   <span>查看賽制 Rules</span>
                 </a>
               </div>
             </div>
 
-            {/* Right Column: Interactive Physical Invitation Card Replica (80x110mm ratio) */}
-            <div className="lg:col-span-5 flex flex-col items-center lg:items-end">
-              <div className="w-full max-w-[330px] sm:max-w-[360px]">
-                {/* Interactive 3D Card Container */}
+            {/* Right Column: Authentic Interactive Physical Invitation Card (80x110mm folded / 80x200mm spread) */}
+            <div className="lg:col-span-6 flex flex-col items-center lg:items-end">
+              <div className="w-full max-w-[560px]">
+                {/* Mode Switcher Pills */}
+                <div className="flex items-center justify-between gap-3 mb-3.5">
+                  <div className="inline-flex bg-white/90 border border-tko-foil/15 p-1 paper-shadow">
+                    <button
+                      id="invitation-view-front"
+                      type="button"
+                      onClick={() => setCardView('front')}
+                      className={`inline-flex items-center gap-1.5 px-3 py-1.5 text-[11px] font-mono font-bold tracking-wider uppercase transition-colors ${
+                        cardView === 'front'
+                          ? 'bg-tko-foil text-tko-lemon'
+                          : 'text-tko-muted hover:text-tko-foil'
+                      }`}
+                    >
+                      <Layers className="w-3.5 h-3.5" />
+                      <span>封面 COVER · 110×80mm</span>
+                    </button>
+                    <button
+                      id="invitation-view-inner"
+                      type="button"
+                      onClick={() => setCardView('inner')}
+                      className={`inline-flex items-center gap-1.5 px-3 py-1.5 text-[11px] font-mono font-bold tracking-wider uppercase transition-colors ${
+                        cardView === 'inner'
+                          ? 'bg-tko-lemon text-tko-foil'
+                          : 'text-tko-muted hover:text-tko-foil'
+                      }`}
+                    >
+                      <BookOpen className="w-3.5 h-3.5" />
+                      <span>展開內頁 INNER · 200×80mm</span>
+                    </button>
+                  </div>
+                </div>
+
+                {/* Interactive Authentic Card Stage (both images pre-mounted for instant toggle) */}
                 <div
-                  className="perspective-1200 cursor-pointer group"
-                  onClick={() => setIsCardFlipped((prev) => !prev)}
+                  id="flip-invitation-card"
                   role="button"
                   tabIndex={0}
+                  onClick={toggleCard}
                   onKeyDown={(e) => {
                     if (e.key === 'Enter' || e.key === ' ') {
                       e.preventDefault();
-                      setIsCardFlipped((prev) => !prev);
+                      toggleCard();
                     }
                   }}
-                  aria-label="點擊翻轉查看 2027 實體邀請卡正面與內頁"
+                  aria-label="點擊切換 2027 實體邀請卡封面與展開內頁"
+                  className="group relative cursor-pointer focus:outline-none"
                 >
                   <div
-                    className={`relative w-full aspect-[80/114] card-3d-inner ${
-                      isCardFlipped ? 'is-flipped' : ''
+                    className={`relative mx-auto max-w-[460px] lg:ml-auto lg:mr-0 transition-all duration-500 animate-fade-in ${
+                      cardView === 'front' ? 'block' : 'hidden'
                     }`}
                   >
-                    {/* ================= FRONT COVER (正面 燙黑) ================= */}
-                    <div className="absolute inset-0 card-face bg-white invitation-shadow overflow-hidden flex flex-col justify-between">
-                      {/* Upper Ivory & Striped Sun Discs Area */}
-                      <div className="relative flex-grow overflow-hidden bg-tko-ivory">
-                        {/* Layered Striped Sun Discs */}
-                        <div className="absolute inset-x-0 top-0 h-[86%] pointer-events-none">
-                          <StripedSunDiscs
-                            idPrefix="card-front-discs"
-                            compact
-                            className="w-full h-full"
-                          />
-                        </div>
-
-                        {/* Vertical Left-Aligned Foil Wordmark exactly like IMG_4443 */}
-                        <div className="relative z-10 h-full flex flex-col justify-end p-5 pb-6">
-                          <div className="flex flex-col items-start">
-                            {/* Ultra-thin horizontal 2027 sitting right above vertical TAIWAN */}
-                            <span className="font-display font-extralight text-[42px] leading-[0.82] tracking-[-0.03em] text-tko-foil ml-0.5 mb-2">
-                              2027
-                            </span>
-                            <div className="flex items-start gap-1">
-                              <span className="writing-vertical-rl font-heading font-bold text-[19px] tracking-[0.05em] leading-none text-tko-amber pt-0.5">
-                                KENDAMA OPEN
-                              </span>
-                              <span className="writing-vertical-rl font-heading font-extrabold text-[44px] tracking-[-0.02em] leading-[0.88] text-tko-foil">
-                                TAIWAN
-                              </span>
-                            </div>
-                          </div>
-                        </div>
-                      </div>
-
-                      {/* Bottom Lemon Yellow Invitation Strip */}
-                      <div className="relative bg-tko-lemon px-4 pt-3 pb-3.5 overflow-hidden border-t border-tko-foil/5">
-                        {/* Top-right geometric Kendama mark */}
-                        <div className="flex justify-end mb-0.5">
-                          <KendamaMarkIcon className="h-3 w-auto text-tko-foil" />
-                        </div>
-
-                        {/* Sweeping White Kinetic Swoosh + Amber YOU'RE INVITED */}
-                        <div className="relative flex items-end justify-between gap-2">
-                          <KineticSwooshMark className="w-36 h-9 text-white/95 -ml-2 -mb-1 shrink-0" />
-                          <span className="relative z-10 font-heading font-bold text-lg sm:text-xl tracking-[0.04em] text-tko-amber leading-none whitespace-nowrap">
-                            YOU&apos;RE INVITED
-                          </span>
-                        </div>
+                    {/* Soft paper stack depth behind folded invitation */}
+                    <div className="absolute -inset-1 bg-tko-lemon/40 translate-x-2 translate-y-2 transition-transform duration-300 group-hover:translate-x-3 group-hover:translate-y-3" />
+                    <div className="relative bg-white invitation-shadow overflow-hidden border border-tko-foil/10 transition-transform duration-300 group-hover:-translate-y-1">
+                      <img
+                        src={cardFrontUrl}
+                        alt="2027 Taiwan Kendama Open 實體邀請卡封面（110×80mm 一摺成品）"
+                        className="w-full h-auto block select-none"
+                        draggable={false}
+                      />
+                      {/* Subtle hover prompt */}
+                      <div className="absolute top-3 right-3 bg-tko-foil/90 text-tko-lemon px-2.5 py-1 text-[10px] font-mono font-bold tracking-widest uppercase inline-flex items-center gap-1.5 opacity-90 group-hover:bg-tko-amber group-hover:text-white transition-colors">
+                        <Maximize2 className="w-3 h-3" />
+                        <span>點擊展開內頁</span>
                       </div>
                     </div>
+                  </div>
 
-                    {/* ================= INNER SPREAD (內面 活動邀請資訊) ================= */}
-                    <div className="absolute inset-0 card-face card-face-back bg-tko-lemon invitation-shadow overflow-hidden p-5 sm:p-6 flex flex-col justify-between">
-                      {/* Soft Concentric Glowing Ripples */}
-                      <ConcentricRipples
-                        tone="on-lemon"
-                        className="absolute -right-24 top-1/2 -translate-y-1/2 w-[380px] h-[380px] animate-ripple-breath"
+                  <div
+                    className={`relative w-full transition-all duration-500 animate-fade-in ${
+                      cardView === 'inner' ? 'block' : 'hidden'
+                    }`}
+                  >
+                    <div className="relative bg-tko-lemon invitation-shadow overflow-hidden border border-tko-foil/12 transition-transform duration-300 group-hover:-translate-y-1">
+                      <img
+                        src={cardInnerUrl}
+                        alt="2027 Taiwan Kendama Open 實體邀請卡展開內頁（200×80mm 完整活動資訊）"
+                        className="w-full h-auto block select-none"
+                        draggable={false}
                       />
-
-                      {/* Subtle Print Fold Line (壓線) */}
-                      <div className="absolute inset-x-0 top-1/2 h-[1px] bg-tko-foil/10 pointer-events-none" />
-
-                      {/* Top Row: Left icon + Right vertical title */}
-                      <div className="relative z-10 flex justify-between items-start">
-                        <div className="flex flex-col gap-3">
-                          <KendamaMarkIcon className="h-3.5 w-auto text-tko-foil" />
-                          <span className="font-mono text-[10px] tracking-[0.2em] uppercase text-tko-amber-dark font-bold">
-                            OFFICIAL INVITATION
-                          </span>
-                        </div>
-
-                        <div className="flex items-start gap-1.5">
-                          <div className="flex flex-col items-end">
-                            <span className="writing-vertical-rl font-heading font-bold text-sm tracking-[0.08em] text-tko-amber leading-none">
-                              KENDAMA OPEN
-                            </span>
-                            <span className="writing-vertical-rl text-[11px] font-bold tracking-[0.18em] text-tko-foil/80 mt-1.5">
-                              2027 臺灣劍玉公開賽
-                            </span>
-                          </div>
-                          <span className="writing-vertical-rl font-heading font-extrabold text-4xl tracking-[-0.02em] leading-[0.85] text-tko-foil">
-                            TAIWAN
-                          </span>
-                        </div>
-                      </div>
-
-                      {/* Middle: COME JOIN US + KAOHSIUNG */}
-                      <div className="relative z-10 my-2">
-                        <div className="font-editorial font-light text-2xl sm:text-3xl tracking-[0.16em] text-white leading-tight">
-                          COME JOIN US
-                        </div>
-                        <div className="flex items-center gap-2 mt-2 text-tko-amber-dark">
-                          <MapPin className="w-4 h-4 shrink-0" />
-                          <span className="font-heading font-bold text-sm tracking-[0.18em] uppercase">
-                            KAOHSIUNG · TAIWAN
-                          </span>
-                        </div>
-                      </div>
-
-                      {/* Bottom Row: Organizers + Big 3 / MARCH 27/28 + Black Kinetic Swoosh */}
-                      <div className="relative z-10 flex items-end justify-between gap-3 pt-4 border-t border-tko-amber/25">
-                        <div className="space-y-3">
-                          <div className="text-[10px] font-heading font-bold tracking-[0.14em] uppercase text-tko-amber-dark leading-snug">
-                            <div>ORGANIZER</div>
-                            <div className="text-tko-foil text-xs">SOUTH KENDAMA</div>
-                            <div className="mt-1.5">CO-ORGANIZER</div>
-                            <div className="text-tko-foil text-xs">CENTRAL KENDAMA</div>
-                          </div>
-
-                          {/* Giant White 3 + Amber MARCH 27/28 */}
-                          <div className="flex items-center gap-2 pt-1">
-                            <span className="font-display font-bold text-6xl leading-[0.78] text-white select-none">
-                              3
-                            </span>
-                            <div className="flex flex-col leading-none">
-                              <span className="font-heading font-bold text-sm tracking-[0.12em] text-tko-amber-dark uppercase">
-                                MARCH
-                              </span>
-                              <span className="font-display font-bold text-2xl text-tko-foil tracking-tight mt-0.5">
-                                27 / 28
-                              </span>
-                            </div>
-                          </div>
-                        </div>
-
-                        <KineticSwooshMark
-                          orientation="vertical"
-                          className="h-28 w-auto text-tko-foil shrink-0"
-                        />
+                      {/* Realistic center fold crease (壓一線一摺 at 110mm / 55%) */}
+                      <div
+                        className="absolute inset-y-0 left-[55%] w-[2px] pointer-events-none"
+                        style={{
+                          background:
+                            'linear-gradient(90deg, rgba(35,31,32,0.14) 0%, rgba(255,255,255,0.45) 50%, rgba(35,31,32,0.06) 100%)',
+                        }}
+                      />
+                      <div className="absolute top-2.5 right-2.5 bg-tko-foil/85 text-tko-lemon px-2.5 py-1 text-[10px] font-mono font-bold tracking-widest uppercase opacity-90 group-hover:bg-tko-amber group-hover:text-white transition-colors">
+                        <span>點擊摺回封面</span>
                       </div>
                     </div>
                   </div>
                 </div>
 
-                {/* Flip Card Helper Control */}
-                <div className="mt-4 flex items-center justify-between px-1">
-                  <span className="font-mono text-[11px] tracking-widest uppercase text-tko-muted">
-                    {isCardFlipped ? 'INNER · 活動內頁' : 'COVER · 正面燙黑'}
+                {/* Spec Caption echoing print colophon from 2027TKO_給檔CS5.ai */}
+                <div className="mt-3.5 flex flex-wrap items-center justify-between gap-2 px-1 text-[11px] font-mono text-tko-muted">
+                  <span className="tracking-wider uppercase">
+                    {cardView === 'front'
+                      ? 'OUTER · 燙黑 + 合版印刷（美雪象牙紙 270g）'
+                      : 'INNER SPREAD · 壓一線一摺完整展開'}
                   </span>
                   <button
-                    id="flip-invitation-card"
                     type="button"
-                    onClick={() => setIsCardFlipped((prev) => !prev)}
-                    className="inline-flex items-center gap-1.5 text-xs font-bold tracking-wider text-tko-foil hover:text-tko-amber transition-colors"
+                    onClick={toggleCard}
+                    className="font-bold tracking-wider text-tko-foil hover:text-tko-amber transition-colors"
                   >
-                    <RotateCw className="w-3.5 h-3.5" />
-                    <span>{isCardFlipped ? '翻回封面' : '翻閱邀請卡'}</span>
+                    {cardView === 'front' ? '展開內頁 →' : '← 摺回封面'}
                   </button>
                 </div>
               </div>
@@ -270,7 +220,7 @@ const Hero: React.FC = () => {
         </div>
       </div>
 
-      {/* Bottom Sunlit Lemon Key Info Strip (Directly echoing the front card's bottom yellow band) */}
+      {/* Bottom Sunlit Lemon Key Info Strip */}
       <div className="relative z-10 bg-tko-lemon border-t border-tko-foil/12">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="grid grid-cols-2 lg:grid-cols-4 divide-y lg:divide-y-0 lg:divide-x divide-tko-foil/15">

@@ -1,6 +1,6 @@
 import React from 'react';
 import { Facebook, Instagram, Mail, ArrowUp } from 'lucide-react';
-import { KendamaMarkIcon, KineticSwooshMark } from './BrandMotifs';
+import { KendamaMarkIcon, KineticSwooshMark, TkoHeaderLockup } from './BrandMotifs';
 
 const Footer: React.FC = () => {
   const scrollToTop = () => {
@@ -13,7 +13,7 @@ const Footer: React.FC = () => {
       <div className="bg-tko-lemon text-tko-foil py-5 border-y border-tko-foil/15">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-4">
           <div className="flex items-center gap-4">
-            <KineticSwooshMark className="w-24 h-6 text-white shrink-0" />
+            <KineticSwooshMark className="w-28 h-auto text-tko-foil shrink-0" />
             <span className="font-heading font-bold text-lg sm:text-xl tracking-[0.14em] text-tko-amber-dark uppercase">
               YOU&apos;RE INVITED · COME JOIN US IN KAOHSIUNG
             </span>
@@ -30,17 +30,10 @@ const Footer: React.FC = () => {
           {/* Brand Column */}
           <div className="md:col-span-5">
             <div className="flex items-center gap-3.5 mb-5">
-              <div className="bg-tko-lemon text-tko-foil px-2.5 py-2">
-                <KendamaMarkIcon className="h-4 w-auto" />
+              <div className="bg-tko-lemon text-tko-foil px-2.5 py-1.5 shrink-0">
+                <KendamaMarkIcon className="h-6 w-auto" />
               </div>
-              <div className="flex items-baseline gap-2">
-                <span className="font-display font-extralight text-3xl text-white leading-none">
-                  2027
-                </span>
-                <span className="font-heading font-extrabold text-xl tracking-tight text-white">
-                  TAIWAN <span className="text-tko-lemon">KENDAMA OPEN</span>
-                </span>
-              </div>
+              <TkoHeaderLockup className="h-7 sm:h-8 w-auto" tone="dark" />
             </div>
             <p className="text-sm text-tko-ivory/65 leading-relaxed max-w-sm">
               2027 臺灣劍玉公開賽官方活動頁面。凝聚台灣與國際劍玉社群，邀請所有熱愛劍玉的玩家在高雄見面。

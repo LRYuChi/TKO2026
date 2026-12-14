@@ -125,7 +125,12 @@ const RulesSection: React.FC = () => {
           </div>
 
           {/* Tab Content Area */}
-          <div className="animate-fade-in min-h-[400px]" key={activeTab}>
+          <div
+            role="tabpanel"
+            aria-labelledby={`rules-tab-${activeTab}`}
+            className="animate-fade-in min-h-[400px]"
+            key={activeTab}
+          >
             {activeTab === 'novice' && <NoviceRules />}
             {activeTab === 'advanced' && <AdvancedRules />}
           </div>
@@ -308,7 +313,7 @@ const RulesSection: React.FC = () => {
                       JUDGE 0{i}
                     </div>
                     <div className="absolute top-4 right-4 text-white/15">
-                      <KendamaMarkIcon className="h-3.5 w-auto" />
+                      <KendamaMarkIcon className="h-6 w-auto" />
                     </div>
 
                     <div className="w-20 h-20 rounded-full border border-white/15 bg-white/[0.04] flex items-center justify-center mb-5 group-hover:border-tko-lemon/60 group-hover:scale-105 transition-all duration-300">

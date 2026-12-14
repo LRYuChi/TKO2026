@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { Menu, X, ArrowUpRight } from 'lucide-react';
-import { KendamaMarkIcon } from './BrandMotifs';
+import { KendamaMarkIcon, TkoHeaderLockup } from './BrandMotifs';
 
 const Navbar: React.FC = () => {
   const [isOpen, setIsOpen] = useState(false);
@@ -34,40 +34,26 @@ const Navbar: React.FC = () => {
     <header
       className={`fixed top-0 inset-x-0 z-50 transition-all duration-300 ${
         isScrolled
-          ? 'bg-tko-ivory/95 backdrop-blur-md border-b border-tko-foil/10 py-3 shadow-[0_4px_24px_-12px_rgba(17,17,14,0.1)]'
-          : 'bg-tko-ivory/70 backdrop-blur-sm border-b border-tko-foil/5 py-4'
+          ? 'bg-tko-ivory/95 backdrop-blur-md border-b border-tko-foil/10 py-3 shadow-[0_4px_24px_-12px_rgba(35,31,32,0.1)]'
+          : 'bg-tko-ivory/75 backdrop-blur-sm border-b border-tko-foil/5 py-4'
       }`}
     >
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="flex justify-between items-center">
-          {/* 2027 Brand Lockup */}
+          {/* Authentic 2027 Brand Lockup from AI source */}
           <a
             href="#top"
             onClick={(e) => {
               e.preventDefault();
               window.scrollTo({ top: 0, behavior: 'smooth' });
             }}
-            className="flex items-center gap-3.5 group focus:outline-none"
+            className="flex items-center gap-3 group focus:outline-none"
             aria-label="2027 Taiwan Kendama Open Home"
           >
-            <div className="flex items-center justify-center bg-tko-lemon px-2.5 py-2 border border-tko-foil/15 group-hover:bg-tko-foil group-hover:text-tko-lemon transition-colors duration-200">
-              <KendamaMarkIcon className="h-4 w-auto" />
+            <div className="flex items-center justify-center bg-tko-lemon px-2.5 py-1.5 border border-tko-foil/15 text-tko-foil group-hover:bg-tko-foil group-hover:text-tko-lemon transition-colors duration-200">
+              <KendamaMarkIcon className="h-6 w-auto" />
             </div>
-
-            <div className="flex items-baseline gap-2">
-              <span className="font-display font-extralight text-2xl sm:text-3xl tracking-tight text-tko-foil leading-none">
-                2027
-              </span>
-              <div className="flex flex-col leading-none">
-                <span className="font-heading font-extrabold text-lg sm:text-xl tracking-tight text-tko-foil">
-                  TAIWAN{' '}
-                  <span className="text-tko-amber">KENDAMA OPEN</span>
-                </span>
-                <span className="text-[10px] font-medium tracking-[0.22em] text-tko-muted mt-0.5">
-                  臺灣劍玉公開賽 · KAOHSIUNG
-                </span>
-              </div>
-            </div>
+            <TkoHeaderLockup className="h-6 sm:h-7 w-auto" tone="light" />
           </a>
 
           {/* Desktop Navigation */}
