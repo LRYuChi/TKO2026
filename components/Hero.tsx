@@ -117,7 +117,7 @@ const Hero: React.FC = () => {
                       }`}
                     >
                       <Layers className="w-3.5 h-3.5" />
-                      <span>封面 COVER · 110×80mm</span>
+                      <span>封面 COVER · 80×110mm</span>
                     </button>
                     <button
                       id="invitation-view-inner"
@@ -151,7 +151,7 @@ const Hero: React.FC = () => {
                   className="group relative cursor-pointer focus:outline-none"
                 >
                   <div
-                    className={`relative mx-auto max-w-[460px] lg:ml-auto lg:mr-0 transition-all duration-500 animate-fade-in ${
+                    className={`relative mx-auto max-w-[330px] sm:max-w-[360px] lg:ml-auto lg:mr-0 transition-all duration-500 animate-fade-in ${
                       cardView === 'front' ? 'block' : 'hidden'
                     }`}
                   >
@@ -160,7 +160,7 @@ const Hero: React.FC = () => {
                     <div className="relative bg-white invitation-shadow overflow-hidden border border-tko-foil/10 transition-transform duration-300 group-hover:-translate-y-1">
                       <img
                         src={cardFrontUrl}
-                        alt="2027 Taiwan Kendama Open 實體邀請卡封面（110×80mm 一摺成品）"
+                        alt="2027 Taiwan Kendama Open 實體邀請卡封面（80×110mm 一摺成品）"
                         className="w-full h-auto block select-none"
                         draggable={false}
                       />
@@ -192,9 +192,6 @@ const Hero: React.FC = () => {
                             'linear-gradient(90deg, rgba(35,31,32,0.14) 0%, rgba(255,255,255,0.45) 50%, rgba(35,31,32,0.06) 100%)',
                         }}
                       />
-                      <div className="absolute top-2.5 right-2.5 bg-tko-foil/85 text-tko-lemon px-2.5 py-1 text-[10px] font-mono font-bold tracking-widest uppercase opacity-90 group-hover:bg-tko-amber group-hover:text-white transition-colors">
-                        <span>點擊摺回封面</span>
-                      </div>
                     </div>
                   </div>
                 </div>

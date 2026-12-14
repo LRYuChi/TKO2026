@@ -30,8 +30,8 @@ const Footer: React.FC = () => {
           {/* Brand Column */}
           <div className="md:col-span-5">
             <div className="flex items-center gap-3.5 mb-5">
-              <div className="bg-tko-lemon text-tko-foil px-2.5 py-1.5 shrink-0">
-                <KendamaMarkIcon className="h-6 w-auto" />
+              <div className="bg-tko-lemon text-tko-foil px-2.5 py-2 shrink-0">
+                <KendamaMarkIcon className="h-4 w-auto" />
               </div>
               <TkoHeaderLockup className="h-7 sm:h-8 w-auto" tone="dark" />
             </div>

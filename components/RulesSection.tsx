@@ -313,7 +313,7 @@ const RulesSection: React.FC = () => {
                       JUDGE 0{i}
                     </div>
                     <div className="absolute top-4 right-4 text-white/15">
-                      <KendamaMarkIcon className="h-6 w-auto" />
+                      <KendamaMarkIcon className="h-4 w-auto" />
                     </div>
 
                     <div className="w-20 h-20 rounded-full border border-white/15 bg-white/[0.04] flex items-center justify-center mb-5 group-hover:border-tko-lemon/60 group-hover:scale-105 transition-all duration-300">

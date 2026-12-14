@@ -50,8 +50,8 @@ const Navbar: React.FC = () => {
             className="flex items-center gap-3 group focus:outline-none"
             aria-label="2027 Taiwan Kendama Open Home"
           >
-            <div className="flex items-center justify-center bg-tko-lemon px-2.5 py-1.5 border border-tko-foil/15 text-tko-foil group-hover:bg-tko-foil group-hover:text-tko-lemon transition-colors duration-200">
-              <KendamaMarkIcon className="h-6 w-auto" />
+            <div className="flex items-center justify-center bg-tko-lemon px-2.5 py-2 border border-tko-foil/15 text-tko-foil group-hover:bg-tko-foil group-hover:text-tko-lemon transition-colors duration-200">
+              <KendamaMarkIcon className="h-4 w-auto" />
             </div>
             <TkoHeaderLockup className="h-6 sm:h-7 w-auto" tone="light" />
           </a>

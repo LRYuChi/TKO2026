@@ -6,19 +6,19 @@ import stripedDiscsTopUrl from '../assets/tko-striped-discs-top.webp';
 import ripplesGlowUrl from '../assets/tko-ripples-glow.webp';
 
 /**
- * Authentic geometric Kendama emblem extracted directly from 2027TKO_給檔CS5.ai
- * (Two stacked cups + circular tama + flat oval base)
+ * Authentic horizontal geometric Kendama emblem extracted directly from 2027TKO_給檔CS5.ai
+ * (Two stacked right-facing cups + circular tama + vertical oval bar, matching the 80x110mm card)
  */
 export const KendamaMarkIcon: React.FC<{ className?: string }> = ({
-  className = 'h-6 w-auto',
+  className = 'h-4 w-auto',
 }) => (
   <svg
-    viewBox="0 0 11.58 22.33"
+    viewBox="0 0 22.33 11.58"
     fill="currentColor"
     className={className}
     aria-hidden="true"
   >
-    <g transform="translate(672.67, 731.20) rotate(180)">
+    <g transform="translate(731.20, -661.09) rotate(90)">
       <path d="M 666.878906 722.410156 C 669.800781 722.410156 672.167969 724.332031 672.167969 726.699219 C 672.167969 726.761719 672.167969 726.828125 672.160156 726.886719 L 661.597656 726.886719 C 661.589844 726.828125 661.589844 726.761719 661.589844 726.699219 C 661.589844 724.332031 663.957031 722.410156 666.878906 722.410156 " />
       <path d="M 666.878906 726.886719 C 669.597656 726.886719 671.839844 728.554688 672.128906 730.703125 L 661.625 730.703125 C 661.917969 728.554688 664.15625 726.886719 666.878906 726.886719 " />
       <path d="M 666.878906 711.828125 C 669.800781 711.828125 672.167969 714.195312 672.167969 717.117188 C 672.167969 720.039062 669.800781 722.40625 666.878906 722.40625 C 663.957031 722.40625 661.589844 720.039062 661.589844 717.117188 C 661.589844 714.195312 663.957031 711.828125 666.878906 711.828125 " />
