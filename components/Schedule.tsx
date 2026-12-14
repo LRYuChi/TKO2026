@@ -1,44 +1,83 @@
-import React, { useState } from 'react';
-import { Clock, MapPin } from 'lucide-react';
+import React, { useState, useEffect } from 'react';
+import { Clock, MapPin, CalendarPlus, Download, Filter } from 'lucide-react';
+import {
+  DAY1_SCHEDULE,
+  DAY2_SCHEDULE,
+  DivisionId,
+  ScheduleFilterId,
+  ScheduleItem,
+} from '../data/eventData';
 
-interface ScheduleItem {
-  time: string;
-  event: string;
-  tag: '報到' | '賽事' | '遊戲' | '典禮';
+interface ScheduleProps {
+  externalFilter?: DivisionId | null;
 }
 
-const Schedule: React.FC = () => {
+const FILTER_OPTIONS: Array<{ id: ScheduleFilterId; label: string }> = [
+  { id: 'all', label: '全部賽程' },
+  { id: 'novice', label: '新手組' },
+  { id: 'beginner', label: '初階組' },
+  { id: 'advanced', label: '進階組' },
+  { id: 'challenge', label: '挑戰組' },
+  { id: 'freestyle', label: 'Freestyle' },
+  { id: 'game', label: '現場趣味遊戲' },
+];
+
+const Schedule: React.FC<ScheduleProps> = ({ externalFilter }) => {
   const [mobileDay, setMobileDay] = useState<1 | 2>(1);
+  const [activeFilter, setActiveFilter] = useState<ScheduleFilterId>('all');
+  const [onlyShowMatched, setOnlyShowMatched] = useState(false);
 
-  const day1: ScheduleItem[] = [
-    { time: '10:00 - 11:00', event: '選手報到', tag: '報到' },
-    { time: '11:00 - 11:05', event: '比賽開幕', tag: '典禮' },
-    { time: '11:05 - 11:20', event: '新手組速度賽海選（取五強）', tag: '賽事' },
-    { time: '11:20 - 11:40', event: '初階組速度賽海選（取五強）', tag: '賽事' },
-    { time: '11:40 - 12:30', event: '中遊戲：劍玉大風吹', tag: '遊戲' },
-    { time: '13:00 - 13:20', event: '新手組指定賽海選（取四強）', tag: '賽事' },
-    { time: '13:20 - 13:50', event: '初階組指定賽海選（取四強）', tag: '賽事' },
-    { time: '13:50 - 14:30', event: '進階組指定賽海選（取八強）', tag: '賽事' },
-    { time: '14:30 - 15:10', event: '挑戰組指定賽海選（取八強）', tag: '賽事' },
-    { time: '15:10 - 15:30', event: '中遊戲：123 木頭人', tag: '遊戲' },
-    { time: '15:40 - 17:00', event: 'Freestyle 海選（取十六強）', tag: '賽事' },
-    { time: '17:00 - 17:15', event: '小遊戲：劍玉猜猜', tag: '遊戲' },
-  ];
+  useEffect(() => {
+    if (externalFilter) {
+      setActiveFilter(externalFilter);
+    }
+  }, [externalFilter]);
 
-  const day2: ScheduleItem[] = [
-    { time: '10:30 - 11:00', event: '決賽選手報到', tag: '報到' },
-    { time: '11:00 - 11:20', event: '新手組速度賽決賽', tag: '賽事' },
-    { time: '11:20 - 12:00', event: '初階組速度賽決賽', tag: '賽事' },
-    { time: '12:00 - 12:20', event: '中遊戲：比手畫腳', tag: '遊戲' },
-    { time: '13:00 - 13:15', event: '新手組指定賽決賽', tag: '賽事' },
-    { time: '13:15 - 13:30', event: '初階組指定賽決賽', tag: '賽事' },
-    { time: '13:30 - 14:10', event: '進階組指定賽決賽', tag: '賽事' },
-    { time: '14:10 - 15:00', event: '挑戰組指定賽決賽', tag: '賽事' },
-    { time: '15:00 - 15:20', event: '中遊戲：兩人三腳蠟燭爭霸', tag: '遊戲' },
-    { time: '15:30 - 17:00', event: 'Freestyle 決賽', tag: '賽事' },
-    { time: '17:00 - 17:20', event: '小遊戲：跳劍地球做到贏', tag: '遊戲' },
-    { time: '17:20 - 17:30', event: '頒獎 / 大合照', tag: '典禮' },
-  ];
+  const googleCalendarUrl =
+    'https://calendar.google.com/calendar/render?action=TEMPLATE' +
+    '&text=' +
+    encodeURIComponent('2027 TKO 臺灣劍玉公開賽 | Taiwan Kendama Open') +
+    '&dates=20270327T020000Z/20270328T093000Z' +
+    '&details=' +
+    encodeURIComponent(
+      '2027 臺灣劍玉公開賽（速度賽、指定賽、Freestyle Battle）。主辦：South Kendama｜協辦：Central Kendama。官網：https://southkendama.com/'
+    ) +
+    '&location=' +
+    encodeURIComponent('Kaohsiung, Taiwan 高雄');
+
+  const handleDownloadIcs = () => {
+    const ics = [
+      'BEGIN:VCALENDAR',
+      'VERSION:2.0',
+      'PRODID:-//South Kendama//2027 Taiwan Kendama Open//ZH',
+      'CALSCALE:GREGORIAN',
+      'BEGIN:VEVENT',
+      'UID:tko2027-day1@southkendama.com',
+      'DTSTART:20270327T020000Z',
+      'DTEND:20270327T091500Z',
+      'SUMMARY:2027 TKO 臺灣劍玉公開賽 — Day 1 海選日',
+      'DESCRIPTION:10:00 選手報到，速度賽、指定賽、Freestyle 海選與現場趣味遊戲。',
+      'LOCATION:Kaohsiung, Taiwan 高雄',
+      'END:VEVENT',
+      'BEGIN:VEVENT',
+      'UID:tko2027-day2@southkendama.com',
+      'DTSTART:20270328T023000Z',
+      'DTEND:20270328T093000Z',
+      'SUMMARY:2027 TKO 臺灣劍玉公開賽 — Day 2 決賽日',
+      'DESCRIPTION:10:30 決賽選手報到，各組總決賽、Freestyle 16 強對決與頒獎典禮。',
+      'LOCATION:Kaohsiung, Taiwan 高雄',
+      'END:VEVENT',
+      'END:VCALENDAR',
+    ].join('\r\n');
+
+    const blob = new Blob([ics], { type: 'text/calendar;charset=utf-8' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = 'TKO-2027-Kaohsiung.ics';
+    a.click();
+    URL.revokeObjectURL(url);
+  };
 
   const getTagStyle = (tag: ScheduleItem['tag']) => {
     switch (tag) {
@@ -53,33 +92,56 @@ const Schedule: React.FC = () => {
     }
   };
 
-  const renderTimeline = (items: ScheduleItem[]) => (
-    <div className="divide-y divide-tko-foil/10">
-      {items.map((item, idx) => (
-        <div
-          key={idx}
-          className="group py-4 px-6 sm:px-7 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 hover:bg-tko-ivory/80 transition-colors"
-        >
-          <div className="flex flex-col sm:flex-row sm:items-baseline gap-1 sm:gap-5">
-            <span className="font-mono text-sm font-bold text-tko-amber-dark w-36 shrink-0 whitespace-nowrap flex items-center gap-1.5">
-              <Clock className="w-3.5 h-3.5 text-tko-amber opacity-70 shrink-0" />
-              {item.time}
-            </span>
-            <span className="text-base sm:text-lg font-medium text-tko-foil group-hover:translate-x-0.5 transition-transform">
-              {item.event}
-            </span>
-          </div>
-          <span
-            className={`self-start sm:self-auto shrink-0 font-mono text-[11px] font-bold px-2.5 py-0.5 border ${getTagStyle(
-              item.tag
-            )}`}
-          >
-            {item.tag}
-          </span>
-        </div>
-      ))}
-    </div>
-  );
+  const isItemMatched = (item: ScheduleItem) => {
+    if (activeFilter === 'all') return true;
+    return item.tracks.includes(activeFilter);
+  };
+
+  const renderTimeline = (items: ScheduleItem[]) => {
+    const list = onlyShowMatched ? items.filter(isItemMatched) : items;
+    return (
+      <div className="divide-y divide-tko-foil/10">
+        {list.map((item, idx) => {
+          const matched = isItemMatched(item);
+          const isHighlighted = activeFilter !== 'all' && matched;
+          const isDimmed = activeFilter !== 'all' && !matched;
+          return (
+            <div
+              key={`${item.time}-${idx}`}
+              className={`group py-4 px-6 sm:px-7 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 transition-all duration-200 ${
+                isHighlighted
+                  ? 'bg-tko-lemon/30 border-l-4 border-l-tko-amber'
+                  : isDimmed
+                    ? 'opacity-35 hover:opacity-75'
+                    : 'hover:bg-tko-ivory/80'
+              }`}
+            >
+              <div className="flex flex-col sm:flex-row sm:items-baseline gap-1 sm:gap-5">
+                <span className="font-mono text-sm font-bold text-tko-amber-dark w-36 shrink-0 whitespace-nowrap flex items-center gap-1.5">
+                  <Clock className="w-3.5 h-3.5 text-tko-amber opacity-70 shrink-0" />
+                  {item.time}
+                </span>
+                <span
+                  className={`text-base sm:text-lg text-tko-foil group-hover:translate-x-0.5 transition-transform ${
+                    isHighlighted ? 'font-bold' : 'font-medium'
+                  }`}
+                >
+                  {item.event}
+                </span>
+              </div>
+              <span
+                className={`self-start sm:self-auto shrink-0 font-mono text-[11px] font-bold px-2.5 py-0.5 border ${getTagStyle(
+                  item.tag
+                )}`}
+              >
+                {item.tag}
+              </span>
+            </div>
+          );
+        })}
+      </div>
+    );
+  };
 
   return (
     <section
@@ -87,12 +149,12 @@ const Schedule: React.FC = () => {
       className="py-24 md:py-28 bg-tko-ivory paper-grain relative overflow-hidden scroll-mt-20"
     >
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
-        {/* Header with 2027 March 27/28 Flyer Date Lockup */}
-        <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-8 pb-12 mb-12 border-b border-tko-foil/12">
+        {/* Header with 2027 March 27/28 Date Lockup */}
+        <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-8 pb-10 mb-10 border-b border-tko-foil/12">
           <div>
             <div className="flex items-center gap-3 mb-3">
               <span className="font-mono text-xs font-bold tracking-[0.22em] text-tko-amber uppercase">
-                04 / EVENT SCHEDULE
+                04 / MY EVENT SCHEDULE
               </span>
               <span className="h-[1px] w-8 bg-tko-foil/20" />
             </div>
@@ -101,26 +163,87 @@ const Schedule: React.FC = () => {
             </h2>
           </div>
 
-          {/* 2027 Invitation Date Signature Badge (3 / MARCH 27/28 matching AI inner spread) */}
-          <div className="flex items-center gap-4 bg-tko-lemon px-6 py-4 border border-tko-foil/15 self-start lg:self-auto paper-shadow">
-            <span className="font-display font-bold text-6xl leading-[0.78] text-white drop-shadow-[0_1px_2px_rgba(35,31,32,0.2)] select-none">
-              3
-            </span>
-            <div className="border-l border-tko-amber-dark/40 pl-5">
-              <div className="font-heading font-bold text-sm tracking-[0.18em] text-tko-amber-dark uppercase">
-                MARCH · 2027
-              </div>
-              <div className="font-display font-bold text-3xl text-tko-amber-dark leading-none mt-1 flex items-center gap-1.5">
-                <span>27</span>
-                <span className="inline-block w-[1.5px] h-7 bg-tko-amber-dark rotate-[28deg] mx-0.5" />
-                <span>28</span>
-              </div>
-              <div className="flex items-center gap-1 text-xs font-semibold text-tko-foil/85 mt-1.5">
-                <MapPin className="w-3.5 h-3.5 text-tko-amber-dark" />
-                <span>KAOHSIUNG, TAIWAN</span>
+          {/* 2027 Invitation Date Signature Badge + Calendar Export Actions */}
+          <div className="flex flex-col sm:flex-row items-start sm:items-center gap-4">
+            <div className="flex items-center gap-4 bg-tko-lemon px-6 py-4 border border-tko-foil/15 paper-shadow">
+              <span className="font-display font-bold text-6xl leading-[0.78] text-white drop-shadow-[0_1px_2px_rgba(35,31,32,0.2)] select-none">
+                3
+              </span>
+              <div className="border-l border-tko-amber-dark/40 pl-5">
+                <div className="font-heading font-bold text-sm tracking-[0.18em] text-tko-amber-dark uppercase">
+                  MARCH · 2027
+                </div>
+                <div className="font-display font-bold text-3xl text-tko-amber-dark leading-none mt-1 flex items-center gap-1.5">
+                  <span>27</span>
+                  <span className="inline-block w-[1.5px] h-7 bg-tko-amber-dark rotate-[28deg] mx-0.5" />
+                  <span>28</span>
+                </div>
+                <div className="flex items-center gap-1 text-xs font-semibold text-tko-foil/85 mt-1.5">
+                  <MapPin className="w-3.5 h-3.5 text-tko-amber-dark" />
+                  <span>KAOHSIUNG, TAIWAN</span>
+                </div>
               </div>
             </div>
+
+            <div className="flex sm:flex-col gap-2">
+              <a
+                id="schedule-google-cal"
+                href={googleCalendarUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center justify-center gap-2 px-4 py-2.5 bg-tko-foil text-tko-lemon font-bold text-xs tracking-wider uppercase hover:bg-tko-amber hover:text-white transition-colors"
+              >
+                <CalendarPlus className="w-4 h-4" />
+                <span>加入 Google 日曆</span>
+              </a>
+              <button
+                id="schedule-download-ics"
+                type="button"
+                onClick={handleDownloadIcs}
+                className="inline-flex items-center justify-center gap-2 px-4 py-2.5 bg-white border border-tko-foil/20 text-tko-foil font-bold text-xs tracking-wider uppercase hover:border-tko-foil hover:bg-tko-lemon/40 transition-colors"
+              >
+                <Download className="w-4 h-4" />
+                <span>下載 .ics 行事曆</span>
+              </button>
+            </div>
           </div>
+        </div>
+
+        {/* Interactive My Schedule Division Filter Bar */}
+        <div className="mb-8 bg-white border border-tko-foil/12 p-4 sm:p-5 flex flex-col md:flex-row md:items-center justify-between gap-4 paper-shadow">
+          <div className="flex flex-wrap items-center gap-2">
+            <span className="inline-flex items-center gap-1.5 font-mono text-xs font-bold uppercase tracking-wider text-tko-muted mr-1">
+              <Filter className="w-3.5 h-3.5 text-tko-amber" />
+              <span>我的組別高亮：</span>
+            </span>
+            {FILTER_OPTIONS.map((opt) => (
+              <button
+                key={opt.id}
+                id={`schedule-filter-${opt.id}`}
+                type="button"
+                onClick={() => setActiveFilter(opt.id)}
+                className={`px-3 py-1.5 text-xs font-bold border transition-colors ${
+                  activeFilter === opt.id
+                    ? 'bg-tko-foil text-tko-lemon border-tko-foil'
+                    : 'bg-tko-ivory text-tko-ink border-tko-foil/12 hover:border-tko-foil'
+                }`}
+              >
+                {opt.label}
+              </button>
+            ))}
+          </div>
+
+          {activeFilter !== 'all' && (
+            <label className="inline-flex items-center gap-2 text-xs font-bold text-tko-foil cursor-pointer select-none shrink-0">
+              <input
+                type="checkbox"
+                checked={onlyShowMatched}
+                onChange={(e) => setOnlyShowMatched(e.target.checked)}
+                className="accent-tko-amber w-3.5 h-3.5"
+              />
+              <span>只顯示我的時段</span>
+            </label>
+          )}
         </div>
 
         {/* Mobile Day Switcher */}
@@ -177,7 +300,7 @@ const Schedule: React.FC = () => {
                 </div>
               </div>
             </div>
-            {renderTimeline(day1)}
+            {renderTimeline(DAY1_SCHEDULE)}
           </div>
 
           {/* Day 2 Card */}
@@ -204,7 +327,7 @@ const Schedule: React.FC = () => {
                 </div>
               </div>
             </div>
-            {renderTimeline(day2)}
+            {renderTimeline(DAY2_SCHEDULE)}
           </div>
         </div>
 

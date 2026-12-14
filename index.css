@@ -228,3 +228,62 @@ body {
     0 24px 48px -16px rgba(35, 31, 32, 0.18),
     0 0 0 1px rgba(35, 31, 32, 0.06);
 }
+
+/* Kinetic TKO Marquee Ticker */
+@keyframes tkoMarquee {
+  0% {
+    transform: translateX(0);
+  }
+  100% {
+    transform: translateX(-50%);
+  }
+}
+
+.animate-tko-marquee {
+  display: flex;
+  width: max-content;
+  animation: tkoMarquee 28s linear infinite;
+}
+
+.animate-tko-marquee:hover {
+  animation-play-state: paused;
+}
+
+/* Trick Draw Slot Pop */
+@keyframes trickPop {
+  0% {
+    opacity: 0.4;
+    transform: scale(0.96) translateY(4px);
+  }
+  65% {
+    transform: scale(1.015) translateY(-1px);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1) translateY(0);
+  }
+}
+
+.animate-trick-pop {
+  animation: trickPop 0.34s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+/* 3D Origami Unfold Perspective */
+.origami-stage {
+  perspective: 1400px;
+}
+
+.origami-card {
+  transform-style: preserve-3d;
+  transition: transform 0.25s ease-out, box-shadow 0.3s ease;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-tko-marquee,
+  .animate-ripple-breath,
+  .animate-fade-slide-up,
+  .animate-fade-in,
+  .animate-trick-pop {
+    animation: none !important;
+  }
+}

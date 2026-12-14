@@ -1,8 +1,25 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { Check, GraduationCap, Info } from 'lucide-react';
 import { TkoBrandLogo } from './BrandMotifs';
+import StoryCardGenerator from './StoryCardGenerator';
+import { DivisionId, PASS_OPTIONS, PassOption } from '../data/eventData';
 
-const Registration: React.FC = () => {
+interface RegistrationProps {
+  selectedDivision: DivisionId;
+}
+
+const STUDENT_DISCOUNT = 500;
+
+const Registration: React.FC<RegistrationProps> = ({ selectedDivision }) => {
+  const [selectedPassId, setSelectedPassId] = useState<PassOption['id']>('entry');
+  const [isStudent, setIsStudent] = useState(false);
+
+  const selectedPass = PASS_OPTIONS.find((p) => p.id === selectedPassId) ?? PASS_OPTIONS[0];
+  const computedPrice =
+    selectedPass.basePrice !== null
+      ? Math.max(0, selectedPass.basePrice - (isStudent ? STUDENT_DISCOUNT : 0))
+      : null;
+
   return (
     <section
       id="registration"
@@ -10,7 +27,7 @@ const Registration: React.FC = () => {
     >
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
         {/* Section Header */}
-        <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6 pb-12 mb-16 border-b border-tko-foil/12">
+        <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6 pb-12 mb-12 border-b border-tko-foil/12">
           <div>
             <div className="flex items-center gap-3 mb-3">
               <span className="font-mono text-xs font-bold tracking-[0.22em] text-tko-amber uppercase">
@@ -23,211 +40,275 @@ const Registration: React.FC = () => {
             </h2>
           </div>
           <p className="text-tko-muted text-base sm:text-lg max-w-xl leading-relaxed">
-            預計一月初開放 Google 表單線上報名。學生憑有效學生證報名並於現場簽到出示，即享專屬優惠折扣。
+            預計一月初開放 Google 表單線上報名。點選下方方案並切換學生身份，立即試算費用並生成你的專屬 IG 限動參賽預覽卡！
           </p>
         </div>
 
-        {/* 3 Printed Event Pass Cards */}
-        <div className="grid grid-cols-1 lg:grid-cols-3 gap-7 max-w-6xl mx-auto items-stretch">
-          {/* Pass 01: Standard Entry (Ivory White Paper) */}
-          <div className="bg-white border border-tko-foil/15 p-8 flex flex-col justify-between paper-shadow hover:-translate-y-1 transition-transform duration-300">
-            <div>
-              <div className="flex items-center justify-between gap-3 mb-6">
-                <span className="font-mono text-xs font-bold tracking-[0.2em] uppercase text-tko-muted">
-                  PASS 01 · ENTRY LEVEL
-                </span>
-                <TkoBrandLogo className="h-3.5 w-auto text-tko-foil/40 shrink-0" />
-              </div>
-
-              <h3 className="text-2xl font-bold text-tko-foil mb-2">
-                純報名比賽
-              </h3>
-              <div className="flex items-baseline gap-1.5 mb-1">
-                <span className="font-mono text-sm font-bold text-tko-muted">
-                  NT$
-                </span>
-                <span className="font-display font-bold text-5xl tracking-tight text-tko-foil">
-                  1,500
-                </span>
-              </div>
-              <p className="text-xs font-mono uppercase tracking-wider text-tko-muted mb-6">
-                Standard Competitor Pass
-              </p>
-
-              <div className="ticket-divider mb-6" />
-
-              <ul className="space-y-4 mb-8">
-                <li className="flex items-start gap-3">
-                  <Check className="w-5 h-5 text-tko-amber shrink-0 mt-0.5" />
-                  <span className="text-tko-ink text-base">2027 正式參賽資格</span>
-                </li>
-                <li className="flex items-start gap-3">
-                  <Check className="w-5 h-5 text-tko-amber shrink-0 mt-0.5" />
-                  <span className="text-tko-ink text-base">2027 主視覺活動貼紙</span>
-                </li>
-                <li className="flex items-start gap-3">
-                  <Check className="w-5 h-5 text-tko-amber shrink-0 mt-0.5" />
-                  <span className="text-tko-ink text-base">精美周邊小物</span>
-                </li>
-              </ul>
-            </div>
-
-            <button
-              id="register-btn-entry"
-              type="button"
-              disabled
-              className="w-full py-4 bg-tko-ivory text-tko-foil border border-tko-foil/20 font-bold text-sm uppercase tracking-[0.18em] cursor-not-allowed opacity-85"
-            >
-              即將開放 · Coming Soon
-            </button>
-          </div>
-
-          {/* Pass 02: Value Pack (Highlighted Sunlit Lemon Pass) */}
-          <div className="bg-tko-lemon border-2 border-tko-foil p-8 flex flex-col justify-between relative lg:-translate-y-3 invitation-shadow">
-            <div>
-              <div className="flex items-center justify-between gap-2 mb-6">
-                <span className="font-mono text-[11px] font-bold tracking-[0.14em] uppercase text-tko-amber-dark whitespace-nowrap">
-                  PASS 02 · VALUE PACK
-                </span>
-                <span className="bg-tko-foil text-tko-lemon text-[10px] font-mono font-bold px-2.5 py-1 uppercase tracking-widest whitespace-nowrap shrink-0">
-                  Most Popular
-                </span>
-              </div>
-
-              <h3 className="text-2xl font-bold text-tko-foil mb-2">
-                比賽 + 毛巾 / 衣服
-              </h3>
-              <div className="font-display font-bold text-5xl tracking-tight text-tko-foil mb-1">
-                Coming Soon
-              </div>
-              <p className="text-xs font-mono uppercase tracking-wider text-tko-amber-dark mb-6">
-                Price TBD · 售價即將公佈
-              </p>
-
-              <div className="ticket-divider mb-6" />
-
-              <ul className="space-y-4 mb-8">
-                <li className="flex items-start gap-3">
-                  <Check className="w-5 h-5 text-tko-foil shrink-0 mt-0.5" />
-                  <span className="text-tko-foil font-medium text-base">
-                    包含所有基本方案內容
-                  </span>
-                </li>
-                <li className="flex items-start gap-3">
-                  <Check className="w-5 h-5 text-tko-foil shrink-0 mt-0.5" />
-                  <span className="text-tko-foil font-medium text-base">
-                    TKO 2027 限定運動毛巾
-                  </span>
-                </li>
-                <li className="flex items-start gap-3">
-                  <Check className="w-5 h-5 text-tko-foil shrink-0 mt-0.5" />
-                  <span className="text-tko-foil font-medium text-base">
-                    或 紀念 T-shirt（二擇一）
-                  </span>
-                </li>
-              </ul>
-            </div>
-
-            <button
-              id="register-btn-value"
-              type="button"
-              disabled
-              className="w-full py-4 bg-tko-foil text-tko-lemon font-bold text-sm uppercase tracking-[0.18em] cursor-not-allowed"
-            >
-              即將開放 · Coming Soon
-            </button>
-          </div>
-
-          {/* Pass 03: Full Gear (Black Foil Obsidian Pass) */}
-          <div className="foil-surface text-tko-ivory border border-tko-foil p-8 flex flex-col justify-between paper-shadow hover:-translate-y-1 transition-transform duration-300">
-            <div>
-              <div className="flex items-center justify-between gap-3 mb-6">
-                <span className="font-mono text-xs font-bold tracking-[0.2em] uppercase text-tko-lemon">
-                  PASS 03 · FULL GEAR
-                </span>
-                <TkoBrandLogo className="h-3.5 w-auto text-tko-lemon shrink-0" />
-              </div>
-
-              <h3 className="text-2xl font-bold text-white mb-2">大全配</h3>
-              <div className="font-display font-bold text-5xl tracking-tight text-tko-lemon mb-1">
-                Coming Soon
-              </div>
-              <p className="text-xs font-mono uppercase tracking-wider text-tko-ivory/60 mb-6">
-                Price TBD · 完整賽事收藏
-              </p>
-
-              <div className="ticket-divider-light mb-6" />
-
-              <ul className="space-y-4 mb-8">
-                <li className="flex items-start gap-3">
-                  <Check className="w-5 h-5 text-tko-lemon shrink-0 mt-0.5" />
-                  <span className="text-tko-ivory/90 text-base">
-                    包含所有基本方案內容
-                  </span>
-                </li>
-                <li className="flex items-start gap-3">
-                  <Check className="w-5 h-5 text-tko-lemon shrink-0 mt-0.5" />
-                  <span className="text-tko-ivory/90 text-base">
-                    TKO 2027 限定運動毛巾
-                  </span>
-                </li>
-                <li className="flex items-start gap-3">
-                  <Check className="w-5 h-5 text-tko-lemon shrink-0 mt-0.5" />
-                  <span className="text-tko-ivory/90 text-base">
-                    TKO 2027 紀念 T-shirt
-                  </span>
-                </li>
-                <li className="flex items-start gap-3">
-                  <Check className="w-5 h-5 text-tko-amber shrink-0 mt-0.5" />
-                  <span className="text-tko-ivory/90 text-base">
-                    最完整的 2027 賽事紀念套組
-                  </span>
-                </li>
-              </ul>
-            </div>
-
-            <button
-              id="register-btn-full"
-              type="button"
-              disabled
-              className="w-full py-4 bg-white/10 text-tko-ivory border border-white/15 font-bold text-sm uppercase tracking-[0.18em] cursor-not-allowed"
-            >
-              即將開放 · Coming Soon
-            </button>
-          </div>
-        </div>
-
-        {/* Student Discount Editorial Ticket Strip */}
-        <div className="mt-14 max-w-4xl mx-auto bg-white border border-tko-foil/15 p-6 sm:p-7 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-5 paper-shadow">
-          <div className="flex items-start sm:items-center gap-4">
+        {/* Interactive Student Discount Toggle + Live Fee Estimator Bar */}
+        <div className="mb-12 max-w-6xl mx-auto bg-white border border-tko-foil/15 p-5 sm:p-6 flex flex-col md:flex-row items-start md:items-center justify-between gap-5 paper-shadow">
+          <div className="flex items-center gap-4">
             <div className="w-12 h-12 bg-tko-lemon border border-tko-foil/15 flex items-center justify-center shrink-0 text-tko-foil">
               <GraduationCap className="w-6 h-6" />
             </div>
             <div>
-              <div className="font-mono text-xs font-bold tracking-[0.2em] uppercase text-tko-amber">
-                STUDENT DISCOUNT · 學生專屬優惠
+              <div className="font-mono text-[11px] font-bold tracking-[0.2em] uppercase text-tko-amber">
+                INTERACTIVE FEE ESTIMATOR · 學生專屬優惠試算
               </div>
-              <p className="text-tko-ink text-base sm:text-lg font-medium mt-0.5">
-                持有效學生證報名可折抵{' '}
-                <span className="font-heading font-extrabold text-tko-amber-dark text-xl">
-                  NT$500
-                </span>
-                <span className="text-tko-muted text-sm sm:text-base ml-1">
-                  （比賽當天簽到時須出示學生證核驗）
-                </span>
+              <p className="text-tko-ink text-sm sm:text-base font-medium mt-0.5">
+                持有效學生證現場簽到核驗，所有方案現折{' '}
+                <strong className="text-tko-amber-dark">NT$500</strong>
               </p>
             </div>
           </div>
-          <span className="font-mono text-xs font-bold uppercase tracking-widest px-3 py-1.5 bg-tko-ivory border border-tko-foil/12 text-tko-foil shrink-0">
-            -NT$500 OFF
-          </span>
+
+          <div className="flex flex-wrap items-center gap-4 w-full md:w-auto justify-between md:justify-end">
+            <button
+              id="student-discount-toggle"
+              type="button"
+              role="switch"
+              aria-checked={isStudent}
+              onClick={() => setIsStudent((prev) => !prev)}
+              className={`inline-flex items-center gap-3 px-4 py-2.5 border font-bold text-sm transition-all ${
+                isStudent
+                  ? 'bg-tko-foil text-tko-lemon border-tko-foil'
+                  : 'bg-tko-ivory text-tko-foil border-tko-foil/20 hover:border-tko-foil'
+              }`}
+            >
+              <span
+                className={`w-9 h-5 rounded-full relative transition-colors ${
+                  isStudent ? 'bg-tko-lemon' : 'bg-tko-foil/20'
+                }`}
+              >
+                <span
+                  className={`absolute top-0.5 w-4 h-4 rounded-full transition-all ${
+                    isStudent ? 'right-0.5 bg-tko-foil' : 'left-0.5 bg-white'
+                  }`}
+                />
+              </span>
+              <span>{isStudent ? '已套用學生折抵 (-NT$500)' : '我有有效學生證'}</span>
+            </button>
+
+            <div className="text-right font-mono">
+              <div className="text-[10px] uppercase tracking-widest text-tko-muted">
+                已選：{selectedPass.name}
+              </div>
+              <div className="text-lg font-bold text-tko-foil">
+                {computedPrice !== null ? (
+                  <>
+                    {isStudent && (
+                      <span className="line-through text-tko-muted text-sm mr-2">
+                        NT${selectedPass.basePrice?.toLocaleString()}
+                      </span>
+                    )}
+                    <span className="text-tko-amber-dark">
+                      NT${computedPrice.toLocaleString()}
+                    </span>
+                  </>
+                ) : (
+                  <span className="text-tko-amber-dark">
+                    TBD {isStudent ? '(學生再折 $500)' : ''}
+                  </span>
+                )}
+              </div>
+            </div>
+          </div>
         </div>
+
+        {/* 3 Interactive Printed Event Pass Cards */}
+        <div className="grid grid-cols-1 lg:grid-cols-3 gap-7 max-w-6xl mx-auto items-stretch">
+          {PASS_OPTIONS.map((pass) => {
+            const isSelected = selectedPassId === pass.id;
+            const cardPrice =
+              pass.basePrice !== null
+                ? Math.max(0, pass.basePrice - (isStudent ? STUDENT_DISCOUNT : 0))
+                : null;
+
+            const containerClass = pass.highlight
+              ? `bg-tko-lemon border-2 ${
+                  isSelected ? 'border-tko-foil ring-4 ring-tko-amber/35' : 'border-tko-foil'
+                } p-8 flex flex-col justify-between relative lg:-translate-y-3 invitation-shadow`
+              : pass.dark
+                ? `foil-surface text-tko-ivory border-2 ${
+                    isSelected ? 'border-tko-lemon ring-4 ring-tko-lemon/30' : 'border-tko-foil'
+                  } p-8 flex flex-col justify-between paper-shadow hover:-translate-y-1 transition-all duration-300`
+                : `bg-white border-2 ${
+                    isSelected ? 'border-tko-foil ring-4 ring-tko-lemon/60' : 'border-tko-foil/15'
+                  } p-8 flex flex-col justify-between paper-shadow hover:-translate-y-1 transition-all duration-300`;
+
+            return (
+              <div
+                key={pass.id}
+                onClick={() => setSelectedPassId(pass.id)}
+                role="button"
+                tabIndex={0}
+                onKeyDown={(e) => {
+                  if (e.key === 'Enter' || e.key === ' ') {
+                    e.preventDefault();
+                    setSelectedPassId(pass.id);
+                  }
+                }}
+                className={`${containerClass} cursor-pointer text-left`}
+              >
+                <div>
+                  <div className="flex items-center justify-between gap-2 mb-6">
+                    <span
+                      className={`font-mono text-[11px] font-bold tracking-[0.16em] uppercase whitespace-nowrap ${
+                        pass.highlight
+                          ? 'text-tko-amber-dark'
+                          : pass.dark
+                            ? 'text-tko-lemon'
+                            : 'text-tko-muted'
+                      }`}
+                    >
+                      {pass.code} · {pass.tierEn}
+                    </span>
+
+                    {pass.highlight ? (
+                      <span className="bg-tko-foil text-tko-lemon text-[10px] font-mono font-bold px-2.5 py-1 uppercase tracking-widest whitespace-nowrap shrink-0">
+                        Most Popular
+                      </span>
+                    ) : (
+                      <TkoBrandLogo
+                        className={`h-3.5 w-auto shrink-0 ${
+                          pass.dark ? 'text-tko-lemon' : 'text-tko-foil/40'
+                        }`}
+                      />
+                    )}
+                  </div>
+
+                  <div className="flex items-center justify-between gap-2 mb-2">
+                    <h3
+                      className={`text-2xl font-bold ${
+                        pass.dark ? 'text-white' : 'text-tko-foil'
+                      }`}
+                    >
+                      {pass.name}
+                    </h3>
+                    {isSelected && (
+                      <span
+                        className={`font-mono text-[10px] font-bold px-2 py-0.5 uppercase tracking-wider ${
+                          pass.dark
+                            ? 'bg-tko-lemon text-tko-foil'
+                            : 'bg-tko-foil text-tko-lemon'
+                        }`}
+                      >
+                        SELECTED
+                      </span>
+                    )}
+                  </div>
+
+                  {cardPrice !== null ? (
+                    <div className="flex items-baseline gap-2 mb-1">
+                      <span
+                        className={`font-mono text-sm font-bold ${
+                          pass.dark ? 'text-white/60' : 'text-tko-muted'
+                        }`}
+                      >
+                        NT$
+                      </span>
+                      <span
+                        className={`font-display font-bold text-5xl tracking-tight ${
+                          pass.dark ? 'text-tko-lemon' : 'text-tko-foil'
+                        }`}
+                      >
+                        {cardPrice.toLocaleString()}
+                      </span>
+                      {isStudent && pass.basePrice !== null && (
+                        <span className="font-mono text-sm line-through text-tko-muted">
+                          NT${pass.basePrice.toLocaleString()}
+                        </span>
+                      )}
+                    </div>
+                  ) : (
+                    <div
+                      className={`font-display font-bold text-5xl tracking-tight mb-1 ${
+                        pass.dark ? 'text-tko-lemon' : 'text-tko-foil'
+                      }`}
+                    >
+                      Coming Soon
+                    </div>
+                  )}
+
+                  <p
+                    className={`text-xs font-mono uppercase tracking-wider mb-6 ${
+                      pass.highlight
+                        ? 'text-tko-amber-dark'
+                        : pass.dark
+                          ? 'text-tko-ivory/60'
+                          : 'text-tko-muted'
+                    }`}
+                  >
+                    {isStudent && cardPrice === null
+                      ? `${pass.subtitle}（學生再折 NT$500）`
+                      : pass.subtitle}
+                  </p>
+
+                  <div className={`${pass.dark ? 'ticket-divider-light' : 'ticket-divider'} mb-6`} />
+
+                  <ul className="space-y-4 mb-8">
+                    {pass.perks.map((perk) => (
+                      <li key={perk} className="flex items-start gap-3">
+                        <Check
+                          className={`w-5 h-5 shrink-0 mt-0.5 ${
+                            pass.highlight
+                              ? 'text-tko-foil'
+                              : pass.dark
+                                ? 'text-tko-lemon'
+                                : 'text-tko-amber'
+                          }`}
+                        />
+                        <span
+                          className={`text-base ${
+                            pass.highlight
+                              ? 'text-tko-foil font-medium'
+                              : pass.dark
+                                ? 'text-tko-ivory/90'
+                                : 'text-tko-ink'
+                          }`}
+                        >
+                          {perk}
+                        </span>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+
+                <button
+                  id={`register-btn-${pass.id}`}
+                  type="button"
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    setSelectedPassId(pass.id);
+                    const builder = document.getElementById('story-card-builder');
+                    if (builder) builder.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                  }}
+                  className={`w-full py-4 font-bold text-sm uppercase tracking-[0.16em] transition-colors ${
+                    pass.highlight
+                      ? 'bg-tko-foil text-tko-lemon hover:bg-tko-amber hover:text-white'
+                      : pass.dark
+                        ? 'bg-tko-lemon text-tko-foil hover:bg-tko-amber hover:text-white'
+                        : 'bg-tko-ivory text-tko-foil border border-tko-foil/25 hover:bg-tko-foil hover:text-tko-lemon'
+                  }`}
+                >
+                  {isSelected ? '已選擇 · 預約製作參賽卡 ↓' : '選擇此方案試算'}
+                </button>
+              </div>
+            );
+          })}
+        </div>
+
+        {/* Live 9:16 IG Story Pass Generator */}
+        <StoryCardGenerator
+          selectedDivision={selectedDivision}
+          selectedPassName={selectedPass.name}
+          isStudent={isStudent}
+        />
 
         {/* Registration Footnotes */}
         <div className="mt-8 max-w-4xl mx-auto flex items-start gap-3 text-sm text-tko-muted px-2">
           <Info className="w-4 h-4 text-tko-amber shrink-0 mt-0.5" />
           <p className="leading-relaxed">
-            各組別報名須知：新手、初階、進階、挑戰組不可重複報名。Freestyle PRO 組如人數不足 8 位，則取消 PRO 組，並編列進公開組一起比賽。
+            各組別報名須知：新手、初階、進階、挑戰組不可重複報名。Freestyle PRO 組如人數不足 8 位，則取消 PRO 組，並編列進公開組一起比賽。正式報名表單預計一月初於本頁開放。
           </p>
         </div>
       </div>

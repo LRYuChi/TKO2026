@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import {
   Play,
   Shield,
@@ -8,11 +8,99 @@ import {
   Target,
   ChevronDown,
   User,
+  Check,
+  RotateCcw,
+  RotateCw,
 } from 'lucide-react';
 import { ConcentricRipples, TkoBrandLogo } from './BrandMotifs';
+import TrickDrawSimulator from './TrickDrawSimulator';
+import {
+  DESIGNATED_TRICKS,
+  DivisionId,
+  SPEED_TRICKS,
+  TrickDef,
+} from '../data/eventData';
 
-const RulesSection: React.FC = () => {
-  const [activeTab, setActiveTab] = useState<'novice' | 'advanced'>('novice');
+interface RulesSectionProps {
+  selectedDivision: DivisionId;
+  onDivisionChange: (div: DivisionId) => void;
+}
+
+type TrickFilter = 'all' | 'qualifier' | 'finals' | 'todo';
+
+const STORAGE_KEY = 'tko2027_mastered_tricks_v1';
+
+const RulesSection: React.FC<RulesSectionProps> = ({
+  selectedDivision,
+  onDivisionChange,
+}) => {
+  const [activeTab, setActiveTab] = useState<'novice' | 'advanced'>(
+    selectedDivision === 'advanced' || selectedDivision === 'challenge'
+      ? 'advanced'
+      : 'novice'
+  );
+  const [trickFilter, setTrickFilter] = useState<TrickFilter>('all');
+  const [masteredIds, setMasteredIds] = useState<string[]>(() => {
+    try {
+      const saved = window.localStorage.getItem(STORAGE_KEY);
+      return saved ? (JSON.parse(saved) as string[]) : [];
+    } catch {
+      return [];
+    }
+  });
+  const [freestyleVisible, setFreestyleVisible] = useState(false);
+  const [flippedJudges, setFlippedJudges] = useState<Record<number, boolean>>({});
+  const freestyleRef = useRef<HTMLElement | null>(null);
+
+  // Sync rules tab whenever selectedDivision changes externally (e.g. from DivisionQuiz)
+  useEffect(() => {
+    setActiveTab(
+      selectedDivision === 'advanced' || selectedDivision === 'challenge'
+        ? 'advanced'
+        : 'novice'
+    );
+  }, [selectedDivision]);
+
+  useEffect(() => {
+    try {
+      window.localStorage.setItem(STORAGE_KEY, JSON.stringify(masteredIds));
+    } catch {
+      // Ignore storage quota / private mode errors
+    }
+  }, [masteredIds]);
+
+  useEffect(() => {
+    const el = freestyleRef.current;
+    if (!el || typeof IntersectionObserver === 'undefined') {
+      setFreestyleVisible(true);
+      return;
+    }
+    const observer = new IntersectionObserver(
+      (entries) => {
+        if (entries.some((entry) => entry.isIntersecting)) {
+          setFreestyleVisible(true);
+          observer.disconnect();
+        }
+      },
+      { threshold: 0.15 }
+    );
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, []);
+
+  const toggleMastered = (id: string) => {
+    setMasteredIds((prev) =>
+      prev.includes(id) ? prev.filter((item) => item !== id) : [...prev, id]
+    );
+  };
+
+  const resetProgress = () => {
+    setMasteredIds([]);
+  };
+
+  const toggleJudgeFlip = (judgeNum: number) => {
+    setFlippedJudges((prev) => ({ ...prev, [judgeNum]: !prev[judgeNum] }));
+  };
 
   const tabs: Array<{ id: 'novice' | 'advanced'; label: string; en: string }> = [
     { id: 'novice', label: '新手 / 初階組', en: 'Novice & Beginner' },
@@ -28,33 +116,51 @@ const RulesSection: React.FC = () => {
     '天中殺：劍尖必須明顯朝下，依裁判判決為主。',
   ];
 
+  const judgeCards = [
+    {
+      num: 1,
+      focus: 'CREATIVITY · 創意評審視角',
+      note: '關注原創線路、出人意表的收劍邏輯與個人招式識別度，名單即將揭曉。',
+    },
+    {
+      num: 2,
+      focus: 'FLOW · 流暢度評審視角',
+      note: '重視 45 秒／60 秒整段節奏掌控、低失誤率與動作之間的自然銜接。',
+    },
+    {
+      num: 3,
+      focus: 'DIFFICULTY · 難度評審視角',
+      note: '評量高難度連招成功率、平衡控制精度與決賽關鍵時刻的抗壓表現。',
+    },
+  ];
+
   return (
     <div id="rules" className="scroll-mt-20">
-      {/* ================= SECTION 1: Standard Rules (Mineral Paper Light Mode) ================= */}
+      {/* ================= SECTION 1: Standard Rules & Interactive Practice Hub ================= */}
       <section className="py-24 md:py-28 bg-tko-ivory paper-grain relative">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
           {/* Header */}
-          <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6 pb-12 mb-14 border-b border-tko-foil/12">
+          <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6 pb-12 mb-12 border-b border-tko-foil/12">
             <div>
               <div className="flex items-center gap-3 mb-3">
                 <span className="font-mono text-xs font-bold tracking-[0.22em] text-tko-amber uppercase">
-                  03 / RULES &amp; FORMAT
+                  03 / RULES &amp; PRACTICE HUB
                 </span>
                 <span className="h-[1px] w-8 bg-tko-foil/20" />
               </div>
               <h2 className="text-4xl sm:text-5xl md:text-6xl font-heading font-extrabold text-tko-foil tracking-tight leading-none">
-                賽制與規則
+                賽制規則與練招中心
               </h2>
             </div>
             <p className="text-tko-muted text-base sm:text-lg max-w-xl leading-relaxed">
-              請參賽選手詳閱通用規範與各組別指定招式表，標註{' '}
+              點擊任一招式即可打勾紀錄備戰進度（自動儲存在你的裝置），標註{' '}
               <span className="font-bold text-tko-amber-dark">▲</span>{' '}
               之招式將於決賽階段加入。
             </p>
           </div>
 
           {/* General Rules Box */}
-          <div className="bg-white border border-tko-foil/15 p-7 sm:p-10 mb-14 paper-shadow relative overflow-hidden">
+          <div className="bg-white border border-tko-foil/15 p-7 sm:p-10 mb-10 paper-shadow relative overflow-hidden">
             <div className="absolute top-0 left-0 bottom-0 w-1.5 bg-tko-lemon" />
             <div className="flex items-center gap-3 mb-6">
               <div className="w-10 h-10 bg-tko-foil text-tko-lemon flex items-center justify-center shrink-0">
@@ -85,8 +191,14 @@ const RulesSection: React.FC = () => {
             </ul>
           </div>
 
-          {/* Architectural Category Tabs */}
-          <div className="flex justify-center mb-12">
+          {/* Interactive Designated Battle Random Trick Draw Simulator */}
+          <TrickDrawSimulator
+            selectedDivision={selectedDivision}
+            onDivisionChange={onDivisionChange}
+          />
+
+          {/* Architectural Category Tabs + Practice Filter Bar */}
+          <div className="flex flex-col items-center gap-5 mb-10">
             <div
               className="inline-grid grid-cols-1 sm:grid-cols-2 w-full max-w-2xl bg-white border border-tko-foil/15 p-1.5 gap-1.5 paper-shadow"
               role="tablist"
@@ -122,6 +234,45 @@ const RulesSection: React.FC = () => {
                 );
               })}
             </div>
+
+            {/* Trick Practice Filter Controls */}
+            <div className="flex flex-wrap items-center justify-center gap-2 text-xs">
+              <span className="font-mono uppercase tracking-wider text-tko-muted mr-1">
+                練招篩選：
+              </span>
+              {(
+                [
+                  { id: 'all', label: '全部招式' },
+                  { id: 'qualifier', label: '僅看海選' },
+                  { id: 'finals', label: '僅看決賽 ▲' },
+                  { id: 'todo', label: '尚未練穩' },
+                ] as Array<{ id: TrickFilter; label: string }>
+              ).map((f) => (
+                <button
+                  key={f.id}
+                  id={`trick-filter-${f.id}`}
+                  type="button"
+                  onClick={() => setTrickFilter(f.id)}
+                  className={`px-3 py-1.5 font-bold border transition-colors ${
+                    trickFilter === f.id
+                      ? 'bg-tko-lemon text-tko-foil border-tko-foil'
+                      : 'bg-white text-tko-muted border-tko-foil/15 hover:border-tko-foil/40 hover:text-tko-foil'
+                  }`}
+                >
+                  {f.label}
+                </button>
+              ))}
+              {masteredIds.length > 0 && (
+                <button
+                  type="button"
+                  onClick={resetProgress}
+                  className="inline-flex items-center gap-1 px-3 py-1.5 font-mono text-tko-muted hover:text-tko-amber-dark transition-colors"
+                >
+                  <RotateCcw className="w-3.5 h-3.5" />
+                  <span>清除打勾 ({masteredIds.length})</span>
+                </button>
+              )}
+            </div>
           </div>
 
           {/* Tab Content Area */}
@@ -131,15 +282,29 @@ const RulesSection: React.FC = () => {
             className="animate-fade-in min-h-[400px]"
             key={activeTab}
           >
-            {activeTab === 'novice' && <NoviceRules />}
-            {activeTab === 'advanced' && <AdvancedRules />}
+            {activeTab === 'novice' && (
+              <NoviceRules
+                masteredIds={masteredIds}
+                filter={trickFilter}
+                onToggle={toggleMastered}
+              />
+            )}
+            {activeTab === 'advanced' && (
+              <AdvancedRules
+                masteredIds={masteredIds}
+                filter={trickFilter}
+                onToggle={toggleMastered}
+              />
+            )}
           </div>
         </div>
       </section>
 
-      {/* ================= SECTION 2: Freestyle & Judges (Black Foil Obsidian Section) ================= */}
-      <section className="foil-surface text-tko-ivory py-24 md:py-28 relative overflow-hidden border-t-4 border-tko-lemon">
-        {/* Subtle Glowing Lemon Ripples in Obsidian */}
+      {/* ================= SECTION 2: Freestyle & Judges (Black Foil Obsidian Arena) ================= */}
+      <section
+        ref={freestyleRef}
+        className="foil-surface text-tko-ivory py-24 md:py-28 relative overflow-hidden border-t-4 border-tko-lemon"
+      >
         <ConcentricRipples
           tone="on-dark"
           className="absolute -right-32 -top-24 w-[620px] h-[620px]"
@@ -170,15 +335,15 @@ const RulesSection: React.FC = () => {
             </p>
           </div>
 
-          {/* Scoring Criteria */}
+          {/* Scroll-Animated Scoring Criteria */}
           <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-16">
             {[
               {
                 pct: '30%',
                 en: 'CREATIVITY',
                 zh: '創意',
-                desc: '招式的獨創性與新穎程度。',
-                barWidth: 'w-[30%]',
+                desc: '招式的獨創性與新穎程度，打破既定框架的驚喜路線。',
+                targetWidth: '30%',
                 color: 'text-tko-lemon',
                 barColor: 'bg-tko-lemon',
               },
@@ -186,8 +351,8 @@ const RulesSection: React.FC = () => {
                 pct: '40%',
                 en: 'FLOW',
                 zh: '流暢度',
-                desc: '動作連接的順暢度與失誤率控制。',
-                barWidth: 'w-[40%]',
+                desc: '動作連接的順暢度、音樂節奏契合感與失誤率控制。',
+                targetWidth: '40%',
                 color: 'text-white',
                 barColor: 'bg-white',
               },
@@ -195,15 +360,15 @@ const RulesSection: React.FC = () => {
                 pct: '30%',
                 en: 'DIFFICULTY',
                 zh: '難度',
-                desc: '招式的技術含量與複雜程度。',
-                barWidth: 'w-[30%]',
+                desc: '招式的技術含量、連招深度與關鍵動作的複雜程度。',
+                targetWidth: '30%',
                 color: 'text-tko-amber',
                 barColor: 'bg-tko-amber',
               },
             ].map((item) => (
               <div
                 key={item.en}
-                className="bg-white/[0.04] border border-white/12 p-8 hover:border-tko-lemon/50 transition-colors"
+                className="bg-white/[0.04] border border-white/12 p-8 hover:border-tko-lemon/50 hover:bg-white/[0.06] transition-all duration-300"
               >
                 <div className="flex items-baseline justify-between mb-4">
                   <span
@@ -215,12 +380,13 @@ const RulesSection: React.FC = () => {
                     {item.en}
                   </span>
                 </div>
-                <div className="w-full h-1 bg-white/10 mb-5 overflow-hidden">
-                  <div className={`h-full ${item.barWidth} ${item.barColor}`} />
+                <div className="w-full h-1.5 bg-white/10 mb-5 overflow-hidden">
+                  <div
+                    className={`h-full ${item.barColor} transition-all duration-1000 ease-out`}
+                    style={{ width: freestyleVisible ? item.targetWidth : '0%' }}
+                  />
                 </div>
-                <h4 className="text-xl font-bold text-white mb-2">
-                  {item.zh}
-                </h4>
+                <h4 className="text-xl font-bold text-white mb-2">{item.zh}</h4>
                 <p className="text-sm text-tko-ivory/65 leading-relaxed">
                   {item.desc}
                 </p>
@@ -286,54 +452,102 @@ const RulesSection: React.FC = () => {
             </div>
           </div>
 
-          {/* Judges Section */}
+          {/* Interactive 3D Flip Judges Teaser Cards */}
           <div className="border-t border-white/12 pt-16">
             <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-12">
               <div>
                 <span className="font-mono text-xs tracking-[0.22em] uppercase text-tko-lemon block mb-2">
-                  OFFICIAL PANEL
+                  OFFICIAL PANEL · CLICK TO FLIP
                 </span>
                 <h3 className="text-3xl sm:text-4xl font-heading font-bold text-white uppercase tracking-wide">
                   Judges <span className="text-tko-lemon">裁判陣容</span>
                 </h3>
               </div>
               <p className="text-tko-ivory/65 text-sm sm:text-base">
-                由三位資深劍玉玩家擔任評審，2027 評審名單即將公佈。
+                由三位資深劍玉玩家擔任評審，點擊神秘卡翻面搶先看評審視角。
               </p>
             </div>
 
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-7">
-              {[1, 2, 3].map((i) => (
-                <div
-                  key={i}
-                  className="group bg-white/[0.03] border border-white/12 hover:border-tko-lemon/50 transition-all duration-300 overflow-hidden"
-                >
-                  <div className="aspect-[4/5] relative flex flex-col items-center justify-center p-6 overflow-hidden">
-                    <div className="absolute top-4 left-4 font-mono text-xs tracking-[0.2em] text-tko-lemon/80">
-                      JUDGE 0{i}
-                    </div>
-                    <div className="absolute top-4 right-4 text-white/20">
-                      <TkoBrandLogo className="h-3.5 w-auto" />
-                    </div>
+              {judgeCards.map((judge) => {
+                const isFlipped = Boolean(flippedJudges[judge.num]);
+                return (
+                  <div
+                    key={judge.num}
+                    onClick={() => toggleJudgeFlip(judge.num)}
+                    role="button"
+                    tabIndex={0}
+                    onKeyDown={(e) => {
+                      if (e.key === 'Enter' || e.key === ' ') {
+                        e.preventDefault();
+                        toggleJudgeFlip(judge.num);
+                      }
+                    }}
+                    aria-label={`翻轉查看 Judge 0${judge.num} 資訊`}
+                    className="perspective-1200 cursor-pointer group focus:outline-none"
+                  >
+                    <div
+                      className={`relative aspect-[4/5] w-full card-3d-inner ${
+                        isFlipped ? 'is-flipped' : ''
+                      }`}
+                    >
+                      {/* Front Face */}
+                      <div className="absolute inset-0 card-face bg-white/[0.03] border border-white/12 group-hover:border-tko-lemon/50 flex flex-col justify-between overflow-hidden transition-colors">
+                        <div className="flex-grow relative flex flex-col items-center justify-center p-6">
+                          <div className="absolute top-4 left-4 font-mono text-xs tracking-[0.2em] text-tko-lemon/80">
+                            JUDGE 0{judge.num}
+                          </div>
+                          <div className="absolute top-4 right-4 text-white/20">
+                            <TkoBrandLogo className="h-3.5 w-auto" />
+                          </div>
 
-                    <div className="w-20 h-20 rounded-full border border-white/15 bg-white/[0.04] flex items-center justify-center mb-5 group-hover:border-tko-lemon/60 group-hover:scale-105 transition-all duration-300">
-                      <User className="w-9 h-9 text-white/45 group-hover:text-tko-lemon transition-colors" />
+                          <div className="w-20 h-20 rounded-full border border-white/15 bg-white/[0.04] flex items-center justify-center mb-5 group-hover:border-tko-lemon/60 group-hover:scale-105 transition-all duration-300">
+                            <User className="w-9 h-9 text-white/45 group-hover:text-tko-lemon transition-colors" />
+                          </div>
+                          <span className="font-heading font-bold text-xl uppercase tracking-[0.18em] text-white/85 group-hover:text-tko-lemon transition-colors">
+                            Coming Soon
+                          </span>
+                          <span className="font-mono text-[11px] tracking-widest uppercase text-white/40 mt-1">
+                            2027 TKO Judge
+                          </span>
+                        </div>
+                        <div className="px-5 py-4 border-t border-white/10 bg-white/[0.02] flex items-center justify-between">
+                          <span className="font-mono text-xs text-white/50">
+                            點擊翻卡預覽
+                          </span>
+                          <RotateCw className="w-3.5 h-3.5 text-tko-lemon/75" />
+                        </div>
+                      </div>
+
+                      {/* Back Face */}
+                      <div className="absolute inset-0 card-face card-face-back bg-tko-lemon text-tko-foil border border-tko-lemon p-6 flex flex-col justify-between">
+                        <div>
+                          <div className="flex items-center justify-between mb-6">
+                            <span className="font-mono text-xs font-bold tracking-[0.2em] uppercase text-tko-amber-dark">
+                              JUDGE 0{judge.num} · REVEAL SOON
+                            </span>
+                            <TkoBrandLogo className="h-3.5 w-auto text-tko-foil" />
+                          </div>
+                          <h4 className="font-heading font-extrabold text-2xl tracking-wide uppercase mb-3">
+                            {judge.focus}
+                          </h4>
+                          <p className="text-sm sm:text-base text-tko-foil/85 leading-relaxed">
+                            {judge.note}
+                          </p>
+                        </div>
+
+                        <div className="pt-4 border-t border-tko-foil/15 flex items-center justify-between text-xs font-mono font-bold">
+                          <span>2027 名單即將公開</span>
+                          <span className="inline-flex items-center gap-1 text-tko-amber-dark">
+                            <RotateCw className="w-3.5 h-3.5" />
+                            <span>翻回正面</span>
+                          </span>
+                        </div>
+                      </div>
                     </div>
-                    <span className="font-heading font-bold text-xl uppercase tracking-[0.18em] text-white/80 group-hover:text-tko-lemon transition-colors">
-                      Coming Soon
-                    </span>
-                    <span className="font-mono text-[11px] tracking-widest uppercase text-white/40 mt-1">
-                      2027 TKO Judge
-                    </span>
                   </div>
-                  <div className="px-5 py-4 border-t border-white/10 bg-white/[0.02] flex items-center justify-between">
-                    <span className="font-mono text-xs text-white/50">
-                      TO BE ANNOUNCED
-                    </span>
-                    <span className="w-2 h-2 rounded-full bg-tko-lemon/60" />
-                  </div>
-                </div>
-              ))}
+                );
+              })}
             </div>
           </div>
         </div>
@@ -372,43 +586,119 @@ const VideoEmbed = ({ videoId, title }: { videoId?: string; title: string }) => 
   </div>
 );
 
-const TrickItem = ({
-  text,
-  index,
-  isFinal = false,
-}: {
-  text: string;
-  index?: number;
-  isFinal?: boolean;
-}) => (
-  <li
-    className={`flex items-start justify-between gap-3 py-2 border-b border-tko-foil/8 last:border-0 text-base leading-relaxed ${
-      isFinal ? 'text-tko-amber-dark font-semibold' : 'text-tko-ink font-medium'
-    }`}
-  >
-    <div className="flex items-start gap-2.5">
-      {index !== undefined ? (
-        <span className="font-mono text-xs text-tko-muted mt-1 w-5 shrink-0">
-          {String(index).padStart(2, '0')}
-        </span>
-      ) : (
-        <span
-          className={`mt-1.5 w-1.5 h-1.5 rounded-full shrink-0 ${
-            isFinal ? 'bg-tko-amber' : 'bg-tko-foil/40'
-          }`}
-        />
-      )}
-      <span>{text}</span>
-    </div>
-    {isFinal && (
-      <span className="shrink-0 font-mono text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 bg-tko-amber/12 text-tko-amber-dark border border-tko-amber/25">
-        ▲ FINALS
-      </span>
-    )}
-  </li>
-);
+interface TrickChecklistProps {
+  tricks: TrickDef[];
+  masteredIds: string[];
+  filter: TrickFilter;
+  onToggle: (id: string) => void;
+  numbered?: boolean;
+}
 
-const NoviceRules = () => (
+const TrickChecklist: React.FC<TrickChecklistProps> = ({
+  tricks,
+  masteredIds,
+  filter,
+  onToggle,
+  numbered = true,
+}) => {
+  const masteredCount = tricks.filter((t) => masteredIds.includes(t.id)).length;
+  const pct = Math.round((masteredCount / Math.max(1, tricks.length)) * 100);
+
+  const visibleTricks = tricks.filter((t) => {
+    if (filter === 'qualifier') return !t.isFinal;
+    if (filter === 'finals') return Boolean(t.isFinal);
+    if (filter === 'todo') return !masteredIds.includes(t.id);
+    return true;
+  });
+
+  return (
+    <div>
+      {/* Per-Group Readiness Progress Bar */}
+      <div className="mb-3">
+        <div className="flex items-center justify-between font-mono text-[11px] mb-1.5">
+          <span className="text-tko-muted">
+            備戰進度 <strong className="text-tko-foil">{masteredCount}</strong> / {tricks.length}
+          </span>
+          <span className="font-bold text-tko-amber-dark">{pct}% READY</span>
+        </div>
+        <div className="w-full h-1.5 bg-tko-foil/10 overflow-hidden">
+          <div
+            className="h-full bg-tko-amber transition-all duration-300"
+            style={{ width: `${pct}%` }}
+          />
+        </div>
+      </div>
+
+      {visibleTricks.length === 0 ? (
+        <div className="py-6 text-center text-sm font-mono text-tko-muted bg-tko-ivory/50 border border-dashed border-tko-foil/15">
+          {filter === 'todo' ? '這組全部招式都已經練穩啦！太強了！' : '此篩選條件下無招式'}
+        </div>
+      ) : (
+        <ul className="list-none">
+          {visibleTricks.map((trick) => {
+            const origIndex = tricks.findIndex((item) => item.id === trick.id) + 1;
+            const isMastered = masteredIds.includes(trick.id);
+            return (
+              <li
+                key={trick.id}
+                className="border-b border-tko-foil/8 last:border-0"
+              >
+                <button
+                  type="button"
+                  onClick={() => onToggle(trick.id)}
+                  className={`w-full py-2.5 px-2 -mx-2 text-left flex items-start justify-between gap-3 transition-colors hover:bg-tko-lemon/25 ${
+                    isMastered ? 'bg-tko-lemon/15' : ''
+                  }`}
+                >
+                  <div className="flex items-start gap-2.5">
+                    <span
+                      className={`mt-1 w-4 h-4 flex items-center justify-center border shrink-0 transition-colors ${
+                        isMastered
+                          ? 'bg-tko-foil text-tko-lemon border-tko-foil'
+                          : 'bg-white border-tko-foil/30'
+                      }`}
+                    >
+                      {isMastered && <Check className="w-3 h-3 stroke-[3]" />}
+                    </span>
+                    {numbered && (
+                      <span className="font-mono text-xs text-tko-muted mt-0.5 w-5 shrink-0">
+                        {String(origIndex).padStart(2, '0')}
+                      </span>
+                    )}
+                    <span
+                      className={`text-base leading-relaxed transition-colors ${
+                        isMastered
+                          ? 'line-through text-tko-muted'
+                          : trick.isFinal
+                            ? 'text-tko-amber-dark font-semibold'
+                            : 'text-tko-ink font-medium'
+                      }`}
+                    >
+                      {trick.text}
+                    </span>
+                  </div>
+                  {trick.isFinal && (
+                    <span className="shrink-0 font-mono text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 bg-tko-amber/12 text-tko-amber-dark border border-tko-amber/25">
+                      ▲ FINALS
+                    </span>
+                  )}
+                </button>
+              </li>
+            );
+          })}
+        </ul>
+      )}
+    </div>
+  );
+};
+
+interface RulesGroupProps {
+  masteredIds: string[];
+  filter: TrickFilter;
+  onToggle: (id: string) => void;
+}
+
+const NoviceRules: React.FC<RulesGroupProps> = ({ masteredIds, filter, onToggle }) => (
   <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
     {/* Speed Rules */}
     <div className="bg-white p-7 sm:p-10 border border-tko-foil/15 paper-shadow">
@@ -421,9 +711,7 @@ const NoviceRules = () => (
             <span className="font-mono text-[11px] font-bold uppercase tracking-[0.2em] text-tko-amber block">
               SPEED
             </span>
-            <h3 className="text-2xl sm:text-3xl font-bold text-tko-foil">
-              速度賽
-            </h3>
+            <h3 className="text-2xl sm:text-3xl font-bold text-tko-foil">速度賽</h3>
           </div>
         </div>
         <span className="font-mono text-xs bg-tko-ivory border border-tko-foil/15 px-3 py-1.5 text-tko-ink font-semibold">
@@ -448,12 +736,12 @@ const NoviceRules = () => (
           <h4 className="font-bold text-tko-foil text-base pb-2 mb-3 border-b-2 border-tko-lemon">
             新手組招式
           </h4>
-          <ul className="list-none">
-            <TrickItem index={1} text="簡單止劍 - 螺旋丸" />
-            <TrickItem index={2} text="蠟燭" />
-            <TrickItem index={3} text="簡單大皿 - 棒球接中皿" />
-            <TrickItem index={4} text="止劍" isFinal />
-          </ul>
+          <TrickChecklist
+            tricks={SPEED_TRICKS.novice}
+            masteredIds={masteredIds}
+            filter={filter}
+            onToggle={onToggle}
+          />
         </div>
 
         <div>
@@ -461,12 +749,12 @@ const NoviceRules = () => (
           <h4 className="font-bold text-tko-foil text-base pb-2 mb-3 border-b-2 border-tko-lemon">
             初階組招式
           </h4>
-          <ul className="list-none">
-            <TrickItem index={1} text="天地二段" />
-            <TrickItem index={2} text="直拉月面 - 收劍" />
-            <TrickItem index={3} text="大鶯 - 收劍" />
-            <TrickItem index={4} text="簡單止劍 - 逆地球" isFinal />
-          </ul>
+          <TrickChecklist
+            tricks={SPEED_TRICKS.beginner}
+            masteredIds={masteredIds}
+            filter={filter}
+            onToggle={onToggle}
+          />
         </div>
       </div>
     </div>
@@ -482,9 +770,7 @@ const NoviceRules = () => (
             <span className="font-mono text-[11px] font-bold uppercase tracking-[0.2em] text-tko-amber block">
               DESIGNATED
             </span>
-            <h3 className="text-2xl sm:text-3xl font-bold text-tko-foil">
-              指定賽
-            </h3>
+            <h3 className="text-2xl sm:text-3xl font-bold text-tko-foil">指定賽</h3>
           </div>
         </div>
         <span className="font-mono text-xs bg-tko-ivory border border-tko-foil/15 px-3 py-1.5 text-tko-ink font-semibold">
@@ -503,10 +789,7 @@ const NoviceRules = () => (
         </p>
       </div>
 
-      <details
-        className="bg-tko-ivory/70 p-6 border border-tko-foil/12 group"
-        open
-      >
+      <details className="bg-tko-ivory/70 p-6 border border-tko-foil/12 group" open>
         <summary className="font-bold flex justify-between items-center text-tko-foil cursor-pointer select-none text-base tracking-wide">
           <span>指定賽招式列表（點擊收合）</span>
           <ChevronDown className="w-5 h-5 text-tko-amber group-open:rotate-180 transition-transform" />
@@ -517,19 +800,13 @@ const NoviceRules = () => (
             <h4 className="font-bold text-tko-foil text-base pb-2 mb-3 border-b-2 border-tko-amber">
               新手組
             </h4>
-            <ul className="list-none">
-              <TrickItem text="非慣用手殺手中皿" />
-              <TrickItem text="飛行機" />
-              <TrickItem text="止劍" />
-              <TrickItem text="大皿 - 膝蓋大皿" />
-              <TrickItem text="空中飛人" />
-              <TrickItem text="簡單止劍 - 螺旋丸止劍" />
-              <TrickItem text="簡單大鶯 - 收劍" />
-              <TrickItem text="（止劍狀態）抽線接劍" />
-              <TrickItem text="重力機快手止劍" />
-              <TrickItem text="招財貓收劍" />
-              <TrickItem text="天中殺" isFinal />
-            </ul>
+            <TrickChecklist
+              tricks={DESIGNATED_TRICKS.novice}
+              masteredIds={masteredIds}
+              filter={filter}
+              onToggle={onToggle}
+              numbered={false}
+            />
           </div>
 
           <div>
@@ -537,19 +814,13 @@ const NoviceRules = () => (
             <h4 className="font-bold text-tko-foil text-base pb-2 mb-3 border-b-2 border-tko-amber">
               初階組
             </h4>
-            <ul className="list-none">
-              <TrickItem text="歐洲一周" />
-              <TrickItem text="月面 - 一迴旋收" />
-              <TrickItem text="大皿 - 茶壺 - 收劍" />
-              <TrickItem text="飛行機 - 中皿 - 天中殺" />
-              <TrickItem text="小鶯 - 地球收" />
-              <TrickItem text="小指止劍 - 收劍" />
-              <TrickItem text="大皿撈金魚 - 收劍" />
-              <TrickItem text="燈台 - 抓劍收" />
-              <TrickItem text="殺手手勢皿一周（免收）" isFinal />
-              <TrickItem text="竹馬 - 收劍" isFinal />
-              <TrickItem text="逆飛行球 - 地球" isFinal />
-            </ul>
+            <TrickChecklist
+              tricks={DESIGNATED_TRICKS.beginner}
+              masteredIds={masteredIds}
+              filter={filter}
+              onToggle={onToggle}
+              numbered={false}
+            />
           </div>
         </div>
       </details>
@@ -557,7 +828,7 @@ const NoviceRules = () => (
   </div>
 );
 
-const AdvancedRules = () => (
+const AdvancedRules: React.FC<RulesGroupProps> = ({ masteredIds, filter, onToggle }) => (
   <div className="bg-white p-7 sm:p-10 lg:p-12 border border-tko-foil/15 paper-shadow">
     <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-8 mb-8 border-b border-tko-foil/12">
       <div className="flex items-center gap-4">
@@ -586,17 +857,13 @@ const AdvancedRules = () => (
         </p>
       </div>
       <div className="bg-tko-lemon/45 p-6 border border-tko-foil/15">
-        <h4 className="font-bold text-tko-foil text-lg mb-3">
-          決賽階段（Finals）
-        </h4>
+        <h4 className="font-bold text-tko-foil text-lg mb-3">決賽階段（Finals）</h4>
         <p className="text-tko-ink text-base leading-relaxed mb-2">
           需加入 <strong className="text-tko-amber-dark">▲ 符號招式</strong>（進階共 13 招 / 挑戰共 13 招）。
         </p>
         <p className="text-tko-ink text-base leading-relaxed">
           冠亞軍決賽賽制為先獲得{' '}
-          <strong className="font-heading text-2xl text-tko-amber-dark mx-1">
-            5 分
-          </strong>{' '}
+          <strong className="font-heading text-2xl text-tko-amber-dark mx-1">5 分</strong>{' '}
           勝出。
         </p>
       </div>
@@ -612,21 +879,12 @@ const AdvancedRules = () => (
             10 + 3 FINALS
           </span>
         </div>
-        <ul className="list-none">
-          <TrickItem index={1} text="非慣用手重力機快手止劍" />
-          <TrickItem index={2} text="歐洲鶯" />
-          <TrickItem index={3} text="兩圈跳劍殺快手" />
-          <TrickItem index={4} text="圓月殺法放燈 - 收劍" />
-          <TrickItem index={5} text="竹馬渡玉 - 一迴旋收" />
-          <TrickItem index={6} text="逆一迴旋月面 - 月上月 - 逆一迴旋收" />
-          <TrickItem index={7} text="殺手中皿極意 - 收劍" />
-          <TrickItem index={8} text="丹麥一周" />
-          <TrickItem index={9} text="飛行球 - 兩圈離轉地球" />
-          <TrickItem index={10} text="拋接二迴旋燈台 - 1.5 Cush in" />
-          <TrickItem index={11} text="飛行機 - tap 逆一迴旋in - 一迴旋Cush in" isFinal />
-          <TrickItem index={12} text="蠟燭 - 離轉蠟燭 - 止劍" isFinal />
-          <TrickItem index={13} text="轉劍轉劍止劍" isFinal />
-        </ul>
+        <TrickChecklist
+          tricks={DESIGNATED_TRICKS.advanced}
+          masteredIds={masteredIds}
+          filter={filter}
+          onToggle={onToggle}
+        />
       </div>
 
       {/* Challenge */}
@@ -638,21 +896,12 @@ const AdvancedRules = () => (
             10 + 3 FINALS
           </span>
         </div>
-        <ul className="list-none">
-          <TrickItem index={1} text="飛行機 - 三圈跳劍" />
-          <TrickItem index={2} text="逆月面 - 3TAP一迴旋逆月 - 止劍" />
-          <TrickItem index={3} text="拉二迴旋轉劍兩圈拋一迴旋飛行機" />
-          <TrickItem index={4} text="非慣用手飛行球 - 離轉地球" />
-          <TrickItem index={5} text="逆 juggle ghost juggle 正 juggle 止劍" />
-          <TrickItem index={6} text="中皿極意 - 太陽極意 - 大鶯 - 小鶯 - 收劍" />
-          <TrickItem index={7} text="直拉夢幻小竹馬 - 夢幻馬上馬 - 抓劍收" />
-          <TrickItem index={8} text="直拉 tap 正一迴旋飛行機 - 0.5 tap 正一迴旋 in" />
-          <TrickItem index={9} text="一迴旋重力機 - 一迴旋重力機快手止劍" />
-          <TrickItem index={10} text="一迴旋燈台 - 逆燈上燈 insta juggle 燈台 insta 逆一迴旋收" />
-          <TrickItem index={11} text="轉劍 juggle 轉劍止劍" isFinal />
-          <TrickItem index={12} text="離轉兩圈 juggle 2tap juggle 止劍" isFinal />
-          <TrickItem index={13} text="月面 - 月上月 1 2 3 - 收劍" isFinal />
-        </ul>
+        <TrickChecklist
+          tricks={DESIGNATED_TRICKS.challenge}
+          masteredIds={masteredIds}
+          filter={filter}
+          onToggle={onToggle}
+        />
       </div>
     </div>
   </div>

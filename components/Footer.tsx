@@ -1,5 +1,5 @@
 import React from 'react';
-import { Facebook, Instagram, Mail, ArrowUp } from 'lucide-react';
+import { Facebook, Instagram, Mail, ArrowUp, ShoppingBag, ArrowUpRight } from 'lucide-react';
 import { TkoBrandLogo, TkoHeaderLockup } from './BrandMotifs';
 
 const Footer: React.FC = () => {
@@ -9,6 +9,35 @@ const Footer: React.FC = () => {
 
   return (
     <footer className="foil-surface text-tko-ivory relative overflow-hidden">
+      {/* South Kendama Official Gear Cross-Promo Band */}
+      <div className="bg-tko-paper text-tko-foil border-t border-tko-foil/12">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 flex flex-col md:flex-row items-start md:items-center justify-between gap-5">
+          <div className="flex items-start sm:items-center gap-4">
+            <div className="w-12 h-12 bg-tko-foil text-tko-lemon flex items-center justify-center shrink-0">
+              <ShoppingBag className="w-5 h-5" />
+            </div>
+            <div>
+              <span className="font-mono text-[11px] font-bold tracking-[0.2em] uppercase text-tko-amber-dark block">
+                GEAR UP FOR KAOHSIUNG · 賽前備戰裝備
+              </span>
+              <h3 className="text-lg sm:text-xl font-bold text-tko-foil">
+                前往 South Kendama 南方劍客官方選物店挑選競技劍玉與 TKO 周邊
+              </h3>
+            </div>
+          </div>
+          <a
+            id="footer-southkendama-shop"
+            href="https://southkendama.com/shop/"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="inline-flex items-center gap-2 px-6 py-3 bg-tko-foil text-tko-lemon font-bold text-sm tracking-wider uppercase hover:bg-tko-amber hover:text-white transition-colors shrink-0"
+          >
+            <span>逛逛南方劍客商店</span>
+            <ArrowUpRight className="w-4 h-4" />
+          </a>
+        </div>
+      </div>
+
       {/* Signature 2027 Sunlit Lemon Top Band */}
       <div className="bg-tko-lemon text-tko-foil py-5 border-y border-tko-foil/15">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-4">
