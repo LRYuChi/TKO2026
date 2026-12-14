@@ -1,6 +1,12 @@
 import React, { useState, useEffect, useRef } from 'react';
-import { Dices, RotateCcw, CheckCircle2, XCircle, Flame } from 'lucide-react';
-import { DESIGNATED_TRICKS, DIVISIONS, DivisionId, TrickDef } from '../data/eventData';
+import { Dices, RotateCcw, CheckCircle2, XCircle, Flame, Clock } from 'lucide-react';
+import {
+  DESIGNATED_TRICKS,
+  DIVISIONS,
+  DivisionId,
+  TRICKS_ANNOUNCED,
+  TrickDef,
+} from '../data/eventData';
 
 interface TrickDrawSimulatorProps {
   selectedDivision: DivisionId;
@@ -47,8 +53,38 @@ const TrickDrawSimulator: React.FC<TrickDrawSimulatorProps> = ({
     };
   }, []);
 
+  if (!TRICKS_ANNOUNCED || pool.length === 0) {
+    return (
+      <div className="bg-tko-foil text-tko-ivory border-2 border-tko-foil p-6 sm:p-8 mb-14 paper-shadow relative overflow-hidden">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-5">
+          <div className="flex items-start sm:items-center gap-4">
+            <div className="w-12 h-12 bg-tko-lemon text-tko-foil flex items-center justify-center shrink-0">
+              <Dices className="w-6 h-6" />
+            </div>
+            <div>
+              <span className="font-mono text-[11px] font-bold tracking-[0.2em] uppercase text-tko-lemon block">
+                DESIGNATED DRAW SIMULATOR · 互動練招與抽招機
+              </span>
+              <h3 className="text-xl sm:text-2xl font-bold text-white mt-0.5">
+                2027 指定招式表即將公佈
+              </h3>
+              <p className="text-sm text-tko-ivory/70 mt-1">
+                待 2027 正式招式公佈後，將同步解鎖「互動練招打勾進度表」與「1v1 指定賽模擬抽招機」。
+              </p>
+            </div>
+          </div>
+
+          <span className="inline-flex items-center gap-2 self-start sm:self-center shrink-0 px-4 py-2 bg-tko-lemon text-tko-foil font-mono text-xs font-bold tracking-[0.2em] uppercase">
+            <Clock className="w-3.5 h-3.5" />
+            <span>COMING SOON</span>
+          </span>
+        </div>
+      </div>
+    );
+  }
+
   const drawTrick = () => {
-    if (isShuffling) return;
+    if (isShuffling || pool.length === 0) return;
     const activePool = remaining.length > 0 ? remaining : pool;
     const isAutoReset = remaining.length === 0;
     const picked = activePool[Math.floor(Math.random() * activePool.length)];

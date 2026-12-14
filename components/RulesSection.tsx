@@ -11,6 +11,7 @@ import {
   Check,
   RotateCcw,
   RotateCw,
+  Clock,
 } from 'lucide-react';
 import { ConcentricRipples, TkoBrandLogo } from './BrandMotifs';
 import TrickDrawSimulator from './TrickDrawSimulator';
@@ -18,6 +19,7 @@ import {
   DESIGNATED_TRICKS,
   DivisionId,
   SPEED_TRICKS,
+  TRICKS_ANNOUNCED,
   TrickDef,
 } from '../data/eventData';
 
@@ -153,9 +155,19 @@ const RulesSection: React.FC<RulesSectionProps> = ({
               </h2>
             </div>
             <p className="text-tko-muted text-base sm:text-lg max-w-xl leading-relaxed">
-              點擊任一招式即可打勾紀錄備戰進度（自動儲存在你的裝置），標註{' '}
-              <span className="font-bold text-tko-amber-dark">▲</span>{' '}
-              之招式將於決賽階段加入。
+              {TRICKS_ANNOUNCED ? (
+                <>
+                  點擊任一招式即可打勾紀錄備戰進度（自動儲存在你的裝置），標註{' '}
+                  <span className="font-bold text-tko-amber-dark">▲</span>{' '}
+                  之招式將於決賽階段加入。
+                </>
+              ) : (
+                <>
+                  請參賽選手先詳閱全賽事通用規範與各組別賽制流程，2027 正式速度賽與指定賽招式表將於近期公佈（
+                  <span className="font-mono font-bold text-tko-amber-dark">COMING SOON</span>
+                  ）。
+                </>
+              )}
             </p>
           </div>
 
@@ -235,44 +247,46 @@ const RulesSection: React.FC<RulesSectionProps> = ({
               })}
             </div>
 
-            {/* Trick Practice Filter Controls */}
-            <div className="flex flex-wrap items-center justify-center gap-2 text-xs">
-              <span className="font-mono uppercase tracking-wider text-tko-muted mr-1">
-                練招篩選：
-              </span>
-              {(
-                [
-                  { id: 'all', label: '全部招式' },
-                  { id: 'qualifier', label: '僅看海選' },
-                  { id: 'finals', label: '僅看決賽 ▲' },
-                  { id: 'todo', label: '尚未練穩' },
-                ] as Array<{ id: TrickFilter; label: string }>
-              ).map((f) => (
-                <button
-                  key={f.id}
-                  id={`trick-filter-${f.id}`}
-                  type="button"
-                  onClick={() => setTrickFilter(f.id)}
-                  className={`px-3 py-1.5 font-bold border transition-colors ${
-                    trickFilter === f.id
-                      ? 'bg-tko-lemon text-tko-foil border-tko-foil'
-                      : 'bg-white text-tko-muted border-tko-foil/15 hover:border-tko-foil/40 hover:text-tko-foil'
-                  }`}
-                >
-                  {f.label}
-                </button>
-              ))}
-              {masteredIds.length > 0 && (
-                <button
-                  type="button"
-                  onClick={resetProgress}
-                  className="inline-flex items-center gap-1 px-3 py-1.5 font-mono text-tko-muted hover:text-tko-amber-dark transition-colors"
-                >
-                  <RotateCcw className="w-3.5 h-3.5" />
-                  <span>清除打勾 ({masteredIds.length})</span>
-                </button>
-              )}
-            </div>
+            {/* Trick Practice Filter Controls (shown once tricks are announced) */}
+            {TRICKS_ANNOUNCED && (
+              <div className="flex flex-wrap items-center justify-center gap-2 text-xs">
+                <span className="font-mono uppercase tracking-wider text-tko-muted mr-1">
+                  練招篩選：
+                </span>
+                {(
+                  [
+                    { id: 'all', label: '全部招式' },
+                    { id: 'qualifier', label: '僅看海選' },
+                    { id: 'finals', label: '僅看決賽 ▲' },
+                    { id: 'todo', label: '尚未練穩' },
+                  ] as Array<{ id: TrickFilter; label: string }>
+                ).map((f) => (
+                  <button
+                    key={f.id}
+                    id={`trick-filter-${f.id}`}
+                    type="button"
+                    onClick={() => setTrickFilter(f.id)}
+                    className={`px-3 py-1.5 font-bold border transition-colors ${
+                      trickFilter === f.id
+                        ? 'bg-tko-lemon text-tko-foil border-tko-foil'
+                        : 'bg-white text-tko-muted border-tko-foil/15 hover:border-tko-foil/40 hover:text-tko-foil'
+                    }`}
+                  >
+                    {f.label}
+                  </button>
+                ))}
+                {masteredIds.length > 0 && (
+                  <button
+                    type="button"
+                    onClick={resetProgress}
+                    className="inline-flex items-center gap-1 px-3 py-1.5 font-mono text-tko-muted hover:text-tko-amber-dark transition-colors"
+                  >
+                    <RotateCcw className="w-3.5 h-3.5" />
+                    <span>清除打勾 ({masteredIds.length})</span>
+                  </button>
+                )}
+              </div>
+            )}
           </div>
 
           {/* Tab Content Area */}
@@ -601,6 +615,23 @@ const TrickChecklist: React.FC<TrickChecklistProps> = ({
   onToggle,
   numbered = true,
 }) => {
+  if (!TRICKS_ANNOUNCED || tricks.length === 0) {
+    return (
+      <div className="py-10 px-5 text-center bg-tko-ivory border border-dashed border-tko-foil/20 flex flex-col items-center justify-center gap-2.5">
+        <span className="inline-flex items-center gap-1.5 px-3 py-1 bg-tko-foil text-tko-lemon font-mono text-[11px] font-bold tracking-[0.2em] uppercase">
+          <Clock className="w-3.5 h-3.5" />
+          <span>COMING SOON</span>
+        </span>
+        <p className="text-sm font-bold text-tko-foil mt-1">
+          2027 正式招式表即將公佈
+        </p>
+        <p className="text-xs text-tko-muted">
+          公佈後將同步開放招式清單與練招打勾進度
+        </p>
+      </div>
+    );
+  }
+
   const masteredCount = tricks.filter((t) => masteredIds.includes(t.id)).length;
   const pct = Math.round((masteredCount / Math.max(1, tricks.length)) * 100);
 
@@ -845,7 +876,7 @@ const AdvancedRules: React.FC<RulesGroupProps> = ({ masteredIds, filter, onToggl
         </div>
       </div>
       <span className="font-mono text-xs bg-tko-lemon px-3.5 py-2 text-tko-foil font-bold uppercase tracking-wider self-start sm:self-auto">
-        13 Tricks Each · 5 pts Final
+        {TRICKS_ANNOUNCED ? '13 Tricks Each · 5 pts Final' : '5 pts Final · COMING SOON'}
       </span>
     </div>
 
@@ -876,7 +907,7 @@ const AdvancedRules: React.FC<RulesGroupProps> = ({ masteredIds, filter, onToggl
         <div className="flex items-center justify-between mb-4 pb-3 border-b border-tko-foil/15">
           <span className="font-bold text-tko-foil text-lg">進階組 Advanced</span>
           <span className="font-mono text-xs text-tko-amber-dark font-bold">
-            10 + 3 FINALS
+            {TRICKS_ANNOUNCED ? '10 + 3 FINALS' : 'COMING SOON'}
           </span>
         </div>
         <TrickChecklist
@@ -893,7 +924,7 @@ const AdvancedRules: React.FC<RulesGroupProps> = ({ masteredIds, filter, onToggl
         <div className="flex items-center justify-between mb-4 pb-3 border-b border-tko-foil/15">
           <span className="font-bold text-tko-foil text-lg">挑戰組 Challenge</span>
           <span className="font-mono text-xs text-tko-amber-dark font-bold">
-            10 + 3 FINALS
+            {TRICKS_ANNOUNCED ? '10 + 3 FINALS' : 'COMING SOON'}
           </span>
         </div>
         <TrickChecklist

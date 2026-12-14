@@ -60,78 +60,22 @@ export const DIVISIONS: DivisionMeta[] = [
   },
 ];
 
+/**
+ * 2027 正式招式表尚未公佈：維持 false 以顯示 COMING SOON，
+ * 待正式公佈後填入下方陣列並改為 true 即可自動啟用練招清單與模擬抽招機。
+ */
+export const TRICKS_ANNOUNCED = false;
+
 export const SPEED_TRICKS: Record<'novice' | 'beginner', TrickDef[]> = {
-  novice: [
-    { id: 'sp-nov-1', text: '簡單止劍 - 螺旋丸' },
-    { id: 'sp-nov-2', text: '蠟燭' },
-    { id: 'sp-nov-3', text: '簡單大皿 - 棒球接中皿' },
-    { id: 'sp-nov-4', text: '止劍', isFinal: true },
-  ],
-  beginner: [
-    { id: 'sp-beg-1', text: '天地二段' },
-    { id: 'sp-beg-2', text: '直拉月面 - 收劍' },
-    { id: 'sp-beg-3', text: '大鶯 - 收劍' },
-    { id: 'sp-beg-4', text: '簡單止劍 - 逆地球', isFinal: true },
-  ],
+  novice: [],
+  beginner: [],
 };
 
 export const DESIGNATED_TRICKS: Record<DivisionId, TrickDef[]> = {
-  novice: [
-    { id: 'des-nov-1', text: '非慣用手殺手中皿' },
-    { id: 'des-nov-2', text: '飛行機' },
-    { id: 'des-nov-3', text: '止劍' },
-    { id: 'des-nov-4', text: '大皿 - 膝蓋大皿' },
-    { id: 'des-nov-5', text: '空中飛人' },
-    { id: 'des-nov-6', text: '簡單止劍 - 螺旋丸止劍' },
-    { id: 'des-nov-7', text: '簡單大鶯 - 收劍' },
-    { id: 'des-nov-8', text: '（止劍狀態）抽線接劍' },
-    { id: 'des-nov-9', text: '重力機快手止劍' },
-    { id: 'des-nov-10', text: '招財貓收劍' },
-    { id: 'des-nov-11', text: '天中殺', isFinal: true },
-  ],
-  beginner: [
-    { id: 'des-beg-1', text: '歐洲一周' },
-    { id: 'des-beg-2', text: '月面 - 一迴旋收' },
-    { id: 'des-beg-3', text: '大皿 - 茶壺 - 收劍' },
-    { id: 'des-beg-4', text: '飛行機 - 中皿 - 天中殺' },
-    { id: 'des-beg-5', text: '小鶯 - 地球收' },
-    { id: 'des-beg-6', text: '小指止劍 - 收劍' },
-    { id: 'des-beg-7', text: '大皿撈金魚 - 收劍' },
-    { id: 'des-beg-8', text: '燈台 - 抓劍收' },
-    { id: 'des-beg-9', text: '殺手手勢皿一周（免收）', isFinal: true },
-    { id: 'des-beg-10', text: '竹馬 - 收劍', isFinal: true },
-    { id: 'des-beg-11', text: '逆飛行球 - 地球', isFinal: true },
-  ],
-  advanced: [
-    { id: 'des-adv-1', text: '非慣用手重力機快手止劍' },
-    { id: 'des-adv-2', text: '歐洲鶯' },
-    { id: 'des-adv-3', text: '兩圈跳劍殺快手' },
-    { id: 'des-adv-4', text: '圓月殺法放燈 - 收劍' },
-    { id: 'des-adv-5', text: '竹馬渡玉 - 一迴旋收' },
-    { id: 'des-adv-6', text: '逆一迴旋月面 - 月上月 - 逆一迴旋收' },
-    { id: 'des-adv-7', text: '殺手中皿極意 - 收劍' },
-    { id: 'des-adv-8', text: '丹麥一周' },
-    { id: 'des-adv-9', text: '飛行球 - 兩圈離轉地球' },
-    { id: 'des-adv-10', text: '拋接二迴旋燈台 - 1.5 Cush in' },
-    { id: 'des-adv-11', text: '飛行機 - tap 逆一迴旋in - 一迴旋Cush in', isFinal: true },
-    { id: 'des-adv-12', text: '蠟燭 - 離轉蠟燭 - 止劍', isFinal: true },
-    { id: 'des-adv-13', text: '轉劍轉劍止劍', isFinal: true },
-  ],
-  challenge: [
-    { id: 'des-cha-1', text: '飛行機 - 三圈跳劍' },
-    { id: 'des-cha-2', text: '逆月面 - 3TAP一迴旋逆月 - 止劍' },
-    { id: 'des-cha-3', text: '拉二迴旋轉劍兩圈拋一迴旋飛行機' },
-    { id: 'des-cha-4', text: '非慣用手飛行球 - 離轉地球' },
-    { id: 'des-cha-5', text: '逆 juggle ghost juggle 正 juggle 止劍' },
-    { id: 'des-cha-6', text: '中皿極意 - 太陽極意 - 大鶯 - 小鶯 - 收劍' },
-    { id: 'des-cha-7', text: '直拉夢幻小竹馬 - 夢幻馬上馬 - 抓劍收' },
-    { id: 'des-cha-8', text: '直拉 tap 正一迴旋飛行機 - 0.5 tap 正一迴旋 in' },
-    { id: 'des-cha-9', text: '一迴旋重力機 - 一迴旋重力機快手止劍' },
-    { id: 'des-cha-10', text: '一迴旋燈台 - 逆燈上燈 insta juggle 燈台 insta 逆一迴旋收' },
-    { id: 'des-cha-11', text: '轉劍 juggle 轉劍止劍', isFinal: true },
-    { id: 'des-cha-12', text: '離轉兩圈 juggle 2tap juggle 止劍', isFinal: true },
-    { id: 'des-cha-13', text: '月面 - 月上月 1 2 3 - 收劍', isFinal: true },
-  ],
+  novice: [],
+  beginner: [],
+  advanced: [],
+  challenge: [],
 };
 
 export type ScheduleFilterId =

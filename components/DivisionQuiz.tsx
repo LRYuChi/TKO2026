@@ -8,7 +8,7 @@ import {
   Trophy,
   Calendar,
 } from 'lucide-react';
-import { DIVISIONS, DivisionId } from '../data/eventData';
+import { DIVISIONS, DivisionId, TRICKS_ANNOUNCED } from '../data/eventData';
 
 interface DivisionQuizProps {
   onApplyDivision: (division: DivisionId, targetSection: 'rules' | 'registration' | 'schedule') => void;
@@ -21,12 +21,12 @@ const EXPERIENCE_OPTIONS = [
 ] as const;
 
 const BENCHMARK_TRICKS = [
-  { id: 't1', label: '止劍 / 飛行機 / 空中飛人', tier: 0 },
-  { id: 't2', label: '歐洲一周 / 月面一迴旋收', tier: 1 },
-  { id: 't3', label: '燈台抓劍收 / 竹馬收劍', tier: 1 },
-  { id: 't4', label: '丹麥一周 / 兩圈跳劍殺快手', tier: 2 },
-  { id: 't5', label: '拋接二迴旋燈台 / Cush in', tier: 2 },
-  { id: 't6', label: 'Juggle 連招 / 3TAP / 三圈跳劍', tier: 3 },
+  { id: 't1', label: '基礎皿技 / 止劍 / 飛行機', tier: 0 },
+  { id: 't2', label: '基本平衡招（燈台 / 月面）', tier: 1 },
+  { id: 't3', label: '一迴旋收劍 / 基礎轉劍收', tier: 1 },
+  { id: 't4', label: '穩定中高難度連招與平衡銜接', tier: 2 },
+  { id: 't5', label: '進階平衡招（鶯 / 極意 / 多圈旋轉）', tier: 2 },
+  { id: 't6', label: '高階連招（Juggle / Tap / 複雜 Combo）', tier: 3 },
 ] as const;
 
 const DivisionQuiz: React.FC<DivisionQuizProps> = ({ onApplyDivision }) => {
@@ -327,7 +327,9 @@ const DivisionQuiz: React.FC<DivisionQuizProps> = ({ onApplyDivision }) => {
                     onClick={() => onApplyDivision(result.division, 'rules')}
                     className="w-full inline-flex items-center justify-center gap-2 px-5 py-3 bg-tko-foil text-tko-lemon font-bold text-sm tracking-wider hover:bg-tko-amber hover:text-white transition-colors"
                   >
-                    <span>前往練招清單 &amp; 抽招機</span>
+                    <span>
+                      {TRICKS_ANNOUNCED ? '前往練招清單 & 抽招機' : '查看此組賽制規則'}
+                    </span>
                     <ArrowRight className="w-4 h-4" />
                   </button>
                   <button
