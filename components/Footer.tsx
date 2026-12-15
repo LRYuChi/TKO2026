@@ -13,7 +13,7 @@ const Footer: React.FC = () => {
   return (
     <footer className="foil-surface text-tko-ivory relative overflow-hidden">
       {/* South Kendama Official Gear Cross-Promo Band */}
-      <div className="bg-tko-ivory text-tko-foil border-t border-tko-foil/12">
+      <div className="bg-tko-paper text-tko-foil border-t border-tko-foil/12">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 flex flex-col md:flex-row items-start md:items-center justify-between gap-5">
           <div className="flex items-start sm:items-center gap-4">
             <div className="w-12 h-12 bg-tko-foil text-tko-lemon flex items-center justify-center shrink-0">

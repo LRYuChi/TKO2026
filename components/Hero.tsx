@@ -407,10 +407,10 @@ const Hero: React.FC = () => {
                 </div>
               </div>
               <a
-                href="#details"
-                onClick={(e) => scrollToSection(e, 'details')}
+                href="#sponsors"
+                onClick={(e) => scrollToSection(e, 'sponsors')}
                 className="hidden sm:flex w-10 h-10 items-center justify-center rounded-full border border-tko-foil/20 text-tko-foil hover:bg-tko-foil hover:text-tko-lemon transition-colors"
-                aria-label={isEn ? 'Scroll to event categories' : '向下瀏覽活動內容'}
+                aria-label={isEn ? 'Scroll to sponsors and event details' : '向下瀏覽贊助廠商與活動內容'}
               >
                 <ChevronDown className="w-5 h-5" />
               </a>

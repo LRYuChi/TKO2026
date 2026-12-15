@@ -26,11 +26,11 @@ const Navbar: React.FC = () => {
   };
 
   const navLinks = [
+    { zh: '贊助廠商', en: 'Sponsors', id: 'sponsors' },
     { zh: '活動內容', en: 'Categories', id: 'details' },
     { zh: '報名資訊', en: 'Register', id: 'registration' },
     { zh: '賽制規則', en: 'Rules', id: 'rules' },
     { zh: '活動賽程', en: 'Schedule', id: 'schedule' },
-    { zh: '贊助廠商', en: 'Sponsors', id: 'sponsors' },
   ];
 
   return (

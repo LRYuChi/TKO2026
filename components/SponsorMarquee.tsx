@@ -96,19 +96,19 @@ const SponsorMarquee: React.FC = () => {
   return (
     <section
       id="sponsors"
-      className="py-20 md:py-24 bg-tko-paper paper-grain relative overflow-hidden border-t border-tko-foil/12 scroll-mt-20"
+      className="py-14 md:py-16 bg-tko-paper paper-grain relative overflow-hidden border-b border-tko-foil/12 scroll-mt-20"
     >
       {/* Header Container */}
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10 mb-12">
-        <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6 pb-10 border-b border-tko-foil/12">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10 mb-9">
+        <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-5 pb-7 border-b border-tko-foil/12">
           <div>
-            <div className="flex items-center gap-3 mb-3">
+            <div className="flex items-center gap-3 mb-2.5">
               <span className="font-mono text-xs font-bold tracking-[0.22em] text-tko-amber uppercase">
-                05 / SPONSORS &amp; PARTNERS
+                OFFICIAL PARTNERS &amp; SPONSORS
               </span>
               <span className="h-[1px] w-8 bg-tko-foil/20" />
             </div>
-            <h2 className="text-4xl sm:text-5xl md:text-6xl font-heading font-extrabold text-tko-foil tracking-tight leading-none">
+            <h2 className="text-3xl sm:text-4xl md:text-5xl font-heading font-extrabold text-tko-foil tracking-tight leading-none">
               {isEn ? 'Sponsors & Partners' : '贊助廠商'}
             </h2>
           </div>

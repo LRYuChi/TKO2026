@@ -38,6 +38,7 @@ function App() {
         <Navbar />
         <main>
           <Hero />
+          <SponsorMarquee />
           <EventDetails onApplyDivision={handleApplyDivision} />
           <Registration selectedDivision={selectedDivision} />
           <RulesSection
@@ -45,7 +46,6 @@ function App() {
             onDivisionChange={setSelectedDivision}
           />
           <Schedule externalFilter={scheduleExternalFilter} />
-          <SponsorMarquee />
         </main>
         <Footer />
       </div>
