@@ -8,6 +8,7 @@ import {
   DAY1_SCHEDULE,
   DAY2_SCHEDULE,
   DivisionId,
+  SCHEDULE_ANNOUNCED,
   ScheduleFilterId,
   ScheduleItem,
 } from '../data/eventData';
@@ -33,6 +34,9 @@ const Schedule: React.FC<ScheduleProps> = ({ externalFilter }) => {
   const [activeFilter, setActiveFilter] = useState<ScheduleFilterId>('all');
   const [onlyShowMatched, setOnlyShowMatched] = useState(false);
 
+  const hasSchedule =
+    SCHEDULE_ANNOUNCED && (DAY1_SCHEDULE.length > 0 || DAY2_SCHEDULE.length > 0);
+
   useEffect(() => {
     if (externalFilter) {
       setActiveFilter(externalFilter);
@@ -47,12 +51,18 @@ const Schedule: React.FC<ScheduleProps> = ({ externalFilter }) => {
         ? '2027 Taiwan Kendama Open (TKO) — Kaohsiung'
         : '2027 TKO 臺灣劍玉公開賽 | Taiwan Kendama Open'
     ) +
-    '&dates=20270327T020000Z/20270328T093000Z' +
+    (hasSchedule
+      ? '&dates=20270327T020000Z/20270328T093000Z'
+      : '&dates=20270327/20270329') +
     '&details=' +
     encodeURIComponent(
-      isEn
-        ? '2027 Taiwan Kendama Open (Speed Ladder, Designated 1v1, Freestyle Battle). Organizer: South Kendama | Co-Organizer: Central Kendama. https://southkendama.com/'
-        : '2027 臺灣劍玉公開賽（速度賽、指定賽、Freestyle Battle）。主辦：South Kendama｜協辦：Central Kendama。官網：https://southkendama.com/'
+      hasSchedule
+        ? isEn
+          ? '2027 Taiwan Kendama Open (Speed Ladder, Designated 1v1, Freestyle Battle). Organizer: South Kendama | Co-Organizer: Central Kendama. https://southkendama.com/'
+          : '2027 臺灣劍玉公開賽（速度賽、指定賽、Freestyle Battle）。主辦：South Kendama｜協辦：Central Kendama。官網：https://southkendama.com/'
+        : isEn
+          ? '2027 Taiwan Kendama Open — Save the Date! Detailed schedule to be announced soon. Organizer: South Kendama | Co-Organizer: Central Kendama. https://southkendama.com/'
+          : '2027 臺灣劍玉公開賽（Save the Date）！詳細賽程時間待公佈，主辦：South Kendama｜協辦：Central Kendama。官網：https://southkendama.com/'
     ) +
     '&location=' +
     encodeURIComponent('Kaohsiung, Taiwan');
@@ -65,26 +75,34 @@ const Schedule: React.FC<ScheduleProps> = ({ externalFilter }) => {
       'CALSCALE:GREGORIAN',
       'BEGIN:VEVENT',
       'UID:tko2027-day1@southkendama.com',
-      'DTSTART:20270327T020000Z',
-      'DTEND:20270327T091500Z',
+      hasSchedule ? 'DTSTART:20270327T020000Z' : 'DTSTART;VALUE=DATE:20270327',
+      hasSchedule ? 'DTEND:20270327T091500Z' : 'DTEND;VALUE=DATE:20270328',
       isEn
         ? 'SUMMARY:2027 Taiwan Kendama Open — Day 1 Qualifiers'
         : 'SUMMARY:2027 TKO 臺灣劍玉公開賽 — Day 1 海選日',
-      isEn
-        ? 'DESCRIPTION:10:00 Player Check-In, Speed, Designated & Freestyle Qualifiers, plus venue mini-games.'
-        : 'DESCRIPTION:10:00 選手報到，速度賽、指定賽、Freestyle 海選與現場趣味遊戲。',
+      hasSchedule
+        ? isEn
+          ? 'DESCRIPTION:10:00 Player Check-In, Speed, Designated & Freestyle Qualifiers, plus venue mini-games.'
+          : 'DESCRIPTION:10:00 選手報到，速度賽、指定賽、Freestyle 海選與現場趣味遊戲。'
+        : isEn
+          ? 'DESCRIPTION:Day 1 Qualifiers & Mini-Games. Detailed timetable to be announced soon.'
+          : 'DESCRIPTION:Day 1 海選日與現場趣味活動，詳細時程待公佈。',
       'LOCATION:Kaohsiung, Taiwan',
       'END:VEVENT',
       'BEGIN:VEVENT',
       'UID:tko2027-day2@southkendama.com',
-      'DTSTART:20270328T023000Z',
-      'DTEND:20270328T093000Z',
+      hasSchedule ? 'DTSTART:20270328T023000Z' : 'DTSTART;VALUE=DATE:20270328',
+      hasSchedule ? 'DTEND:20270328T093000Z' : 'DTEND;VALUE=DATE:20270329',
       isEn
         ? 'SUMMARY:2027 Taiwan Kendama Open — Day 2 Finals'
         : 'SUMMARY:2027 TKO 臺灣劍玉公開賽 — Day 2 決賽日',
-      isEn
-        ? 'DESCRIPTION:10:30 Finalists Check-In, Division Finals, Freestyle Top 16 Battles & Awards Ceremony.'
-        : 'DESCRIPTION:10:30 決賽選手報到，各組總決賽、Freestyle 16 強對決與頒獎典禮。',
+      hasSchedule
+        ? isEn
+          ? 'DESCRIPTION:10:30 Finalists Check-In, Division Finals, Freestyle Top 16 Battles & Awards Ceremony.'
+          : 'DESCRIPTION:10:30 決賽選手報到，各組總決賽、Freestyle 16 強對決與頒獎典禮。'
+        : isEn
+          ? 'DESCRIPTION:Day 2 Division Finals, Freestyle Battles & Awards Ceremony. Detailed timetable to be announced soon.'
+          : 'DESCRIPTION:Day 2 各組總決賽、Freestyle 對決與頒獎典禮，詳細時程待公佈。',
       'LOCATION:Kaohsiung, Taiwan',
       'END:VEVENT',
       'END:VCALENDAR',
@@ -117,7 +135,63 @@ const Schedule: React.FC<ScheduleProps> = ({ externalFilter }) => {
     return item.tracks.includes(activeFilter);
   };
 
-  const renderTimeline = (items: ScheduleItem[]) => {
+  const renderTimeline = (items: ScheduleItem[], day: 1 | 2) => {
+    if (!hasSchedule || items.length === 0) {
+      return (
+        <div style={{ padding: '1.75rem' }}>
+          <div
+            style={{
+              background: 'var(--tko-ivory)',
+              border: '1px dashed rgba(35, 31, 32, 0.22)',
+              padding: '3rem 1.5rem',
+              textAlign: 'center',
+              display: 'flex',
+              flexDirection: 'column',
+              alignItems: 'center',
+              gap: '0.625rem',
+            }}
+          >
+            <span className="badge tko-badge-foil">
+              <ClockIcon className="icon" aria-hidden="true" />
+              <span>{isEn ? 'TO BE ANNOUNCED' : 'COMING SOON · 待公佈'}</span>
+            </span>
+            <p
+              style={{
+                fontSize: '1.125rem',
+                fontWeight: 700,
+                color: 'var(--tko-foil)',
+                marginTop: '0.375rem',
+              }}
+            >
+              {day === 1
+                ? isEn
+                  ? 'Day 1 Timetable Coming Soon'
+                  : 'Day 1 海選日行程待公佈'
+                : isEn
+                  ? 'Day 2 Timetable Coming Soon'
+                  : 'Day 2 決賽日行程待公佈'}
+            </p>
+            <p
+              style={{
+                fontSize: '0.875rem',
+                color: 'var(--tko-muted)',
+                maxWidth: '24rem',
+                lineHeight: 1.65,
+              }}
+            >
+              {day === 1
+                ? isEn
+                  ? 'Check-in times, Speed, Designated & Freestyle qualifiers, and venue mini-games will be posted here soon.'
+                  : '選手報到、速度賽／指定賽／Freestyle 海選與現場趣味活動詳細時段將於近期公佈。'
+                : isEn
+                  ? 'Finalists check-in, division finals, Freestyle battles, and awards ceremony schedule will be posted here soon.'
+                  : '決賽報到、各組總決賽、Freestyle 對決與頒獎典禮詳細時段將於近期公佈。'}
+            </p>
+          </div>
+        </div>
+      );
+    }
+
     const list = onlyShowMatched ? items.filter(isItemMatched) : items;
     return (
       <div>
@@ -304,89 +378,93 @@ const Schedule: React.FC<ScheduleProps> = ({ externalFilter }) => {
         </div>
 
         {/* My Schedule Division Filter Bar using Master UI Chips */}
-        <div className="card tko-card tko-schedule-filter-bar">
-          <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: '0.5rem' }}>
-            <span
-              className="tko-mono"
-              style={{
-                display: 'inline-flex',
-                alignItems: 'center',
-                gap: '0.375rem',
-                fontSize: '0.75rem',
-                fontWeight: 700,
-                textTransform: 'uppercase',
-                letterSpacing: '0.08em',
-                color: 'var(--tko-muted)',
-                marginRight: '0.25rem',
-              }}
-            >
-              <FilterIcon className="icon" style={{ color: 'var(--tko-amber)' }} aria-hidden="true" />
-              <span>{isEn ? 'HIGHLIGHT DIVISION:' : '我的組別高亮：'}</span>
-            </span>
-            {FILTER_OPTIONS.map((opt) => (
-              <button
-                key={opt.id}
-                id={`schedule-filter-${opt.id}`}
-                type="button"
-                aria-pressed={activeFilter === opt.id}
-                onClick={() => setActiveFilter(opt.id)}
-                className="chip chip-sm"
+        {hasSchedule && (
+          <div className="card tko-card tko-schedule-filter-bar">
+            <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: '0.5rem' }}>
+              <span
+                className="tko-mono"
+                style={{
+                  display: 'inline-flex',
+                  alignItems: 'center',
+                  gap: '0.375rem',
+                  fontSize: '0.75rem',
+                  fontWeight: 700,
+                  textTransform: 'uppercase',
+                  letterSpacing: '0.08em',
+                  color: 'var(--tko-muted)',
+                  marginRight: '0.25rem',
+                }}
               >
-                {isEn ? opt.labelEn : opt.labelZh}
-              </button>
-            ))}
-          </div>
+                <FilterIcon className="icon" style={{ color: 'var(--tko-amber)' }} aria-hidden="true" />
+                <span>{isEn ? 'HIGHLIGHT DIVISION:' : '我的組別高亮：'}</span>
+              </span>
+              {FILTER_OPTIONS.map((opt) => (
+                <button
+                  key={opt.id}
+                  id={`schedule-filter-${opt.id}`}
+                  type="button"
+                  aria-pressed={activeFilter === opt.id}
+                  onClick={() => setActiveFilter(opt.id)}
+                  className="chip chip-sm"
+                >
+                  {isEn ? opt.labelEn : opt.labelZh}
+                </button>
+              ))}
+            </div>
 
-          {activeFilter !== 'all' && (
-            <label
-              className="check"
-              style={{ fontSize: '0.75rem', fontWeight: 700, color: 'var(--tko-foil)', flexShrink: 0 }}
-            >
-              <input
-                type="checkbox"
-                className="checkbox"
-                checked={onlyShowMatched}
-                onChange={(e) => setOnlyShowMatched(e.target.checked)}
-              />
-              <span>{isEn ? 'Show matched only' : '只顯示我的時段'}</span>
-            </label>
-          )}
-        </div>
+            {activeFilter !== 'all' && (
+              <label
+                className="check"
+                style={{ fontSize: '0.75rem', fontWeight: 700, color: 'var(--tko-foil)', flexShrink: 0 }}
+              >
+                <input
+                  type="checkbox"
+                  className="checkbox"
+                  checked={onlyShowMatched}
+                  onChange={(e) => setOnlyShowMatched(e.target.checked)}
+                />
+                <span>{isEn ? 'Show matched only' : '只顯示我的時段'}</span>
+              </label>
+            )}
+          </div>
+        )}
 
         {/* Mobile Day Switcher using Master UI Segmented Control */}
-        <div className="tko-schedule-mobile-tabs">
-          <div
-            className="segmented"
-            role="group"
-            aria-label={isEn ? 'Select tournament day' : '切換賽程日期'}
-            style={{ width: '100%', display: 'grid', gridTemplateColumns: '1fr 1fr' }}
-          >
-            <button
-              id="schedule-day1-tab"
-              type="button"
-              aria-pressed={mobileDay === 1}
-              onClick={() => setMobileDay(1)}
-              className="segmented-item tko-seg-lemon"
+        {hasSchedule && (
+          <div className="tko-schedule-mobile-tabs">
+            <div
+              className="segmented"
+              role="group"
+              aria-label={isEn ? 'Select tournament day' : '切換賽程日期'}
+              style={{ width: '100%', display: 'grid', gridTemplateColumns: '1fr 1fr' }}
             >
-              DAY 01 · 03/27 (SAT)
-            </button>
-            <button
-              id="schedule-day2-tab"
-              type="button"
-              aria-pressed={mobileDay === 2}
-              onClick={() => setMobileDay(2)}
-              className="segmented-item"
-            >
-              DAY 02 · 03/28 (SUN)
-            </button>
+              <button
+                id="schedule-day1-tab"
+                type="button"
+                aria-pressed={mobileDay === 1}
+                onClick={() => setMobileDay(1)}
+                className="segmented-item tko-seg-lemon"
+              >
+                DAY 01 · 03/27 (SAT)
+              </button>
+              <button
+                id="schedule-day2-tab"
+                type="button"
+                aria-pressed={mobileDay === 2}
+                onClick={() => setMobileDay(2)}
+                className="segmented-item"
+              >
+                DAY 02 · 03/28 (SUN)
+              </button>
+            </div>
           </div>
-        </div>
+        )}
 
         {/* Two-Day Timetable */}
         <div className="tko-grid-2-lg">
           {/* Day 1 Card */}
           <div
-            className={`card tko-card ${mobileDay === 1 ? '' : 'tko-schedule-day-hidden'}`}
+            className={`card tko-card ${hasSchedule && mobileDay !== 1 ? 'tko-schedule-day-hidden' : ''}`}
             style={{ overflow: 'hidden' }}
           >
             <div
@@ -429,12 +507,12 @@ const Schedule: React.FC<ScheduleProps> = ({ externalFilter }) => {
                 </div>
               </div>
             </div>
-            {renderTimeline(DAY1_SCHEDULE)}
+            {renderTimeline(DAY1_SCHEDULE, 1)}
           </div>
 
           {/* Day 2 Card */}
           <div
-            className={`card tko-card ${mobileDay === 2 ? '' : 'tko-schedule-day-hidden'}`}
+            className={`card tko-card ${hasSchedule && mobileDay !== 2 ? 'tko-schedule-day-hidden' : ''}`}
             style={{ overflow: 'hidden' }}
           >
             <div
@@ -477,7 +555,7 @@ const Schedule: React.FC<ScheduleProps> = ({ externalFilter }) => {
                 </div>
               </div>
             </div>
-            {renderTimeline(DAY2_SCHEDULE)}
+            {renderTimeline(DAY2_SCHEDULE, 2)}
           </div>
         </div>
 
@@ -491,9 +569,13 @@ const Schedule: React.FC<ScheduleProps> = ({ externalFilter }) => {
             letterSpacing: '0.04em',
           }}
         >
-          {isEn
-            ? '* Schedule times are subject to minor adjustments based on live event pacing. Please listen for stage announcements.'
-            : '* 實際賽程時間將依現場進度微調，請選手隨時留意大會廣播與現場公告。'}
+          {hasSchedule
+            ? isEn
+              ? '* Schedule times are subject to minor adjustments based on live event pacing. Please listen for stage announcements.'
+              : '* 實際賽程時間將依現場進度微調，請選手隨時留意大會廣播與現場公告。'
+            : isEn
+              ? '* The official 2027 schedule is to be announced. Save the date now—updated times will be posted here and on our social channels.'
+              : '* 2027 正式活動賽程表待公佈，歡迎先加入行事曆預留時間，最新時程將同步更新於本頁與官方社群。'}
         </p>
       </div>
     </section>
