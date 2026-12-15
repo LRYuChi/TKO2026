@@ -2,7 +2,13 @@
 <html lang="zh-TW" class="scroll-smooth">
   <head>
     <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <script>
+      if (CSS.supports('-webkit-touch-callout', 'none')) {
+        const viewport = document.querySelector('meta[name="viewport"]');
+        if (viewport) viewport.content += ', maximum-scale=1';
+      }
+    </script>
     <title>2027 TKO 臺灣劍玉公開賽 | Taiwan Kendama Open</title>
     <link
       rel="icon"
@@ -22,6 +28,9 @@
     />
     <script>
       tailwind.config = {
+        corePlugins: {
+          preflight: false,
+        },
         theme: {
           extend: {
             fontFamily: {
