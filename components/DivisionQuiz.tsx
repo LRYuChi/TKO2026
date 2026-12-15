@@ -1,13 +1,10 @@
 import React, { useState } from 'react';
-import {
-  Compass,
-  Check,
-  RotateCcw,
-  ArrowRight,
-  Sparkles,
-  Trophy,
-  Calendar,
-} from 'lucide-react';
+import CompassIcon from '@master/icons-react/native/20/soft/compass';
+import RotateLeftIcon from '@master/icons-react/native/16/soft/rotate-left';
+import ArrowRightIcon from '@master/icons-react/native/16/soft/arrow-right';
+import SparklesIcon from '@master/icons-react/native/16/soft/sparkles';
+import TrophyIcon from '@master/icons-react/native/16/soft/trophy';
+import CalendarIcon from '@master/icons-react/native/16/soft/calendar';
 import { DIVISIONS, DivisionId, TRICKS_ANNOUNCED } from '../data/eventData';
 import { useLanguage } from '../contexts/LanguageContext';
 
@@ -154,21 +151,28 @@ const DivisionQuiz: React.FC<DivisionQuizProps> = ({ onApplyDivision }) => {
     : null;
 
   return (
-    <div
-      id="division-quiz"
-      className="bg-white border border-tko-foil/15 paper-shadow overflow-hidden"
-    >
+    <div id="division-quiz" className="card tko-card" style={{ overflow: 'hidden' }}>
       {/* Top Header Bar */}
-      <div className="bg-tko-foil text-tko-ivory px-6 sm:px-8 py-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-        <div className="flex items-center gap-3">
-          <div className="w-9 h-9 bg-tko-lemon text-tko-foil flex items-center justify-center shrink-0">
-            <Compass className="w-5 h-5" />
+      <div className="tko-quiz-header">
+        <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem' }}>
+          <div className="tko-icon-box tko-icon-box--lemon" style={{ width: '2.25rem', height: '2.25rem' }}>
+            <CompassIcon className="icon" aria-hidden="true" />
           </div>
           <div>
-            <span className="font-mono text-[10px] font-bold tracking-[0.22em] text-tko-lemon uppercase block">
+            <span
+              className="tko-mono"
+              style={{
+                fontSize: '0.625rem',
+                fontWeight: 700,
+                letterSpacing: '0.22em',
+                color: 'var(--tko-lemon)',
+                textTransform: 'uppercase',
+                display: 'block',
+              }}
+            >
               {isEn ? 'DIVISION CHECK' : 'DIVISION CHECK · 分組自測'}
             </span>
-            <h3 className="text-lg sm:text-xl font-bold text-white leading-tight">
+            <h3 style={{ fontSize: '1.1875rem', fontWeight: 700, color: '#FFFFFF', lineHeight: 1.25 }}>
               {isEn
                 ? 'Not sure which division fits you? Find out in 3 quick questions'
                 : '不確定該報哪一組？3 題測出你的推薦組別'}
@@ -177,17 +181,18 @@ const DivisionQuiz: React.FC<DivisionQuizProps> = ({ onApplyDivision }) => {
         </div>
 
         {/* Step Indicator */}
-        <div className="flex items-center gap-2 font-mono text-xs">
+        <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
           {[1, 2, 3].map((s) => (
             <span
               key={s}
-              className={`px-2.5 py-1 border transition-colors ${
+              className="badge badge-sm"
+              style={
                 step === s
-                  ? 'bg-tko-lemon text-tko-foil border-tko-lemon font-bold'
+                  ? { background: 'var(--tko-lemon)', color: 'var(--tko-foil)', border: '1px solid var(--tko-lemon)' }
                   : step > s
-                    ? 'bg-white/15 text-tko-lemon border-white/20'
-                    : 'text-white/45 border-white/15'
-              }`}
+                    ? { background: 'rgba(255,255,255,0.15)', color: 'var(--tko-lemon)', border: '1px solid rgba(255,255,255,0.2)' }
+                    : { background: 'transparent', color: 'rgba(255,255,255,0.45)', border: '1px solid rgba(255,255,255,0.15)' }
+              }
             >
               0{s}
             </span>
@@ -196,18 +201,28 @@ const DivisionQuiz: React.FC<DivisionQuizProps> = ({ onApplyDivision }) => {
       </div>
 
       {/* Quiz Body */}
-      <div className="p-6 sm:p-8">
+      <div className="tko-quiz-body">
         {step === 1 && (
           <div className="animate-fade-in">
-            <p className="font-mono text-xs font-bold uppercase tracking-[0.18em] text-tko-amber-dark mb-2">
+            <p
+              className="tko-mono"
+              style={{
+                fontSize: '0.75rem',
+                fontWeight: 700,
+                textTransform: 'uppercase',
+                letterSpacing: '0.18em',
+                color: 'var(--tko-amber-dark)',
+                marginBottom: '0.5rem',
+              }}
+            >
               STEP 01 / 03 · EXPERIENCE
             </p>
-            <h4 className="text-xl font-bold text-tko-foil mb-5">
+            <h4 style={{ fontSize: '1.25rem', fontWeight: 700, color: 'var(--tko-foil)', marginBottom: '1.25rem' }}>
               {isEn
                 ? 'How long have you been playing kendama?'
                 : '你接觸／練習劍玉大約多久了？'}
             </h4>
-            <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+            <div className="tko-grid-3" style={{ gap: '1rem' }}>
               {EXPERIENCE_OPTIONS.map((opt) => (
                 <button
                   key={opt.id}
@@ -217,17 +232,30 @@ const DivisionQuiz: React.FC<DivisionQuizProps> = ({ onApplyDivision }) => {
                     setExperience(opt.id);
                     setStep(2);
                   }}
-                  className={`text-left p-5 border transition-all duration-200 group ${
-                    experience === opt.id
-                      ? 'bg-tko-lemon border-tko-foil'
-                      : 'bg-tko-ivory/70 border-tko-foil/12 hover:border-tko-foil hover:bg-tko-lemon/30'
-                  }`}
+                  className="tko-tier-btn"
+                  style={{
+                    flexDirection: 'column',
+                    padding: '1.25rem',
+                    background: experience === opt.id ? 'var(--tko-lemon)' : undefined,
+                  }}
                 >
-                  <div className="text-lg font-bold text-tko-foil mb-1 flex items-center justify-between">
+                  <div
+                    style={{
+                      width: '100%',
+                      fontSize: '1.125rem',
+                      fontWeight: 700,
+                      color: 'var(--tko-foil)',
+                      display: 'flex',
+                      alignItems: 'center',
+                      justifyContent: 'space-between',
+                    }}
+                  >
                     <span>{isEn ? opt.labelEn : opt.label}</span>
-                    <ArrowRight className="w-4 h-4 text-tko-amber opacity-0 group-hover:opacity-100 group-hover:translate-x-0.5 transition-all" />
+                    <ArrowRightIcon className="icon" style={{ color: 'var(--tko-amber)' }} aria-hidden="true" />
                   </div>
-                  <p className="text-sm text-tko-muted">{isEn ? opt.subEn : opt.sub}</p>
+                  <p style={{ fontSize: '0.875rem', color: 'var(--tko-muted)' }}>
+                    {isEn ? opt.subEn : opt.sub}
+                  </p>
                 </button>
               ))}
             </div>
@@ -236,8 +264,26 @@ const DivisionQuiz: React.FC<DivisionQuizProps> = ({ onApplyDivision }) => {
 
         {step === 2 && (
           <div className="animate-fade-in">
-            <div className="flex flex-wrap items-center justify-between gap-2 mb-2">
-              <p className="font-mono text-xs font-bold uppercase tracking-[0.18em] text-tko-amber-dark">
+            <div
+              style={{
+                display: 'flex',
+                flexWrap: 'wrap',
+                alignItems: 'center',
+                justifyContent: 'space-between',
+                gap: '0.5rem',
+                marginBottom: '0.5rem',
+              }}
+            >
+              <p
+                className="tko-mono"
+                style={{
+                  fontSize: '0.75rem',
+                  fontWeight: 700,
+                  textTransform: 'uppercase',
+                  letterSpacing: '0.18em',
+                  color: 'var(--tko-amber-dark)',
+                }}
+              >
                 {isEn
                   ? 'STEP 02 / 03 · SKILL CHECK (MULTI-SELECT)'
                   : 'STEP 02 / 03 · TRICK CHECK (可複選)'}
@@ -245,61 +291,61 @@ const DivisionQuiz: React.FC<DivisionQuizProps> = ({ onApplyDivision }) => {
               <button
                 type="button"
                 onClick={() => setStep(1)}
-                className="text-xs font-mono text-tko-muted hover:text-tko-foil underline"
+                className="btn btn-quiet btn-xs tko-mono"
               >
                 {isEn ? '← Back' : '← 回上一題'}
               </button>
             </div>
-            <h4 className="text-xl font-bold text-tko-foil mb-2">
+            <h4 style={{ fontSize: '1.25rem', fontWeight: 700, color: 'var(--tko-foil)', marginBottom: '0.5rem' }}>
               {isEn
                 ? 'Select the skill milestones you land consistently (50%+ rate)'
                 : '勾選你目前「穩定 5 成以上成功率」的代表招式'}
             </h4>
-            <p className="text-sm text-tko-muted mb-5">
+            <p style={{ fontSize: '0.875rem', color: 'var(--tko-muted)', marginBottom: '1.25rem' }}>
               {isEn
                 ? 'Still working on these? Leave unchecked and continue.'
                 : '若都還在練習中可直接不勾選並按下一步。'}
             </p>
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 mb-6">
+            <div
+              role="group"
+              aria-label={isEn ? 'Skill milestones' : '技能檢核'}
+              className="tko-grid-3"
+              style={{ gap: '0.75rem', marginBottom: '1.5rem' }}
+            >
               {BENCHMARK_TRICKS.map((trick) => {
                 const isSelected = checkedTricks.includes(trick.id);
                 return (
-                  <button
+                  <label
                     key={trick.id}
                     id={`quiz-trick-${trick.id}`}
-                    type="button"
-                    onClick={() => toggleTrick(trick.id)}
-                    className={`p-4 border text-left flex items-center gap-3 transition-all ${
-                      isSelected
-                        ? 'bg-tko-foil text-tko-lemon border-tko-foil'
-                        : 'bg-tko-ivory/70 text-tko-ink border-tko-foil/12 hover:border-tko-foil/50'
-                    }`}
+                    className="chip chip-lg"
+                    style={{
+                      padding: '0.875rem 1rem',
+                      height: 'auto',
+                      justifyContent: 'flex-start',
+                      lineHeight: 1.4,
+                    }}
                   >
-                    <span
-                      className={`w-5 h-5 flex items-center justify-center border shrink-0 ${
-                        isSelected
-                          ? 'bg-tko-lemon text-tko-foil border-tko-lemon'
-                          : 'bg-white border-tko-foil/30'
-                      }`}
-                    >
-                      {isSelected && <Check className="w-3.5 h-3.5 stroke-[3]" />}
-                    </span>
-                    <span className="text-sm font-semibold leading-snug">
-                      {isEn ? trick.labelEn : trick.label}
-                    </span>
-                  </button>
+                    <input
+                      type="checkbox"
+                      className="chip-input"
+                      checked={isSelected}
+                      onChange={() => toggleTrick(trick.id)}
+                    />
+                    <span>{isEn ? trick.labelEn : trick.label}</span>
+                  </label>
                 );
               })}
             </div>
-            <div className="flex justify-end">
+            <div style={{ display: 'flex', justifyContent: 'flex-end' }}>
               <button
                 id="quiz-step2-next"
                 type="button"
                 onClick={() => setStep(3)}
-                className="inline-flex items-center gap-2 px-6 py-3 bg-tko-foil text-tko-lemon font-bold text-sm tracking-wider uppercase hover:bg-tko-amber hover:text-white transition-colors"
+                className="btn btn-primary"
               >
                 <span>{isEn ? 'Next' : '下一步'}</span>
-                <ArrowRight className="w-4 h-4" />
+                <ArrowRightIcon className="icon" aria-hidden="true" />
               </button>
             </div>
           </div>
@@ -307,24 +353,42 @@ const DivisionQuiz: React.FC<DivisionQuizProps> = ({ onApplyDivision }) => {
 
         {step === 3 && (
           <div className="animate-fade-in">
-            <div className="flex flex-wrap items-center justify-between gap-2 mb-2">
-              <p className="font-mono text-xs font-bold uppercase tracking-[0.18em] text-tko-amber-dark">
+            <div
+              style={{
+                display: 'flex',
+                flexWrap: 'wrap',
+                alignItems: 'center',
+                justifyContent: 'space-between',
+                gap: '0.5rem',
+                marginBottom: '0.5rem',
+              }}
+            >
+              <p
+                className="tko-mono"
+                style={{
+                  fontSize: '0.75rem',
+                  fontWeight: 700,
+                  textTransform: 'uppercase',
+                  letterSpacing: '0.18em',
+                  color: 'var(--tko-amber-dark)',
+                }}
+              >
                 STEP 03 / 03 · TOURNAMENT HISTORY
               </p>
               <button
                 type="button"
                 onClick={() => setStep(2)}
-                className="text-xs font-mono text-tko-muted hover:text-tko-foil underline"
+                className="btn btn-quiet btn-xs tko-mono"
               >
                 {isEn ? '← Back' : '← 回上一題'}
               </button>
             </div>
-            <h4 className="text-xl font-bold text-tko-foil mb-5">
+            <h4 style={{ fontSize: '1.25rem', fontWeight: 700, color: 'var(--tko-foil)', marginBottom: '1.25rem' }}>
               {isEn
                 ? 'Have you placed Top 3 in any division at South Kendama Open or Wild Play Open?'
                 : '你是否曾在「南方劍」或「玩野大賽」各組別獲得前三名？'}
             </h4>
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div className="tko-grid-2" style={{ gap: '1rem' }}>
               <button
                 id="quiz-podium-no"
                 type="button"
@@ -332,12 +396,13 @@ const DivisionQuiz: React.FC<DivisionQuizProps> = ({ onApplyDivision }) => {
                   setHasPodium(false);
                   setStep(4);
                 }}
-                className="p-5 border border-tko-foil/15 bg-tko-ivory/70 hover:bg-tko-lemon/35 hover:border-tko-foil text-left transition-all"
+                className="tko-tier-btn"
+                style={{ flexDirection: 'column', padding: '1.25rem' }}
               >
-                <div className="text-lg font-bold text-tko-foil mb-1">
+                <div style={{ fontSize: '1.125rem', fontWeight: 700, color: 'var(--tko-foil)' }}>
                   {isEn ? 'No Top 3 finish yet' : '尚未拿過前三名'}
                 </div>
-                <p className="text-sm text-tko-muted">
+                <p style={{ fontSize: '0.875rem', color: 'var(--tko-muted)' }}>
                   {isEn
                     ? 'Recommend based on your current skill and experience'
                     : '依照目前招式與經驗推薦最適合組別'}
@@ -350,15 +415,25 @@ const DivisionQuiz: React.FC<DivisionQuizProps> = ({ onApplyDivision }) => {
                   setHasPodium(true);
                   setStep(4);
                 }}
-                className="p-5 border border-tko-foil/15 bg-tko-ivory/70 hover:bg-tko-lemon/35 hover:border-tko-foil text-left transition-all"
+                className="tko-tier-btn"
+                style={{ flexDirection: 'column', padding: '1.25rem' }}
               >
-                <div className="text-lg font-bold text-tko-foil mb-1 flex items-center gap-2">
-                  <Trophy className="w-4 h-4 text-tko-amber" />
+                <div
+                  style={{
+                    fontSize: '1.125rem',
+                    fontWeight: 700,
+                    color: 'var(--tko-foil)',
+                    display: 'flex',
+                    alignItems: 'center',
+                    gap: '0.5rem',
+                  }}
+                >
+                  <TrophyIcon className="icon" style={{ color: 'var(--tko-amber)' }} aria-hidden="true" />
                   <span>
                     {isEn ? 'Yes, Top 3 Podium Finisher' : '曾獲南方劍 / 玩野大賽前三名'}
                   </span>
                 </div>
-                <p className="text-sm text-tko-muted">
+                <p style={{ fontSize: '0.875rem', color: 'var(--tko-muted)' }}>
                   {isEn
                     ? 'Per trust-system guidelines, we recommend stepping up one division'
                     : '依信任制規範，系統將自動建議往上一級組別挑戰'}
@@ -370,94 +445,112 @@ const DivisionQuiz: React.FC<DivisionQuizProps> = ({ onApplyDivision }) => {
 
         {step === 4 && result && divisionMeta && (
           <div className="animate-trick-pop">
-            <div className="bg-tko-lemon/45 border-2 border-tko-foil p-6 sm:p-7">
-              <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-6">
-                <div>
-                  <div className="inline-flex items-center gap-2 bg-tko-foil text-tko-lemon px-3 py-1 text-[11px] font-mono font-bold tracking-[0.2em] uppercase mb-3">
-                    <Sparkles className="w-3.5 h-3.5" />
-                    <span>
-                      {isEn ? 'RECOMMENDED DIVISION' : 'RECOMMENDED DIVISION · 推薦組別'}
-                    </span>
-                  </div>
-                  <div className="flex items-baseline gap-3 mb-2">
-                    <span className="text-3xl sm:text-4xl font-heading font-extrabold text-tko-foil">
-                      {isEn ? divisionMeta.nameEn : divisionMeta.name}
-                    </span>
-                    <span className="font-mono text-sm font-bold text-tko-amber-dark uppercase tracking-widest">
-                      {divisionMeta.level} · {divisionMeta.en}
-                    </span>
-                  </div>
-                  <p className="text-tko-ink text-sm sm:text-base leading-relaxed max-w-2xl mb-3">
-                    {result.reason}
-                  </p>
-                  {result.podiumBump && (
-                    <p className="text-xs font-semibold text-tko-amber-dark bg-white/80 inline-block px-3 py-1.5 border border-tko-amber/30 mb-3">
-                      {isEn
-                        ? `* Per trust-system rules for past Top 3 finishers, your recommendation has been upgraded to ${divisionMeta.nameEn}.`
-                        : `* 依分組信任制規範：曾獲南方劍／玩野大賽前三名，已為你升級推薦至 ${divisionMeta.name}。`}
-                    </p>
-                  )}
-                  <div className="flex flex-wrap items-center gap-2 mt-1">
-                    <span className="font-mono text-[11px] uppercase tracking-wider text-tko-muted">
-                      {isEn ? 'ELIGIBLE EVENTS:' : '可報名項目：'}
-                    </span>
-                    {(isEn ? divisionMeta.eventsEn : divisionMeta.events).map((ev) => (
-                      <span
-                        key={ev}
-                        className="px-2.5 py-0.5 bg-white border border-tko-foil/15 text-xs font-bold text-tko-foil"
-                      >
-                        {ev}
-                      </span>
-                    ))}
-                  </div>
+            <div className="tko-quiz-result-box">
+              <div>
+                <div style={{ marginBottom: '0.75rem' }}>
+                  <span className="badge tko-badge-foil">
+                    <SparklesIcon className="icon" aria-hidden="true" />
+                    <span>{isEn ? 'RECOMMENDED DIVISION' : 'RECOMMENDED DIVISION · 推薦組別'}</span>
+                  </span>
                 </div>
+                <div style={{ display: 'flex', alignItems: 'baseline', gap: '0.75rem', marginBottom: '0.5rem' }}>
+                  <span
+                    className="tko-heading"
+                    style={{ fontSize: '2.25rem', fontWeight: 800, color: 'var(--tko-foil)' }}
+                  >
+                    {isEn ? divisionMeta.nameEn : divisionMeta.name}
+                  </span>
+                  <span
+                    className="tko-mono"
+                    style={{
+                      fontSize: '0.875rem',
+                      fontWeight: 700,
+                      color: 'var(--tko-amber-dark)',
+                      textTransform: 'uppercase',
+                      letterSpacing: '0.1em',
+                    }}
+                  >
+                    {divisionMeta.level} · {divisionMeta.en}
+                  </span>
+                </div>
+                <p style={{ color: 'var(--tko-ink)', fontSize: '0.975rem', lineHeight: 1.6, maxWidth: '42rem', marginBottom: '0.75rem' }}>
+                  {result.reason}
+                </p>
+                {result.podiumBump && (
+                  <p
+                    style={{
+                      fontSize: '0.75rem',
+                      fontWeight: 600,
+                      color: 'var(--tko-amber-dark)',
+                      background: 'rgba(255, 255, 255, 0.85)',
+                      display: 'inline-block',
+                      padding: '0.375rem 0.75rem',
+                      border: '1px solid rgba(244, 112, 38, 0.3)',
+                      marginBottom: '0.75rem',
+                    }}
+                  >
+                    {isEn
+                      ? `* Per trust-system rules for past Top 3 finishers, your recommendation has been upgraded to ${divisionMeta.nameEn}.`
+                      : `* 依分組信任制規範：曾獲南方劍／玩野大賽前三名，已為你升級推薦至 ${divisionMeta.name}。`}
+                  </p>
+                )}
+                <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: '0.5rem', marginTop: '0.25rem' }}>
+                  <span className="tko-mono" style={{ fontSize: '0.6875rem', textTransform: 'uppercase', color: 'var(--tko-muted)' }}>
+                    {isEn ? 'ELIGIBLE EVENTS:' : '可報名項目：'}
+                  </span>
+                  {(isEn ? divisionMeta.eventsEn : divisionMeta.events).map((ev) => (
+                    <span key={ev} className="badge badge-sm" style={{ background: '#FFFFFF', color: 'var(--tko-foil)', border: '1px solid rgba(35,31,32,0.15)' }}>
+                      {ev}
+                    </span>
+                  ))}
+                </div>
+              </div>
 
-                <div className="flex flex-col gap-2.5 shrink-0 lg:w-64">
+              <div style={{ display: 'flex', flexDirection: 'column', gap: '0.625rem', flexShrink: 0, minWidth: '16rem' }}>
+                <button
+                  id="quiz-go-rules"
+                  type="button"
+                  onClick={() => onApplyDivision(result.division, 'rules')}
+                  className="btn btn-primary"
+                  style={{ width: '100%', justifyContent: 'center' }}
+                >
+                  <span>
+                    {TRICKS_ANNOUNCED
+                      ? isEn
+                        ? 'View Tricks & Draw Simulator'
+                        : '前往練招清單 & 抽招機'
+                      : isEn
+                        ? 'View Division Rules'
+                        : '查看此組賽制規則'}
+                  </span>
+                  <ArrowRightIcon className="icon" aria-hidden="true" />
+                </button>
+                <button
+                  id="quiz-go-story"
+                  type="button"
+                  onClick={() => onApplyDivision(result.division, 'registration')}
+                  className="btn tko-btn-outline"
+                  style={{ width: '100%', justifyContent: 'center' }}
+                >
+                  <span>{isEn ? 'Create My IG Story Pass' : '製作此組 IG 參賽預覽卡'}</span>
+                </button>
+                <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', paddingTop: '0.25rem' }}>
                   <button
-                    id="quiz-go-rules"
                     type="button"
-                    onClick={() => onApplyDivision(result.division, 'rules')}
-                    className="w-full inline-flex items-center justify-center gap-2 px-5 py-3 bg-tko-foil text-tko-lemon font-bold text-sm tracking-wider hover:bg-tko-amber hover:text-white transition-colors"
+                    onClick={() => onApplyDivision(result.division, 'schedule')}
+                    className="btn btn-quiet btn-xs"
                   >
-                    <span>
-                      {TRICKS_ANNOUNCED
-                        ? isEn
-                          ? 'View Tricks & Draw Simulator'
-                          : '前往練招清單 & 抽招機'
-                        : isEn
-                          ? 'View Division Rules'
-                          : '查看此組賽制規則'}
-                    </span>
-                    <ArrowRight className="w-4 h-4" />
+                    <CalendarIcon className="icon" aria-hidden="true" />
+                    <span>{isEn ? 'View Schedule' : '查看此組賽程'}</span>
                   </button>
                   <button
-                    id="quiz-go-story"
                     type="button"
-                    onClick={() => onApplyDivision(result.division, 'registration')}
-                    className="w-full inline-flex items-center justify-center gap-2 px-5 py-2.5 bg-white border border-tko-foil/25 text-tko-foil font-bold text-sm hover:bg-tko-foil hover:text-tko-lemon transition-colors"
+                    onClick={resetQuiz}
+                    className="btn btn-quiet btn-xs tko-mono"
                   >
-                    <span>
-                      {isEn ? 'Create My IG Story Pass' : '製作此組 IG 參賽預覽卡'}
-                    </span>
+                    <RotateLeftIcon className="icon" aria-hidden="true" />
+                    <span>{isEn ? 'Retake' : '重新測試'}</span>
                   </button>
-                  <div className="flex items-center justify-between pt-1">
-                    <button
-                      type="button"
-                      onClick={() => onApplyDivision(result.division, 'schedule')}
-                      className="inline-flex items-center gap-1 text-xs font-semibold text-tko-foil/80 hover:text-tko-amber-dark"
-                    >
-                      <Calendar className="w-3.5 h-3.5" />
-                      <span>{isEn ? 'View Schedule' : '查看此組賽程'}</span>
-                    </button>
-                    <button
-                      type="button"
-                      onClick={resetQuiz}
-                      className="inline-flex items-center gap-1 text-xs font-mono text-tko-muted hover:text-tko-foil"
-                    >
-                      <RotateCcw className="w-3 h-3" />
-                      <span>{isEn ? 'Retake' : '重新測試'}</span>
-                    </button>
-                  </div>
                 </div>
               </div>
             </div>

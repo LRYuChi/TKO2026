@@ -34,7 +34,7 @@ function App() {
 
   return (
     <LanguageProvider>
-      <div className="min-h-screen bg-tko-ivory text-tko-ink selection:bg-tko-lemon selection:text-tko-foil">
+      <div className="tko-app">
         <Navbar />
         <main>
           <Hero />

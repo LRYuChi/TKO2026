@@ -1,5 +1,10 @@
 import React, { useState, useEffect, useRef } from 'react';
-import { Dices, RotateCcw, CheckCircle2, XCircle, Flame, Clock } from 'lucide-react';
+import DiceIcon from '@master/icons-react/native/24/soft/dice';
+import RotateLeftIcon from '@master/icons-react/native/16/soft/rotate-left';
+import CheckCircleIcon from '@master/icons-react/native/16/soft/check-circle';
+import XCircleIcon from '@master/icons-react/native/16/soft/x-circle';
+import CrownIcon from '@master/icons-react/native/16/soft/crown';
+import ClockIcon from '@master/icons-react/native/16/soft/clock';
 import {
   DESIGNATED_TRICKS,
   DIVISIONS,
@@ -60,22 +65,50 @@ const TrickDrawSimulator: React.FC<TrickDrawSimulatorProps> = ({
 
   if (!TRICKS_ANNOUNCED || pool.length === 0) {
     return (
-      <div className="bg-tko-foil text-tko-ivory border-2 border-tko-foil p-6 sm:p-8 mb-14 paper-shadow relative overflow-hidden">
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-5">
-          <div className="flex items-start sm:items-center gap-4">
-            <div className="w-12 h-12 bg-tko-lemon text-tko-foil flex items-center justify-center shrink-0">
-              <Dices className="w-6 h-6" />
+      <div
+        data-theme="dark"
+        className="paper-shadow"
+        style={{
+          background: 'var(--tko-foil)',
+          color: 'var(--tko-ivory)',
+          border: '2px solid var(--tko-foil)',
+          padding: '1.75rem 2rem',
+          marginBottom: '3.5rem',
+        }}
+      >
+        <div
+          style={{
+            display: 'flex',
+            flexWrap: 'wrap',
+            alignItems: 'center',
+            justifyContent: 'space-between',
+            gap: '1.25rem',
+          }}
+        >
+          <div style={{ display: 'flex', alignItems: 'center', gap: '1rem' }}>
+            <div className="tko-icon-box tko-icon-box--lg tko-icon-box--lemon">
+              <DiceIcon className="icon" aria-hidden="true" />
             </div>
             <div>
-              <span className="font-mono text-[11px] font-bold tracking-[0.2em] uppercase text-tko-lemon block">
+              <span
+                className="tko-mono"
+                style={{
+                  fontSize: '0.6875rem',
+                  fontWeight: 700,
+                  letterSpacing: '0.2em',
+                  textTransform: 'uppercase',
+                  color: 'var(--tko-lemon)',
+                  display: 'block',
+                }}
+              >
                 {isEn
                   ? 'DESIGNATED DRAW SIMULATOR'
                   : 'DESIGNATED DRAW SIMULATOR · 互動練招與抽招機'}
               </span>
-              <h3 className="text-xl sm:text-2xl font-bold text-white mt-0.5">
+              <h3 style={{ fontSize: '1.375rem', fontWeight: 700, color: '#FFFFFF', marginTop: '0.125rem' }}>
                 {isEn ? '2027 Official Trick Lists Coming Soon' : '2027 指定招式表即將公佈'}
               </h3>
-              <p className="text-sm text-tko-ivory/70 mt-1">
+              <p style={{ fontSize: '0.875rem', color: 'rgba(247, 247, 245, 0.7)', marginTop: '0.25rem' }}>
                 {isEn
                   ? 'Once the official 2027 trick lists drop, the practice checklist and 1v1 random draw simulator will unlock right here.'
                   : '待 2027 正式招式公佈後，將同步解鎖「互動練招打勾進度表」與「1v1 指定賽模擬抽招機」。'}
@@ -83,8 +116,8 @@ const TrickDrawSimulator: React.FC<TrickDrawSimulatorProps> = ({
             </div>
           </div>
 
-          <span className="inline-flex items-center gap-2 self-start sm:self-center shrink-0 px-4 py-2 bg-tko-lemon text-tko-foil font-mono text-xs font-bold tracking-[0.2em] uppercase">
-            <Clock className="w-3.5 h-3.5" />
+          <span className="badge badge-lg tko-badge-lemon">
+            <ClockIcon className="icon" aria-hidden="true" />
             <span>COMING SOON</span>
           </span>
         </div>
@@ -151,35 +184,61 @@ const TrickDrawSimulator: React.FC<TrickDrawSimulatorProps> = ({
   const currentDivisionMeta = DIVISIONS.find((d) => d.id === selectedDivision)!;
 
   return (
-    <div className="bg-tko-foil text-tko-ivory border-2 border-tko-foil p-6 sm:p-8 mb-14 paper-shadow relative overflow-hidden">
-      <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-5 pb-6 mb-6 border-b border-white/12">
-        <div className="flex items-start sm:items-center gap-3.5">
-          <div className="w-11 h-11 bg-tko-lemon text-tko-foil flex items-center justify-center shrink-0">
-            <Dices className="w-6 h-6" />
+    <div
+      data-theme="dark"
+      className="paper-shadow"
+      style={{
+        background: 'var(--tko-foil)',
+        color: 'var(--tko-ivory)',
+        border: '2px solid var(--tko-foil)',
+        padding: '1.75rem 2rem',
+        marginBottom: '3.5rem',
+      }}
+    >
+      <div
+        style={{
+          display: 'flex',
+          flexWrap: 'wrap',
+          alignItems: 'center',
+          justifyContent: 'space-between',
+          gap: '1.25rem',
+          paddingBottom: '1.5rem',
+          marginBottom: '1.5rem',
+          borderBottom: '1px solid rgba(255, 255, 255, 0.12)',
+        }}
+      >
+        <div style={{ display: 'flex', alignItems: 'center', gap: '0.875rem' }}>
+          <div className="tko-icon-box tko-icon-box--lemon">
+            <DiceIcon className="icon" aria-hidden="true" />
           </div>
           <div>
-            <span className="font-mono text-[11px] font-bold tracking-[0.2em] uppercase text-tko-lemon block">
+            <span
+              className="tko-mono"
+              style={{
+                fontSize: '0.6875rem',
+                fontWeight: 700,
+                letterSpacing: '0.2em',
+                textTransform: 'uppercase',
+                color: 'var(--tko-lemon)',
+                display: 'block',
+              }}
+            >
               {isEn ? 'DESIGNATED DRAW SIMULATOR' : 'DESIGNATED DRAW SIMULATOR · 模擬抽招機'}
             </span>
-            <h3 className="text-xl sm:text-2xl font-bold text-white">
+            <h3 style={{ fontSize: '1.375rem', fontWeight: 700, color: '#FFFFFF' }}>
               {isEn ? '1v1 Battle Trick Drawer (3-Try Format)' : '指定賽現場抽籤練習器（3 次機會制）'}
             </h3>
           </div>
         </div>
 
-        {/* Division Selector Pills */}
-        <div className="flex flex-wrap items-center gap-1.5">
+        <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.375rem' }}>
           {DIVISIONS.map((div) => (
             <button
               key={div.id}
               id={`draw-div-${div.id}`}
               type="button"
               onClick={() => onDivisionChange(div.id)}
-              className={`px-3 py-1.5 text-xs font-bold tracking-wider transition-colors border ${
-                selectedDivision === div.id
-                  ? 'bg-tko-lemon text-tko-foil border-tko-lemon'
-                  : 'bg-white/5 text-tko-ivory/75 border-white/15 hover:border-tko-lemon/50 hover:text-white'
-              }`}
+              className={`btn btn-sm ${selectedDivision === div.id ? 'btn-primary' : 'tko-btn-outline'}`}
             >
               {isEn ? div.nameEn : div.name}
             </button>
@@ -187,25 +246,24 @@ const TrickDrawSimulator: React.FC<TrickDrawSimulatorProps> = ({
         </div>
       </div>
 
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
-        {/* Drawn Trick Display Box */}
-        <div className="lg:col-span-8 bg-white/[0.05] border border-white/15 p-6 sm:p-7">
-          <div className="flex flex-wrap items-center justify-between gap-2 mb-4">
-            <div className="flex items-center gap-2 font-mono text-xs text-tko-lemon">
+      <div className="tko-grid-2-lg" style={{ alignItems: 'center' }}>
+        <div style={{ background: 'rgba(255,255,255,0.05)', border: '1px solid rgba(255,255,255,0.15)', padding: '1.5rem' }}>
+          <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between', gap: '0.5rem', marginBottom: '1rem' }}>
+            <div className="tko-mono" style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', fontSize: '0.75rem', color: 'var(--tko-lemon)' }}>
               <span>{isEn ? currentDivisionMeta.nameEn : currentDivisionMeta.name}</span>
-              <span className="text-white/30">|</span>
-              <span className="text-white/70">
+              <span style={{ opacity: 0.35 }}>|</span>
+              <span style={{ color: 'rgba(255,255,255,0.72)' }}>
                 {isEn
                   ? `${remaining.length} / ${pool.length} tricks left`
                   : `招式池剩餘 ${remaining.length} / ${pool.length} 招`}
               </span>
             </div>
-            <label className="inline-flex items-center gap-2 text-xs text-tko-ivory/80 cursor-pointer select-none">
+            <label className="check" style={{ fontSize: '0.75rem', color: 'rgba(247,247,245,0.8)' }}>
               <input
                 type="checkbox"
+                className="checkbox"
                 checked={includeFinals}
                 onChange={(e) => setIncludeFinals(e.target.checked)}
-                className="accent-tko-lemon w-3.5 h-3.5"
               />
               <span>{isEn ? 'Include ▲ Finals Tricks' : '加入決賽 ▲ 招式'}</span>
             </label>
@@ -213,45 +271,78 @@ const TrickDrawSimulator: React.FC<TrickDrawSimulatorProps> = ({
 
           <div
             key={currentTrick?.id ?? 'idle'}
-            className={`min-h-[76px] flex items-center justify-between gap-4 py-2 ${
-              !isShuffling && currentTrick ? 'animate-trick-pop' : ''
-            }`}
+            className={!isShuffling && currentTrick ? 'animate-trick-pop' : ''}
+            style={{ minHeight: '76px', display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '1rem', paddingBlock: '0.5rem' }}
           >
             <div
-              className={`text-2xl sm:text-3xl font-bold leading-snug ${
-                currentTrick
+              style={{
+                fontSize: currentTrick ? '1.75rem' : '1.125rem',
+                fontWeight: currentTrick ? 700 : 500,
+                color: currentTrick
                   ? currentTrick.isFinal
-                    ? 'text-tko-amber'
-                    : 'text-white'
-                  : 'text-white/50 text-lg sm:text-xl font-medium'
-              }`}
+                    ? 'var(--tko-amber)'
+                    : '#FFFFFF'
+                  : 'rgba(255,255,255,0.5)',
+              }}
             >
               {displayTrickText || idlePrompt}
             </div>
             {currentTrick?.isFinal && !isShuffling && (
-              <span className="shrink-0 font-mono text-[11px] font-bold px-2.5 py-1 bg-tko-amber text-white uppercase">
+              <span className="badge badge-sm" style={{ background: 'var(--tko-amber)', color: '#FFFFFF' }}>
                 ▲ FINALS
               </span>
             )}
           </div>
 
-          {/* 3-Attempt Tracker */}
-          <div className="mt-5 pt-5 border-t border-white/10 flex flex-wrap items-center justify-between gap-4">
-            <div className="flex items-center gap-2.5">
-              <span className="font-mono text-[11px] uppercase tracking-wider text-white/55">
+          <div
+            style={{
+              marginTop: '1.25rem',
+              paddingTop: '1.25rem',
+              borderTop: '1px solid rgba(255,255,255,0.1)',
+              display: 'flex',
+              flexWrap: 'wrap',
+              alignItems: 'center',
+              justifyContent: 'space-between',
+              gap: '1rem',
+            }}
+          >
+            <div style={{ display: 'flex', alignItems: 'center', gap: '0.625rem' }}>
+              <span className="tko-mono" style={{ fontSize: '0.6875rem', textTransform: 'uppercase', color: 'rgba(255,255,255,0.55)' }}>
                 {isEn ? 'ATTEMPTS (3 TRIES)' : 'ATTEMPTS · 3次機會'}
               </span>
-              <div className="flex items-center gap-1.5">
+              <div style={{ display: 'flex', alignItems: 'center', gap: '0.375rem' }}>
                 {attempts.map((a, idx) => (
                   <span
                     key={idx}
-                    className={`w-7 h-7 flex items-center justify-center font-mono text-xs font-bold border ${
-                      a === 'hit'
-                        ? 'bg-tko-lemon text-tko-foil border-tko-lemon'
-                        : a === 'miss'
-                          ? 'bg-tko-amber/25 text-tko-amber border-tko-amber/60'
-                          : 'bg-white/5 text-white/40 border-white/20'
-                    }`}
+                    className="tko-mono"
+                    style={{
+                      width: '1.75rem',
+                      height: '1.75rem',
+                      display: 'inline-flex',
+                      alignItems: 'center',
+                      justifyContent: 'center',
+                      fontSize: '0.75rem',
+                      fontWeight: 700,
+                      border: '1px solid',
+                      background:
+                        a === 'hit'
+                          ? 'var(--tko-lemon)'
+                          : a === 'miss'
+                            ? 'rgba(244,112,38,0.25)'
+                            : 'rgba(255,255,255,0.05)',
+                      color:
+                        a === 'hit'
+                          ? 'var(--tko-foil)'
+                          : a === 'miss'
+                            ? 'var(--tko-amber)'
+                            : 'rgba(255,255,255,0.4)',
+                      borderColor:
+                        a === 'hit'
+                          ? 'var(--tko-lemon)'
+                          : a === 'miss'
+                            ? 'rgba(244,112,38,0.6)'
+                            : 'rgba(255,255,255,0.2)',
+                    }}
                   >
                     {a === 'hit' ? '✓' : a === 'miss' ? '×' : idx + 1}
                   </span>
@@ -260,15 +351,15 @@ const TrickDrawSimulator: React.FC<TrickDrawSimulatorProps> = ({
             </div>
 
             {currentTrick && !isShuffling && (
-              <div className="flex items-center gap-2">
+              <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
                 <button
                   id="draw-attempt-hit"
                   type="button"
                   disabled={roundFinished}
                   onClick={() => recordAttempt('hit')}
-                  className="inline-flex items-center gap-1.5 px-3.5 py-1.5 bg-tko-lemon text-tko-foil font-bold text-xs tracking-wider disabled:opacity-40 hover:bg-white transition-colors"
+                  className="btn btn-primary btn-sm"
                 >
-                  <CheckCircle2 className="w-3.5 h-3.5" />
+                  <CheckCircleIcon className="icon" aria-hidden="true" />
                   <span>{isEn ? 'Laced +1' : '成招 +1'}</span>
                 </button>
                 <button
@@ -276,9 +367,9 @@ const TrickDrawSimulator: React.FC<TrickDrawSimulatorProps> = ({
                   type="button"
                   disabled={roundFinished}
                   onClick={() => recordAttempt('miss')}
-                  className="inline-flex items-center gap-1.5 px-3.5 py-1.5 bg-white/10 text-white border border-white/20 font-bold text-xs tracking-wider disabled:opacity-40 hover:bg-tko-amber hover:border-tko-amber transition-colors"
+                  className="btn tko-btn-outline btn-sm"
                 >
-                  <XCircle className="w-3.5 h-3.5" />
+                  <XCircleIcon className="icon" aria-hidden="true" />
                   <span>{isEn ? 'Miss' : '失誤'}</span>
                 </button>
               </div>
@@ -286,16 +377,16 @@ const TrickDrawSimulator: React.FC<TrickDrawSimulatorProps> = ({
           </div>
         </div>
 
-        {/* Action & Score Column */}
-        <div className="lg:col-span-4 flex flex-col gap-3">
+        <div style={{ display: 'flex', flexDirection: 'column', gap: '0.75rem' }}>
           <button
             id="draw-trick-btn"
             type="button"
             onClick={drawTrick}
             disabled={isShuffling}
-            className="w-full py-4 px-6 bg-tko-lemon text-tko-foil font-heading font-extrabold text-lg tracking-[0.14em] uppercase hover:bg-tko-amber hover:text-white transition-colors flex items-center justify-center gap-2.5 disabled:opacity-75"
+            className="btn btn-primary btn-lg tko-heading"
+            style={{ width: '100%', justifyContent: 'center', fontSize: '1.125rem', letterSpacing: '0.14em', textTransform: 'uppercase' }}
           >
-            <Dices className={`w-5 h-5 ${isShuffling ? 'animate-spin' : ''}`} />
+            <DiceIcon className={`icon ${isShuffling ? 'animate-spin' : ''}`} aria-hidden="true" />
             <span>
               {isShuffling
                 ? isEn
@@ -307,18 +398,27 @@ const TrickDrawSimulator: React.FC<TrickDrawSimulatorProps> = ({
             </span>
           </button>
 
-          <div className="bg-white/[0.04] border border-white/12 px-5 py-3.5 flex items-center justify-between">
-            <div className="flex items-center gap-2">
-              <Flame className="w-4 h-4 text-tko-amber" />
-              <span className="font-mono text-xs text-white/70">
+          <div
+            style={{
+              background: 'rgba(255,255,255,0.04)',
+              border: '1px solid rgba(255,255,255,0.12)',
+              padding: '0.875rem 1.25rem',
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'space-between',
+            }}
+          >
+            <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
+              <CrownIcon className="icon" style={{ color: 'var(--tko-amber)' }} aria-hidden="true" />
+              <span className="tko-mono" style={{ fontSize: '0.75rem', color: 'rgba(255,255,255,0.72)' }}>
                 {isEn ? 'Session Score' : '本次練習戰績'}
               </span>
             </div>
-            <div className="flex items-baseline gap-2">
-              <span className="font-display font-bold text-2xl text-tko-lemon">
+            <div style={{ display: 'flex', alignItems: 'baseline', gap: '0.5rem' }}>
+              <span className="tko-display" style={{ fontWeight: 700, fontSize: '1.5rem', color: 'var(--tko-lemon)' }}>
                 {score}
               </span>
-              <span className="font-mono text-xs text-white/50">
+              <span className="tko-mono" style={{ fontSize: '0.75rem', color: 'rgba(255,255,255,0.5)' }}>
                 / {rounds} {isEn ? 'rds' : '輪'}
               </span>
             </div>
@@ -327,9 +427,10 @@ const TrickDrawSimulator: React.FC<TrickDrawSimulatorProps> = ({
           <button
             type="button"
             onClick={resetSession}
-            className="inline-flex items-center justify-center gap-1.5 text-xs font-mono text-white/55 hover:text-tko-lemon transition-colors py-1"
+            className="btn btn-quiet btn-xs tko-mono"
+            style={{ justifyContent: 'center', color: 'rgba(255,255,255,0.6)' }}
           >
-            <RotateCcw className="w-3.5 h-3.5" />
+            <RotateLeftIcon className="icon" aria-hidden="true" />
             <span>{isEn ? 'Reset Pool & Score' : '重設抽招池與戰績'}</span>
           </button>
         </div>

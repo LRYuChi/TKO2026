@@ -9,13 +9,15 @@ import ripplesGlowUrl from '../assets/tko-ripples-glow.webp';
  * Secondary decorative geometric Kendama accent icon from 2027TKO_給檔CS5.ai
  * (Note: Secondary visual motif only — use TkoBrandLogo for the primary tournament brand logo.)
  */
-export const KendamaMarkIcon: React.FC<{ className?: string }> = ({
-  className = 'h-4 w-auto',
+export const KendamaMarkIcon: React.FC<{ className?: string; style?: React.CSSProperties }> = ({
+  className,
+  style,
 }) => (
   <svg
     viewBox="0 0 22.33 11.58"
     fill="currentColor"
     className={className}
+    style={style}
     aria-hidden="true"
   >
     <g transform="translate(731.20, -661.09) rotate(90)">
@@ -33,14 +35,16 @@ export const KendamaMarkIcon: React.FC<{ className?: string }> = ({
  */
 export const TkoBrandLogo: React.FC<{
   className?: string;
+  style?: React.CSSProperties;
   orientation?: 'horizontal' | 'vertical';
-}> = ({ className = 'w-44 h-auto', orientation = 'horizontal' }) => {
+}> = ({ className, style, orientation = 'horizontal' }) => {
   if (orientation === 'vertical') {
     return (
       <svg
         viewBox="0 0 26.56 125.73"
         fill="currentColor"
         className={className}
+        style={style}
         aria-hidden="true"
       >
         <g transform="translate(690.18, 905.09) rotate(180)">
@@ -59,6 +63,7 @@ export const TkoBrandLogo: React.FC<{
       viewBox="0 0 125.73 26.56"
       fill="currentColor"
       className={className}
+      style={style}
       aria-hidden="true"
     >
       <g transform="translate(290.82, 906.96) rotate(180)">
@@ -75,30 +80,34 @@ export const TkoBrandLogo: React.FC<{
 export const KineticSwooshMark = TkoBrandLogo;
 
 /**
- * Authentic 2027 Cover Title Lockup (Vertical hairline 2027 + bespoke wavy TAIWAN + KENDAMA OPEN)
+ * Authentic 2027 Cover Title Lockup
  */
-export const TkoHeroLockup: React.FC<{ className?: string }> = ({
-  className = 'w-full max-w-[540px] h-auto',
+export const TkoHeroLockup: React.FC<{ className?: string; style?: React.CSSProperties }> = ({
+  className,
+  style,
 }) => (
   <img
     src={lockupHeroCoverUrl}
     alt="2027 TAIWAN KENDAMA OPEN"
-    className={`select-none ${className}`}
+    className={className}
+    style={{ userSelect: 'none', ...style }}
     draggable={false}
   />
 );
 
 /**
- * Authentic 2027 Horizontal Brand Lockup (TAIWAN + KENDAMA OPEN + 2027 臺灣劍玉公開賽)
+ * Authentic 2027 Horizontal Brand Lockup
  */
 export const TkoHeaderLockup: React.FC<{
   className?: string;
+  style?: React.CSSProperties;
   tone?: 'light' | 'dark';
-}> = ({ className = 'h-7 w-auto', tone = 'light' }) => (
+}> = ({ className, style, tone = 'light' }) => (
   <img
     src={tone === 'dark' ? lockupInnerHeaderDarkUrl : lockupInnerHeaderUrl}
     alt="2027 TAIWAN KENDAMA OPEN 臺灣劍玉公開賽"
-    className={`select-none ${className}`}
+    className={className}
+    style={{ userSelect: 'none', ...style }}
     draggable={false}
   />
 );
@@ -108,14 +117,22 @@ export const TkoHeaderLockup: React.FC<{
  */
 export const StripedSunDiscs: React.FC<{
   className?: string;
+  style?: React.CSSProperties;
   idPrefix?: string;
   compact?: boolean;
-}> = ({ className = 'w-full h-full' }) => (
+}> = ({ className, style }) => (
   <img
     src={stripedDiscsTopUrl}
     alt=""
     aria-hidden="true"
-    className={`object-cover object-top select-none pointer-events-none ${className}`}
+    className={className}
+    style={{
+      objectFit: 'cover',
+      objectPosition: 'top',
+      userSelect: 'none',
+      pointerEvents: 'none',
+      ...style,
+    }}
     draggable={false}
   />
 );
@@ -125,21 +142,29 @@ export const StripedSunDiscs: React.FC<{
  */
 export const ConcentricRipples: React.FC<{
   className?: string;
+  style?: React.CSSProperties;
   tone?: 'on-lemon' | 'on-dark' | 'on-ivory';
-}> = ({ className = '', tone = 'on-lemon' }) => {
-  const toneClass =
+}> = ({ className, style, tone = 'on-lemon' }) => {
+  const toneStyle: React.CSSProperties =
     tone === 'on-dark'
-      ? 'opacity-15 mix-blend-screen'
+      ? { opacity: 0.15, mixBlendMode: 'screen' }
       : tone === 'on-ivory'
-        ? 'opacity-40 mix-blend-multiply'
-        : 'opacity-85 mix-blend-screen';
+        ? { opacity: 0.4, mixBlendMode: 'multiply' }
+        : { opacity: 0.85, mixBlendMode: 'screen' };
 
   return (
     <img
       src={ripplesGlowUrl}
       alt=""
       aria-hidden="true"
-      className={`pointer-events-none select-none object-contain ${toneClass} ${className}`}
+      className={className}
+      style={{
+        pointerEvents: 'none',
+        userSelect: 'none',
+        objectFit: 'contain',
+        ...toneStyle,
+        ...style,
+      }}
       draggable={false}
     />
   );

@@ -1,5 +1,7 @@
 import React, { useState } from 'react';
-import { Check, GraduationCap, Info } from 'lucide-react';
+import CheckIcon from '@master/icons-react/native/16/soft/check';
+import GraduationCapIcon from '@master/icons-react/native/24/soft/graduation-cap';
+import InfoCircleIcon from '@master/icons-react/native/16/soft/info-circle';
 import { TkoBrandLogo } from './BrandMotifs';
 import StoryCardGenerator from './StoryCardGenerator';
 import { DivisionId, PASS_OPTIONS, PassOption } from '../data/eventData';
@@ -23,116 +25,120 @@ const Registration: React.FC<RegistrationProps> = ({ selectedDivision }) => {
       : null;
 
   return (
-    <section
-      id="registration"
-      className="py-24 md:py-28 bg-tko-paper paper-grain relative scroll-mt-20 border-y border-tko-foil/10"
-    >
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
+    <section id="registration" className="tko-section tko-section--paper paper-grain">
+      <div className="tko-container tko-section-inner">
         {/* Section Header */}
-        <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6 pb-12 mb-12 border-b border-tko-foil/12">
+        <div className="tko-section-header">
           <div>
-            <div className="flex items-center gap-3 mb-3">
-              <span className="font-mono text-xs font-bold tracking-[0.22em] text-tko-amber uppercase">
-                02 / REGISTRATION
-              </span>
-              <span className="h-[1px] w-8 bg-tko-foil/20" />
+            <div className="tko-eyebrow">
+              <span className="tko-eyebrow-text">02 / REGISTRATION</span>
+              <span className="tko-eyebrow-rule" />
             </div>
-            <h2 className="text-4xl sm:text-5xl md:text-6xl font-heading font-extrabold text-tko-foil tracking-tight leading-none">
+            <h2 className="tko-section-title">
               {isEn ? 'Registration' : '報名資訊'}
             </h2>
           </div>
-          <p className="text-tko-muted text-base sm:text-lg max-w-xl leading-relaxed">
+          <p className="tko-section-lead">
             {isEn
               ? 'Online registration opens in early January. Select a pass tier and toggle student status to preview your fee and create your official IG Story Pass.'
               : '預計一月初開放線上報名。點選下方方案並切換學生身份，立即試算費用並生成你的專屬 IG 限動參賽預覽卡！'}
           </p>
         </div>
 
-        {/* Student Discount Toggle + Live Fee Estimator Bar */}
-        <div className="mb-12 max-w-6xl mx-auto bg-white border border-tko-foil/15 p-5 sm:p-6 flex flex-col md:flex-row items-start md:items-center justify-between gap-5 paper-shadow">
-          <div className="flex items-center gap-4">
-            <div className="w-12 h-12 bg-tko-lemon border border-tko-foil/15 flex items-center justify-center shrink-0 text-tko-foil">
-              <GraduationCap className="w-6 h-6" />
+        {/* Student Discount Native Master UI Switch + Live Fee Estimator Bar */}
+        <div className="card tko-card tko-estimator-bar">
+          <div style={{ display: 'flex', alignItems: 'center', gap: '1rem' }}>
+            <div className="tko-icon-box tko-icon-box--lg tko-icon-box--lemon">
+              <GraduationCapIcon className="icon" aria-hidden="true" />
             </div>
             <div>
-              <div className="font-mono text-[11px] font-bold tracking-[0.2em] uppercase text-tko-amber">
+              <div
+                className="tko-mono"
+                style={{
+                  fontSize: '0.6875rem',
+                  fontWeight: 700,
+                  letterSpacing: '0.2em',
+                  textTransform: 'uppercase',
+                  color: 'var(--tko-amber)',
+                }}
+              >
                 {isEn ? 'STUDENT DISCOUNT' : 'STUDENT DISCOUNT · 學生專屬優惠'}
               </div>
-              <p className="text-tko-ink text-sm sm:text-base font-medium mt-0.5">
+              <p style={{ color: 'var(--tko-ink)', fontSize: '0.975rem', fontWeight: 500, marginTop: '0.125rem' }}>
                 {isEn ? (
                   <>
                     Present a valid student ID at venue check-in for{' '}
-                    <strong className="text-tko-amber-dark">NT$500 OFF</strong> any pass
+                    <strong style={{ color: 'var(--tko-amber-dark)' }}>NT$500 OFF</strong> any pass
                   </>
                 ) : (
                   <>
                     持有效學生證現場簽到核驗，所有方案現折{' '}
-                    <strong className="text-tko-amber-dark">NT$500</strong>
+                    <strong style={{ color: 'var(--tko-amber-dark)' }}>NT$500</strong>
                   </>
                 )}
               </p>
             </div>
           </div>
 
-          <div className="flex flex-wrap items-center gap-4 w-full md:w-auto justify-between md:justify-end">
-            <button
-              id="student-discount-toggle"
-              type="button"
-              role="switch"
-              aria-checked={isStudent}
-              onClick={() => setIsStudent((prev) => !prev)}
-              className={`inline-flex items-center gap-3 px-4 py-2.5 border font-bold text-sm transition-all ${
-                isStudent
-                  ? 'bg-tko-foil text-tko-lemon border-tko-foil'
-                  : 'bg-tko-ivory text-tko-foil border-tko-foil/20 hover:border-tko-foil'
-              }`}
+          <div
+            style={{
+              display: 'flex',
+              flexWrap: 'wrap',
+              alignItems: 'center',
+              justifyContent: 'space-between',
+              gap: '1rem',
+            }}
+          >
+            <label
+              className="check"
+              style={{
+                padding: '0.5rem 0.875rem',
+                border: '1px solid rgba(35, 31, 32, 0.18)',
+                background: isStudent ? 'var(--tko-lemon)' : 'var(--tko-ivory)',
+                fontWeight: 700,
+                fontSize: '0.875rem',
+                color: 'var(--tko-foil)',
+              }}
             >
-              <span
-                className={`w-9 h-5 rounded-full relative transition-colors ${
-                  isStudent ? 'bg-tko-lemon' : 'bg-tko-foil/20'
-                }`}
-              >
-                <span
-                  className={`absolute top-0.5 w-4 h-4 rounded-full transition-all ${
-                    isStudent ? 'right-0.5 bg-tko-foil' : 'left-0.5 bg-white'
-                  }`}
-                />
-              </span>
+              <input
+                id="student-discount-toggle"
+                type="checkbox"
+                role="switch"
+                className="switch"
+                checked={isStudent}
+                onChange={(e) => setIsStudent(e.target.checked)}
+              />
               <span>
                 {isStudent
                   ? isEn
-                    ? 'Student Discount Applied (-NT$500)'
+                    ? 'Student Discount (-NT$500)'
                     : '已套用學生折抵 (-NT$500)'
                   : isEn
-                    ? 'I Have a Valid Student ID'
+                    ? 'Valid Student ID'
                     : '我有有效學生證'}
               </span>
-            </button>
+            </label>
 
-            <div className="text-right font-mono">
-              <div className="text-[10px] uppercase tracking-widest text-tko-muted">
+            <div className="tko-mono" style={{ textAlign: 'right' }}>
+              <div style={{ fontSize: '0.625rem', textTransform: 'uppercase', letterSpacing: '0.1em', color: 'var(--tko-muted)' }}>
                 {isEn ? `Selected: ${selectedPass.nameEn}` : `已選：${selectedPass.name}`}
               </div>
-              <div className="text-lg font-bold text-tko-foil">
+              <div style={{ fontSize: '1.125rem', fontWeight: 700, color: 'var(--tko-foil)' }}>
                 {computedPrice !== null ? (
                   <>
                     {isStudent && (
-                      <span className="line-through text-tko-muted text-sm mr-2">
+                      <span style={{ textDecoration: 'line-through', color: 'var(--tko-muted)', fontSize: '0.875rem', marginRight: '0.5rem' }}>
                         NT${selectedPass.basePrice?.toLocaleString()}
                       </span>
                     )}
-                    <span className="text-tko-amber-dark">
+                    <span style={{ color: 'var(--tko-amber-dark)' }}>
                       NT${computedPrice.toLocaleString()}
                     </span>
                   </>
                 ) : (
-                  <span className="text-tko-amber-dark">
+                  <span style={{ color: 'var(--tko-amber-dark)' }}>
                     TBD{' '}
-                    {isStudent
-                      ? isEn
-                        ? '(-NT$500 Student)'
-                        : '(學生再折 $500)'
-                      : ''}
+                    {isStudent ? (isEn ? '(-NT$500 Student)' : '(學生再折 $500)') : ''}
                   </span>
                 )}
               </div>
@@ -141,7 +147,7 @@ const Registration: React.FC<RegistrationProps> = ({ selectedDivision }) => {
         </div>
 
         {/* 3 Event Pass Cards */}
-        <div className="grid grid-cols-1 lg:grid-cols-3 gap-7 max-w-6xl mx-auto items-stretch">
+        <div className="tko-passes-grid">
           {PASS_OPTIONS.map((pass) => {
             const isSelected = selectedPassId === pass.id;
             const cardPrice =
@@ -152,21 +158,19 @@ const Registration: React.FC<RegistrationProps> = ({ selectedDivision }) => {
             const passSubtitle = isEn ? pass.subtitleEn : pass.subtitle;
             const passPerks = isEn ? pass.perksEn : pass.perks;
 
-            const containerClass = pass.highlight
-              ? `bg-tko-lemon border-2 ${
-                  isSelected ? 'border-tko-foil ring-4 ring-tko-amber/35' : 'border-tko-foil'
-                } p-8 flex flex-col justify-between relative lg:-translate-y-3 invitation-shadow`
-              : pass.dark
-                ? `foil-surface text-tko-ivory border-2 ${
-                    isSelected ? 'border-tko-lemon ring-4 ring-tko-lemon/30' : 'border-tko-foil'
-                  } p-8 flex flex-col justify-between paper-shadow hover:-translate-y-1 transition-all duration-300`
-                : `bg-white border-2 ${
-                    isSelected ? 'border-tko-foil ring-4 ring-tko-lemon/60' : 'border-tko-foil/15'
-                  } p-8 flex flex-col justify-between paper-shadow hover:-translate-y-1 transition-all duration-300`;
+            const cardClasses = [
+              'tko-pass-card',
+              pass.highlight ? 'tko-pass-card--highlight invitation-shadow' : 'paper-shadow',
+              pass.dark ? 'foil-surface tko-pass-card--dark' : '',
+              isSelected ? 'tko-pass-card--selected' : '',
+            ]
+              .filter(Boolean)
+              .join(' ');
 
             return (
               <div
                 key={pass.id}
+                data-theme={pass.dark ? 'dark' : 'light'}
                 onClick={() => setSelectedPassId(pass.id)}
                 role="button"
                 tabIndex={0}
@@ -176,96 +180,129 @@ const Registration: React.FC<RegistrationProps> = ({ selectedDivision }) => {
                     setSelectedPassId(pass.id);
                   }
                 }}
-                className={`${containerClass} cursor-pointer text-left`}
+                className={cardClasses}
               >
                 <div>
-                  <div className="flex items-center justify-between gap-2 mb-6">
+                  <div
+                    style={{
+                      display: 'flex',
+                      alignItems: 'center',
+                      justifyContent: 'space-between',
+                      gap: '0.5rem',
+                      marginBottom: '1.5rem',
+                    }}
+                  >
                     <span
-                      className={`font-mono text-[11px] font-bold tracking-[0.16em] uppercase whitespace-nowrap ${
-                        pass.highlight
-                          ? 'text-tko-amber-dark'
+                      className="tko-mono"
+                      style={{
+                        fontSize: '0.6875rem',
+                        fontWeight: 700,
+                        letterSpacing: '0.16em',
+                        textTransform: 'uppercase',
+                        whiteSpace: 'nowrap',
+                        color: pass.highlight
+                          ? 'var(--tko-amber-dark)'
                           : pass.dark
-                            ? 'text-tko-lemon'
-                            : 'text-tko-muted'
-                      }`}
+                            ? 'var(--tko-lemon)'
+                            : 'var(--tko-muted)',
+                      }}
                     >
                       {pass.code} · {pass.tierEn}
                     </span>
 
                     {pass.highlight ? (
-                      <span className="bg-tko-foil text-tko-lemon text-[10px] font-mono font-bold px-2.5 py-1 uppercase tracking-widest whitespace-nowrap shrink-0">
-                        Most Popular
-                      </span>
+                      <span className="badge badge-sm tko-badge-foil">Most Popular</span>
                     ) : (
                       <TkoBrandLogo
-                        className={`h-3.5 w-auto shrink-0 ${
-                          pass.dark ? 'text-tko-lemon' : 'text-tko-foil/40'
-                        }`}
+                        style={{
+                          height: '0.875rem',
+                          width: 'auto',
+                          flexShrink: 0,
+                          color: pass.dark ? 'var(--tko-lemon)' : 'rgba(35, 31, 32, 0.4)',
+                        }}
                       />
                     )}
                   </div>
 
-                  <div className="flex items-center justify-between gap-2 mb-2">
-                    <h3
-                      className={`text-2xl font-bold ${
-                        pass.dark ? 'text-white' : 'text-tko-foil'
-                      }`}
-                    >
+                  <div
+                    style={{
+                      display: 'flex',
+                      alignItems: 'center',
+                      justifyContent: 'space-between',
+                      gap: '0.5rem',
+                      marginBottom: '0.5rem',
+                    }}
+                  >
+                    <h3 style={{ fontSize: '1.5rem', fontWeight: 700, color: pass.dark ? '#FFFFFF' : 'var(--tko-foil)' }}>
                       {passName}
                     </h3>
                     {isSelected && (
-                      <span
-                        className={`font-mono text-[10px] font-bold px-2 py-0.5 uppercase tracking-wider shrink-0 ${
-                          pass.dark
-                            ? 'bg-tko-lemon text-tko-foil'
-                            : 'bg-tko-foil text-tko-lemon'
-                        }`}
-                      >
+                      <span className={`badge badge-sm ${pass.dark ? 'tko-badge-lemon' : 'tko-badge-foil'}`}>
                         SELECTED
                       </span>
                     )}
                   </div>
 
                   {cardPrice !== null ? (
-                    <div className="flex items-baseline gap-2 mb-1">
+                    <div style={{ display: 'flex', alignItems: 'baseline', gap: '0.5rem', marginBottom: '0.25rem' }}>
                       <span
-                        className={`font-mono text-sm font-bold ${
-                          pass.dark ? 'text-white/60' : 'text-tko-muted'
-                        }`}
+                        className="tko-mono"
+                        style={{
+                          fontSize: '0.875rem',
+                          fontWeight: 700,
+                          color: pass.dark ? 'rgba(255,255,255,0.6)' : 'var(--tko-muted)',
+                        }}
                       >
                         NT$
                       </span>
                       <span
-                        className={`font-display font-bold text-5xl tracking-tight ${
-                          pass.dark ? 'text-tko-lemon' : 'text-tko-foil'
-                        }`}
+                        className="tko-display"
+                        style={{
+                          fontWeight: 700,
+                          fontSize: '3rem',
+                          lineHeight: 1.05,
+                          color: pass.dark ? 'var(--tko-lemon)' : 'var(--tko-foil)',
+                        }}
                       >
                         {cardPrice.toLocaleString()}
                       </span>
                       {isStudent && pass.basePrice !== null && (
-                        <span className="font-mono text-sm line-through text-tko-muted">
+                        <span
+                          className="tko-mono"
+                          style={{ fontSize: '0.875rem', textDecoration: 'line-through', color: 'var(--tko-muted)' }}
+                        >
                           NT${pass.basePrice.toLocaleString()}
                         </span>
                       )}
                     </div>
                   ) : (
                     <div
-                      className={`font-display font-bold text-5xl tracking-tight mb-1 ${
-                        pass.dark ? 'text-tko-lemon' : 'text-tko-foil'
-                      }`}
+                      className="tko-display"
+                      style={{
+                        fontWeight: 700,
+                        fontSize: '3rem',
+                        lineHeight: 1.05,
+                        marginBottom: '0.25rem',
+                        color: pass.dark ? 'var(--tko-lemon)' : 'var(--tko-foil)',
+                      }}
                     >
                       Coming Soon
                     </div>
                   )}
 
                   <p
-                    className={`text-xs font-mono uppercase tracking-wider mb-6 ${
-                      pass.highlight
-                        ? 'text-tko-amber-dark'
+                    className="tko-mono"
+                    style={{
+                      fontSize: '0.75rem',
+                      textTransform: 'uppercase',
+                      letterSpacing: '0.06em',
+                      marginBottom: '1.5rem',
+                      color: pass.highlight
+                        ? 'var(--tko-amber-dark)'
                         : pass.dark
-                          ? 'text-tko-ivory/60'
-                          : 'text-tko-muted'
-                    }`}
+                          ? 'rgba(247, 247, 245, 0.6)'
+                          : 'var(--tko-muted)',
+                    }}
                   >
                     {isStudent && cardPrice === null
                       ? isEn
@@ -274,28 +311,37 @@ const Registration: React.FC<RegistrationProps> = ({ selectedDivision }) => {
                       : passSubtitle}
                   </p>
 
-                  <div className={`${pass.dark ? 'ticket-divider-light' : 'ticket-divider'} mb-6`} />
+                  <div
+                    className={pass.dark ? 'tko-dashed-divider-light' : 'tko-dashed-divider'}
+                    style={{ marginBottom: '1.5rem' }}
+                  />
 
-                  <ul className="space-y-4 mb-8">
+                  <ul style={{ display: 'flex', flexDirection: 'column', gap: '1rem', marginBottom: '2rem' }}>
                     {passPerks.map((perk) => (
-                      <li key={perk} className="flex items-start gap-3">
-                        <Check
-                          className={`w-5 h-5 shrink-0 mt-0.5 ${
-                            pass.highlight
-                              ? 'text-tko-foil'
+                      <li key={perk} style={{ display: 'flex', alignItems: 'flex-start', gap: '0.75rem' }}>
+                        <CheckIcon
+                          className="icon"
+                          style={{
+                            marginTop: '0.2rem',
+                            flexShrink: 0,
+                            color: pass.highlight
+                              ? 'var(--tko-foil)'
                               : pass.dark
-                                ? 'text-tko-lemon'
-                                : 'text-tko-amber'
-                          }`}
+                                ? 'var(--tko-lemon)'
+                                : 'var(--tko-amber)',
+                          }}
+                          aria-hidden="true"
                         />
                         <span
-                          className={`text-base ${
-                            pass.highlight
-                              ? 'text-tko-foil font-medium'
+                          style={{
+                            fontSize: '1rem',
+                            color: pass.highlight
+                              ? 'var(--tko-foil)'
                               : pass.dark
-                                ? 'text-tko-ivory/90'
-                                : 'text-tko-ink'
-                          }`}
+                                ? 'rgba(247, 247, 245, 0.9)'
+                                : 'var(--tko-ink)',
+                            fontWeight: pass.highlight ? 500 : 400,
+                          }}
                         >
                           {perk}
                         </span>
@@ -313,13 +359,8 @@ const Registration: React.FC<RegistrationProps> = ({ selectedDivision }) => {
                     const builder = document.getElementById('story-card-builder');
                     if (builder) builder.scrollIntoView({ behavior: 'smooth', block: 'center' });
                   }}
-                  className={`w-full py-4 font-bold text-sm uppercase tracking-[0.16em] transition-colors ${
-                    pass.highlight
-                      ? 'bg-tko-foil text-tko-lemon hover:bg-tko-amber hover:text-white'
-                      : pass.dark
-                        ? 'bg-tko-lemon text-tko-foil hover:bg-tko-amber hover:text-white'
-                        : 'bg-tko-ivory text-tko-foil border border-tko-foil/25 hover:bg-tko-foil hover:text-tko-lemon'
-                  }`}
+                  className={`btn btn-lg ${pass.highlight || pass.dark ? 'btn-primary' : 'tko-btn-outline'}`}
+                  style={{ width: '100%', justifyContent: 'center', textTransform: 'uppercase', letterSpacing: '0.14em' }}
                 >
                   {isSelected
                     ? isEn
@@ -341,14 +382,23 @@ const Registration: React.FC<RegistrationProps> = ({ selectedDivision }) => {
           isStudent={isStudent}
         />
 
-        {/* Registration Footnotes */}
-        <div className="mt-8 max-w-4xl mx-auto flex items-start gap-3 text-sm text-tko-muted px-2">
-          <Info className="w-4 h-4 text-tko-amber shrink-0 mt-0.5" />
-          <p className="leading-relaxed">
-            {isEn
-              ? 'Registration Notes: Players may only enter one tier among Novice, Beginner, Advanced, and Challenge. If Freestyle PRO has fewer than 8 entrants, PRO will be merged into Freestyle Open. Official online registration opens in early January.'
-              : '各組別報名須知：新手、初階、進階、挑戰組不可重複報名。Freestyle PRO 組如人數不足 8 位，則取消 PRO 組，並編列進公開組一起比賽。正式線上報名預計一月初於本頁開放。'}
-          </p>
+        {/* Registration Footnotes using Master UI Alert */}
+        <div
+          className="alert tko-footnote-alert"
+          style={{ maxWidth: '56rem', margin: '2rem auto 0' }}
+        >
+          <InfoCircleIcon
+            className="icon alert-icon"
+            style={{ color: 'var(--tko-amber)' }}
+            aria-hidden="true"
+          />
+          <div className="alert-body">
+            <p className="alert-description" style={{ fontSize: '0.875rem', lineHeight: 1.65 }}>
+              {isEn
+                ? 'Registration Notes: Players may only enter one tier among Novice, Beginner, Advanced, and Challenge. If Freestyle PRO has fewer than 8 entrants, PRO will be merged into Freestyle Open. Official online registration opens in early January.'
+                : '各組別報名須知：新手、初階、進階、挑戰組不可重複報名。Freestyle PRO 組如人數不足 8 位，則取消 PRO 組，並編列進公開組一起比賽。正式線上報名預計一月初於本頁開放。'}
+            </p>
+          </div>
         </div>
       </div>
     </section>

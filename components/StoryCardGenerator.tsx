@@ -1,6 +1,10 @@
-import React, { useState, useEffect } from 'react';
-import { createPortal } from 'react-dom';
-import { Download, Sparkles, Check, Smartphone, Share2, X } from 'lucide-react';
+import React, { useState, useEffect, useRef } from 'react';
+import DownloadIcon from '@master/icons-react/native/16/soft/download';
+import SparklesIcon from '@master/icons-react/native/16/soft/sparkles';
+import CheckIcon from '@master/icons-react/native/16/soft/check';
+import SmartphoneIcon from '@master/icons-react/native/16/soft/smartphone';
+import ShareIcon from '@master/icons-react/native/16/soft/share';
+import XIcon from '@master/icons-react/native/16/soft/x';
 import { TkoBrandLogo } from './BrandMotifs';
 import { DivisionId } from '../data/eventData';
 import { useLanguage } from '../contexts/LanguageContext';
@@ -54,14 +58,27 @@ const StoryCardGenerator: React.FC<StoryCardGeneratorProps> = ({
   const [isGenerating, setIsGenerating] = useState(false);
   const [mobilePreviewUrl, setMobilePreviewUrl] = useState<string | null>(null);
   const [mobilePreviewBlob, setMobilePreviewBlob] = useState<Blob | null>(null);
+  const dialogRef = useRef<HTMLDialogElement | null>(null);
 
-  // Sync primary division when changed from DivisionQuiz while keeping any Freestyle selections
   useEffect(() => {
     setCardDivisions((prev) => {
       const freestyleOnly = prev.filter((id) => id.startsWith('freestyle_'));
       return [selectedDivision, ...freestyleOnly];
     });
   }, [selectedDivision]);
+
+  // Synchronize native <dialog> top-layer modal with mobilePreviewUrl state
+  useEffect(() => {
+    const dialog = dialogRef.current;
+    if (!dialog) return;
+    if (mobilePreviewUrl) {
+      if (!dialog.open) {
+        dialog.showModal();
+      }
+    } else if (dialog.open) {
+      dialog.close();
+    }
+  }, [mobilePreviewUrl]);
 
   const toggleDivision = (key: string) => {
     setCardDivisions((prev) => {
@@ -93,7 +110,7 @@ const StoryCardGenerator: React.FC<StoryCardGeneratorProps> = ({
       badgeFg: string;
       pillBg: string;
       pillFg: string;
-      previewClass: string;
+      previewStyle: React.CSSProperties;
     }
   > = {
     lemon: {
@@ -108,7 +125,7 @@ const StoryCardGenerator: React.FC<StoryCardGeneratorProps> = ({
       badgeFg: '#E6EE52',
       pillBg: '#231F20',
       pillFg: '#E6EE52',
-      previewClass: 'bg-tko-lemon text-tko-foil border-tko-foil/20',
+      previewStyle: { backgroundColor: '#E6EE52', color: '#231F20' },
     },
     foil: {
       labelZh: '暗黑',
@@ -122,7 +139,11 @@ const StoryCardGenerator: React.FC<StoryCardGeneratorProps> = ({
       badgeFg: '#231F20',
       pillBg: 'rgba(230,238,82,0.16)',
       pillFg: '#E6EE52',
-      previewClass: 'foil-surface text-white border-white/15',
+      previewStyle: {
+        background: 'radial-gradient(120% 90% at 15% 0%, #2D292A 0%, #1D1A1B 52%, #141213 100%)',
+        color: '#FFFFFF',
+        borderColor: 'rgba(255,255,255,0.16)',
+      },
     },
     ivory: {
       labelZh: '象牙白',
@@ -136,7 +157,7 @@ const StoryCardGenerator: React.FC<StoryCardGeneratorProps> = ({
       badgeFg: '#FFFFFF',
       pillBg: '#231F20',
       pillFg: '#E6EE52',
-      previewClass: 'bg-tko-ivory text-tko-foil border-tko-foil/20',
+      previewStyle: { backgroundColor: '#F7F7F5', color: '#231F20' },
     },
   };
 
@@ -153,11 +174,9 @@ const StoryCardGenerator: React.FC<StoryCardGeneratorProps> = ({
     const ctx = canvas.getContext('2d');
     if (!ctx) throw new Error('Canvas 2D context unavailable');
 
-    // 1. Background
     ctx.fillStyle = t.bg;
     ctx.fillRect(0, 0, 1080, 1920);
 
-    // 2. Signature 2027 Concentric Ripples
     ctx.strokeStyle = t.ring;
     ctx.lineWidth = 28;
     [220, 380, 560, 760].forEach((r) => {
@@ -166,7 +185,6 @@ const StoryCardGenerator: React.FC<StoryCardGeneratorProps> = ({
       ctx.stroke();
     });
 
-    // 3. Top Header Frame Line
     ctx.strokeStyle = theme === 'foil' ? 'rgba(255,255,255,0.18)' : 'rgba(35,31,32,0.16)';
     ctx.lineWidth = 2;
     ctx.strokeRect(64, 64, 952, 1792);
@@ -175,7 +193,6 @@ const StoryCardGenerator: React.FC<StoryCardGeneratorProps> = ({
     ctx.font = '700 28px "JetBrains Mono", monospace';
     ctx.fillText('OFFICIAL COMPETITOR PASS  ·  2027 TKO', 112, 165);
 
-    // 4. Monumental Title Lockup
     ctx.fillStyle = t.fg;
     ctx.font = '300 130px "Antonio", sans-serif';
     ctx.fillText('2027', 112, 326);
@@ -195,7 +212,6 @@ const StoryCardGenerator: React.FC<StoryCardGeneratorProps> = ({
       630
     );
 
-    // 5. Center Player Ticket Block (sized comfortably for up to 6 multi-select divisions)
     const ticketY = 696;
     const ticketH = 636;
     ctx.fillStyle = theme === 'foil' ? 'rgba(255,255,255,0.06)' : 'rgba(255,255,255,0.86)';
@@ -204,19 +220,16 @@ const StoryCardGenerator: React.FC<StoryCardGeneratorProps> = ({
     ctx.lineWidth = 4;
     ctx.strokeRect(112, ticketY, 856, ticketH);
 
-    // Badge inside ticket
     ctx.fillStyle = t.badgeBg;
     ctx.fillRect(160, ticketY + 48, isEn ? 410 : 360, 58);
     ctx.fillStyle = t.badgeFg;
     ctx.font = '700 26px "JetBrains Mono", monospace';
     ctx.fillText(isEn ? "I'M IN · READY TO COMPETE" : "I'M IN · 參戰宣言", 184, ticketY + 86);
 
-    // Player handle
     ctx.fillStyle = theme === 'foil' ? '#FFFFFF' : '#231F20';
     ctx.font = '700 68px "IBM Plex Sans TC", sans-serif';
     ctx.fillText(displayHandle.slice(0, 18), 160, ticketY + 200);
 
-    // Divider line
     ctx.strokeStyle = theme === 'foil' ? 'rgba(255,255,255,0.2)' : 'rgba(35,31,32,0.18)';
     ctx.lineWidth = 2;
     ctx.beginPath();
@@ -224,7 +237,6 @@ const StoryCardGenerator: React.FC<StoryCardGeneratorProps> = ({
     ctx.lineTo(920, ticketY + 246);
     ctx.stroke();
 
-    // Multi-Select Divisions Header
     ctx.fillStyle = t.accent;
     ctx.font = '700 24px "JetBrains Mono", monospace';
     const divHeader =
@@ -233,7 +245,6 @@ const StoryCardGenerator: React.FC<StoryCardGeneratorProps> = ({
         : `COMPETING IN ${selectedDivInfos.length} DIVISIONS`;
     ctx.fillText(divHeader, 160, ticketY + 298);
 
-    // Render Division Badges (auto-wrapping pill layout!)
     if (selectedDivInfos.length === 1) {
       ctx.fillStyle = theme === 'foil' ? '#FFFFFF' : '#231F20';
       ctx.font = '700 58px "IBM Plex Sans TC", sans-serif';
@@ -272,7 +283,6 @@ const StoryCardGenerator: React.FC<StoryCardGeneratorProps> = ({
       }
     }
 
-    // Pass info line at bottom of ticket
     ctx.fillStyle = t.sub;
     ctx.font = '500 27px "IBM Plex Sans TC", sans-serif';
     const passLine = `${selectedPassName}${
@@ -280,7 +290,6 @@ const StoryCardGenerator: React.FC<StoryCardGeneratorProps> = ({
     }`;
     ctx.fillText(passLine, 160, ticketY + ticketH - 40);
 
-    // 6. Big Date Lockup (3 MARCH 27/28)
     ctx.fillStyle = theme === 'lemon' ? '#FFFFFF' : t.accent;
     ctx.font = '700 220px "Antonio", sans-serif';
     ctx.fillText('3', 112, 1590);
@@ -297,7 +306,6 @@ const StoryCardGenerator: React.FC<StoryCardGeneratorProps> = ({
     ctx.font = '600 22px "JetBrains Mono", monospace';
     ctx.fillText('ORGANIZER: SOUTH KENDAMA  ·  CO-ORGANIZER: CENTRAL KENDAMA', 112, 1682, 856);
 
-    // 7. Draw Official TKO Primary Brand Logo SVG at bottom-left
     const logoSvg = TKO_LOGO_SVG_STRING(theme === 'foil' ? '#E6EE52' : '#231F20');
     const logoImg = new Image();
     const logoBlob = new Blob([logoSvg], { type: 'image/svg+xml;charset=utf-8' });
@@ -422,44 +430,41 @@ const StoryCardGenerator: React.FC<StoryCardGeneratorProps> = ({
           title: isEn ? '2027 TKO Story Pass' : '2027 TKO 參戰預覽卡',
         });
       } catch {
-        // User dismissed share sheet
+        // Dismissed
       }
     }
   };
 
   return (
-    <div
-      id="story-card-builder"
-      className="mt-14 max-w-6xl mx-auto bg-white border border-tko-foil/15 paper-shadow overflow-hidden"
-    >
-      <div className="grid grid-cols-1 lg:grid-cols-12">
+    <div id="story-card-builder" className="card tko-card tko-story-builder">
+      <div className="tko-story-grid">
         {/* Controls Column */}
-        <div className="lg:col-span-7 p-7 sm:p-10 flex flex-col justify-between border-b lg:border-b-0 lg:border-r border-tko-foil/12">
+        <div className="tko-story-controls">
           <div>
-            <div className="inline-flex items-center gap-2 bg-tko-lemon text-tko-foil px-3 py-1 text-[11px] font-mono font-bold tracking-[0.2em] uppercase mb-4">
-              <Sparkles className="w-3.5 h-3.5" />
-              <span>
-                {isEn ? 'IG STORY PASS GENERATOR' : 'IG STORY PASS · 專屬參戰限動卡'}
+            <div style={{ marginBottom: '1rem' }}>
+              <span className="badge tko-badge-lemon">
+                <SparklesIcon className="icon" aria-hidden="true" />
+                <span>{isEn ? 'IG STORY PASS GENERATOR' : 'IG STORY PASS · 專屬參戰限動卡'}</span>
               </span>
             </div>
-            <h3 className="text-2xl sm:text-3xl font-bold text-tko-foil mb-2">
+            <h3 style={{ fontSize: '1.75rem', fontWeight: 700, color: 'var(--tko-foil)', marginBottom: '0.5rem' }}>
               {isEn ? 'Create Your 2027 TKO Story Pass' : '製作你的 2027 TKO 參戰預覽卡'}
             </h3>
-            <p className="text-sm sm:text-base text-tko-muted leading-relaxed mb-7">
+            <p style={{ fontSize: '0.95rem', color: 'var(--tko-muted)', lineHeight: 1.65, marginBottom: '1.75rem' }}>
               {isEn
                 ? 'Enter your player handle, pick one or multiple divisions, choose a theme, and save a crisp 9:16 IG Story card to share with the kendama community.'
                 : '輸入暱稱或 IG 帳號、複選參賽組別並挑選配色，一鍵儲存 9:16 高畫質限時動態圖，號召全台劍友高雄見！'}
             </p>
 
-            <div className="space-y-5">
-              {/* Handle Input */}
-              <div>
-                <label
-                  htmlFor="story-player-name"
-                  className="block font-mono text-xs font-bold uppercase tracking-wider text-tko-foil mb-2"
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '1.25rem' }}>
+              {/* Handle Input using Master UI Field + Input */}
+              <label className="field" htmlFor="story-player-name">
+                <span
+                  className="tko-mono"
+                  style={{ fontSize: '0.75rem', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.08em', color: 'var(--tko-foil)' }}
                 >
                   {isEn ? 'Player Name / Instagram Handle' : '選手暱稱 / IG 帳號'}
-                </label>
+                </span>
                 <input
                   id="story-player-name"
                   type="text"
@@ -467,21 +472,37 @@ const StoryCardGenerator: React.FC<StoryCardGeneratorProps> = ({
                   value={playerName}
                   onChange={(e) => setPlayerName(e.target.value)}
                   placeholder={isEn ? 'e.g. @south_kendama' : '例如：@south_kendama'}
-                  className="w-full px-4 py-3 bg-tko-ivory border border-tko-foil/20 text-tko-foil font-medium focus:outline-none focus:border-tko-amber transition-colors"
+                  className="input input-lg"
                 />
-              </div>
+              </label>
 
-              {/* Multi-Select Division Selector */}
+              {/* Multi-Select Division Selector using Master UI Chips */}
               <div>
-                <div className="flex items-center justify-between gap-2 mb-2">
-                  <span className="font-mono text-xs font-bold uppercase tracking-wider text-tko-foil">
+                <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '0.5rem', marginBottom: '0.5rem' }}>
+                  <span
+                    className="tko-mono"
+                    style={{ fontSize: '0.75rem', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.08em', color: 'var(--tko-foil)' }}
+                  >
                     {isEn ? 'Divisions (Multi-Select)' : '宣告參賽組別（可複選）'}
                   </span>
-                  <span className="font-mono text-[11px] font-bold text-tko-amber-dark">
+                  <span
+                    className="tko-mono"
+                    style={{
+                      fontSize: '0.6875rem',
+                      fontWeight: 700,
+                      color: 'var(--tko-amber-dark)',
+                      whiteSpace: 'nowrap',
+                      flexShrink: 0,
+                    }}
+                  >
                     {isEn ? `${cardDivisions.length} selected` : `已選 ${cardDivisions.length} 項`}
                   </span>
                 </div>
-                <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
+                <div
+                  className="tko-story-divisions-grid"
+                  role="group"
+                  aria-label={isEn ? 'Select divisions' : '宣告參賽組別'}
+                >
                   {DIVISION_ORDER.map((key) => {
                     const val = DIVISION_LABELS[key];
                     const isSelected = cardDivisions.includes(key);
@@ -492,13 +513,15 @@ const StoryCardGenerator: React.FC<StoryCardGeneratorProps> = ({
                         type="button"
                         aria-pressed={isSelected}
                         onClick={() => toggleDivision(key)}
-                        className={`px-3 py-2.5 text-xs font-bold border flex items-center justify-center gap-1.5 transition-colors ${
-                          isSelected
-                            ? 'bg-tko-foil text-tko-lemon border-tko-foil'
-                            : 'bg-tko-ivory text-tko-ink border-tko-foil/15 hover:border-tko-foil'
-                        }`}
+                        className="chip"
+                        style={{
+                          width: '100%',
+                          justifyContent: 'center',
+                          paddingBlock: '0.625rem',
+                          fontSize: '0.75rem',
+                        }}
                       >
-                        {isSelected && <Check className="w-3.5 h-3.5 shrink-0 stroke-[3]" />}
+                        {isSelected && <CheckIcon className="icon" aria-hidden="true" />}
                         <span>{isEn ? val.enShort : val.zh}</span>
                       </button>
                     );
@@ -508,25 +531,40 @@ const StoryCardGenerator: React.FC<StoryCardGeneratorProps> = ({
 
               {/* Theme Switcher */}
               <div>
-                <span className="block font-mono text-xs font-bold uppercase tracking-wider text-tko-foil mb-2">
+                <span
+                  className="tko-mono"
+                  style={{
+                    display: 'block',
+                    fontSize: '0.75rem',
+                    fontWeight: 700,
+                    textTransform: 'uppercase',
+                    letterSpacing: '0.08em',
+                    color: 'var(--tko-foil)',
+                    marginBottom: '0.5rem',
+                  }}
+                >
                   {isEn ? 'Card Theme' : '卡片配色'}
                 </span>
-                <div className="flex flex-wrap gap-2.5">
+                <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.625rem' }}>
                   {(['lemon', 'foil', 'ivory'] as StoryTheme[]).map((key) => (
                     <button
                       key={key}
                       id={`story-theme-${key}`}
                       type="button"
                       onClick={() => setTheme(key)}
-                      className={`px-3.5 py-2 text-xs font-mono font-bold border flex items-center gap-2 transition-all ${
-                        theme === key
-                          ? 'border-tko-foil ring-2 ring-tko-amber/60 bg-tko-ivory'
-                          : 'border-tko-foil/15 bg-white hover:border-tko-foil/40'
-                      }`}
+                      className="btn btn-sm tko-btn-outline tko-mono"
+                      style={{
+                        borderColor: theme === key ? 'var(--tko-foil)' : 'rgba(35,31,32,0.16)',
+                        boxShadow: theme === key ? '0 0 0 2px rgba(244,112,38,0.65)' : undefined,
+                      }}
                     >
                       <span
-                        className="w-3.5 h-3.5 border border-tko-foil/25"
-                        style={{ backgroundColor: themeConfig[key].bg }}
+                        style={{
+                          width: '0.875rem',
+                          height: '0.875rem',
+                          border: '1px solid rgba(35,31,32,0.28)',
+                          backgroundColor: themeConfig[key].bg,
+                        }}
                       />
                       <span>{isEn ? themeConfig[key].labelEn : themeConfig[key].labelZh}</span>
                     </button>
@@ -536,23 +574,33 @@ const StoryCardGenerator: React.FC<StoryCardGeneratorProps> = ({
             </div>
           </div>
 
-          <div className="mt-8 pt-6 border-t border-tko-foil/10 space-y-3">
-            <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3">
+          <div
+            style={{
+              marginTop: '2rem',
+              paddingTop: '1.5rem',
+              borderTop: '1px solid rgba(35, 31, 32, 0.1)',
+              display: 'flex',
+              flexDirection: 'column',
+              gap: '0.75rem',
+            }}
+          >
+            <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.75rem' }}>
               <button
                 id="download-story-card-btn"
                 type="button"
                 disabled={isGenerating}
                 onClick={handleSaveOrDownload}
-                className="flex-1 inline-flex items-center justify-center gap-2.5 px-6 py-3.5 bg-tko-foil text-tko-lemon font-bold text-sm tracking-[0.12em] uppercase hover:bg-tko-amber hover:text-white transition-colors disabled:opacity-60"
+                className="btn btn-primary btn-lg"
+                style={{ flex: '1 1 220px', justifyContent: 'center', textTransform: 'uppercase' }}
               >
                 {statusMessage ? (
                   <>
-                    <Check className="w-4 h-4" />
+                    <CheckIcon className="icon" aria-hidden="true" />
                     <span>{statusMessage}</span>
                   </>
                 ) : (
                   <>
-                    <Download className="w-4 h-4" />
+                    <DownloadIcon className="icon" aria-hidden="true" />
                     <span>
                       {isGenerating
                         ? isEn
@@ -571,14 +619,14 @@ const StoryCardGenerator: React.FC<StoryCardGeneratorProps> = ({
                 type="button"
                 disabled={isGenerating}
                 onClick={handleOpenLongPressModal}
-                className="inline-flex items-center justify-center gap-2 px-4 py-3.5 bg-tko-ivory border border-tko-foil/25 text-tko-foil font-bold text-xs tracking-wider hover:bg-tko-lemon/60 hover:border-tko-foil transition-colors"
+                className="btn tko-btn-outline btn-lg"
               >
-                <Smartphone className="w-4 h-4 text-tko-amber-dark" />
+                <SmartphoneIcon className="icon" style={{ color: 'var(--tko-amber-dark)' }} aria-hidden="true" />
                 <span>{isEn ? 'Mobile Long-Press Save' : '手機長按存相簿'}</span>
               </button>
             </div>
 
-            <p className="font-mono text-[11px] text-tko-muted">
+            <p className="tko-mono" style={{ fontSize: '0.6875rem', color: 'var(--tko-muted)' }}>
               {isEn
                 ? 'Supports direct save on iOS & Android. In LINE / Instagram browsers, tap "Mobile Long-Press Save".'
                 : '支援 iOS / Android 直接儲存；使用 LINE / IG 內建瀏覽器時，點「手機長按存相簿」最穩定。'}
@@ -587,59 +635,92 @@ const StoryCardGenerator: React.FC<StoryCardGeneratorProps> = ({
         </div>
 
         {/* Live 9:16 Mini Preview Column */}
-        <div className="lg:col-span-5 p-7 sm:p-10 bg-tko-paper/60 flex flex-col items-center justify-center">
-          <div
-            className={`w-full max-w-[270px] aspect-[9/16] p-5 border shadow-xl relative overflow-hidden flex flex-col justify-between transition-colors duration-300 ${t.previewClass}`}
-          >
-            {/* Subtle concentric accent ring */}
+        <div className="tko-story-preview-col">
+          <div className="tko-story-phone" style={t.previewStyle}>
             <div
-              className="absolute -right-16 -top-12 w-56 h-56 rounded-full border-[10px] pointer-events-none"
-              style={{ borderColor: t.ring }}
+              style={{
+                position: 'absolute',
+                right: '-4rem',
+                top: '-3rem',
+                width: '14rem',
+                height: '14rem',
+                borderRadius: '9999px',
+                border: `10px solid ${t.ring}`,
+                pointerEvents: 'none',
+              }}
             />
             <div
-              className="absolute -right-24 -top-20 w-72 h-72 rounded-full border-[8px] pointer-events-none"
-              style={{ borderColor: t.ring }}
+              style={{
+                position: 'absolute',
+                right: '-6rem',
+                top: '-5rem',
+                width: '18rem',
+                height: '18rem',
+                borderRadius: '9999px',
+                border: `8px solid ${t.ring}`,
+                pointerEvents: 'none',
+              }}
             />
 
-            <div className="relative z-10">
+            <div style={{ position: 'relative', zIndex: 10 }}>
               <div
-                className="font-mono text-[9px] font-bold tracking-[0.2em] uppercase mb-3"
-                style={{ color: t.accent }}
+                className="tko-mono"
+                style={{
+                  fontSize: '9px',
+                  fontWeight: 700,
+                  letterSpacing: '0.2em',
+                  textTransform: 'uppercase',
+                  marginBottom: '0.75rem',
+                  color: t.accent,
+                }}
               >
                 2027 TKO · COMPETITOR PASS
               </div>
-              <div className="font-display font-extralight text-3xl leading-none">2027</div>
-              <div className="font-heading font-extrabold text-4xl leading-[0.9] tracking-tight">
+              <div className="tko-display" style={{ fontWeight: 200, fontSize: '1.875rem', lineHeight: 1 }}>
+                2027
+              </div>
+              <div className="tko-heading" style={{ fontWeight: 800, fontSize: '2.25rem', lineHeight: 0.9 }}>
                 TAIWAN
               </div>
-              <div
-                className="font-heading font-extrabold text-xl tracking-wide"
-                style={{ color: t.accent }}
-              >
+              <div className="tko-heading" style={{ fontWeight: 800, fontSize: '1.25rem', letterSpacing: '0.04em', color: t.accent }}>
                 KENDAMA OPEN
               </div>
             </div>
 
-            {/* Ticket preview box supporting single or multi-select divisions */}
             <div
-              className="relative z-10 p-3.5 border-2 my-2"
               style={{
+                position: 'relative',
+                zIndex: 10,
+                padding: '0.875rem',
+                border: `2px solid ${t.fg}`,
+                marginBlock: '0.5rem',
                 backgroundColor:
                   theme === 'foil' ? 'rgba(255,255,255,0.06)' : 'rgba(255,255,255,0.88)',
-                borderColor: t.fg,
               }}
             >
               <span
-                className="inline-block px-2 py-0.5 font-mono text-[9px] font-bold tracking-widest uppercase mb-1.5"
-                style={{ backgroundColor: t.badgeBg, color: t.badgeFg }}
+                className="tko-mono"
+                style={{
+                  display: 'inline-block',
+                  padding: '0.125rem 0.5rem',
+                  fontSize: '9px',
+                  fontWeight: 700,
+                  letterSpacing: '0.12em',
+                  textTransform: 'uppercase',
+                  marginBottom: '0.375rem',
+                  backgroundColor: t.badgeBg,
+                  color: t.badgeFg,
+                }}
               >
                 {isEn ? "I'M IN · READY" : "I'M IN · 參戰宣言"}
               </span>
-              <div className="font-bold text-base truncate mb-2">{displayHandle}</div>
-              <div className="pt-2 border-t border-current/15">
+              <div style={{ fontWeight: 700, fontSize: '1rem', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', marginBottom: '0.5rem' }}>
+                {displayHandle}
+              </div>
+              <div style={{ paddingTop: '0.5rem', borderTop: '1px solid color-mix(in srgb, currentColor 15%, transparent)' }}>
                 <div
-                  className="font-mono text-[8px] font-bold tracking-widest uppercase mb-1"
-                  style={{ color: t.accent }}
+                  className="tko-mono"
+                  style={{ fontSize: '8px', fontWeight: 700, letterSpacing: '0.12em', textTransform: 'uppercase', marginBottom: '0.25rem', color: t.accent }}
                 >
                   {selectedDivInfos.length === 1
                     ? `${selectedDivInfos[0].en} DIVISION`
@@ -647,16 +728,19 @@ const StoryCardGenerator: React.FC<StoryCardGeneratorProps> = ({
                 </div>
 
                 {selectedDivInfos.length === 1 ? (
-                  <div className="font-bold text-base leading-snug">
+                  <div style={{ fontWeight: 700, fontSize: '1rem', lineHeight: 1.3 }}>
                     {isEn ? selectedDivInfos[0].enShort : selectedDivInfos[0].zh}
                   </div>
                 ) : (
-                  <div className="flex flex-wrap gap-1 mt-1">
+                  <div style={{ display: 'flex', flexWrap: 'wrap', gap: '4px', marginTop: '4px' }}>
                     {selectedDivInfos.map((info) => (
                       <span
                         key={info.en}
-                        className="px-1.5 py-0.5 text-[10px] font-bold leading-tight"
                         style={{
+                          padding: '2px 6px',
+                          fontSize: '10px',
+                          fontWeight: 700,
+                          lineHeight: 1.2,
                           backgroundColor: t.pillBg,
                           color: t.pillFg,
                           border: theme === 'foil' ? '1px solid #E6EE52' : undefined,
@@ -668,127 +752,201 @@ const StoryCardGenerator: React.FC<StoryCardGeneratorProps> = ({
                   </div>
                 )}
 
-                <div className="text-[10px] opacity-70 mt-1.5 truncate">
+                <div style={{ fontSize: '10px', opacity: 0.7, marginTop: '0.375rem', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
                   {selectedPassName}
                   {isStudent ? (isEn ? ' · Student' : ' · 學生優惠') : ''}
                 </div>
               </div>
             </div>
 
-            <div className="relative z-10">
-              <div className="flex items-end justify-between gap-2 mb-3">
-                <div className="flex items-baseline gap-1.5">
+            <div style={{ position: 'relative', zIndex: 10 }}>
+              <div style={{ display: 'flex', alignItems: 'flex-end', justifyContent: 'space-between', gap: '0.5rem', marginBottom: '0.75rem' }}>
+                <div style={{ display: 'flex', alignItems: 'baseline', gap: '0.375rem' }}>
                   <span
-                    className="font-display font-bold text-4xl leading-none"
-                    style={{ color: theme === 'lemon' ? '#FFFFFF' : t.accent }}
+                    className="tko-display"
+                    style={{
+                      fontWeight: 700,
+                      fontSize: '2.25rem',
+                      lineHeight: 1,
+                      color: theme === 'lemon' ? '#FFFFFF' : t.accent,
+                    }}
                   >
                     3
                   </span>
-                  <div className="leading-none">
+                  <div style={{ lineHeight: 1 }}>
                     <div
-                      className="font-heading font-bold text-[10px] tracking-widest uppercase"
-                      style={{ color: t.accent }}
+                      className="tko-heading"
+                      style={{ fontWeight: 700, fontSize: '10px', letterSpacing: '0.12em', textTransform: 'uppercase', color: t.accent }}
                     >
                       MARCH
                     </div>
-                    <div className="font-display font-bold text-lg">27 / 28</div>
+                    <div className="tko-display" style={{ fontWeight: 700, fontSize: '1.125rem' }}>
+                      27 / 28
+                    </div>
                   </div>
                 </div>
-                <span className="font-mono text-[9px] opacity-70 uppercase">
+                <span className="tko-mono" style={{ fontSize: '9px', opacity: 0.7, textTransform: 'uppercase' }}>
                   KAOHSIUNG
                 </span>
               </div>
-              <div className="flex items-center justify-between pt-2.5 border-t border-current/15">
+              <div
+                style={{
+                  display: 'flex',
+                  alignItems: 'center',
+                  justifyContent: 'space-between',
+                  paddingTop: '0.625rem',
+                  borderTop: '1px solid color-mix(in srgb, currentColor 15%, transparent)',
+                }}
+              >
                 <TkoBrandLogo
-                  className={`h-3.5 w-auto ${
-                    theme === 'foil' ? 'text-tko-lemon' : 'text-tko-foil'
-                  }`}
+                  style={{
+                    height: '0.875rem',
+                    width: 'auto',
+                    color: theme === 'foil' ? 'var(--tko-lemon)' : 'var(--tko-foil)',
+                  }}
                 />
-                <span className="font-mono text-[8px] opacity-60 tracking-widest">
+                <span className="tko-mono" style={{ fontSize: '8px', opacity: 0.6, letterSpacing: '0.12em' }}>
                   SOUTHKENDAMA.COM
                 </span>
               </div>
             </div>
           </div>
-          <span className="mt-3 font-mono text-[11px] text-tko-muted">
+          <span className="tko-mono" style={{ marginTop: '0.75rem', fontSize: '0.6875rem', color: 'var(--tko-muted)' }}>
             {isEn ? 'Live Preview · 9:16 Story Format' : '即時預覽 · 9:16 限動格式'}
           </span>
         </div>
       </div>
 
-      {/* Mobile-Friendly Long-Press Save Modal (via React Portal) */}
-      {mobilePreviewUrl &&
-        typeof document !== 'undefined' &&
-        createPortal(
-          <div
-            id="story-save-modal"
-            role="dialog"
-            aria-modal="true"
-            aria-label={isEn ? 'Save 2027 TKO 9:16 Story Image' : '儲存 2027 TKO 9:16 限動圖片'}
-            className="fixed inset-0 z-[100] bg-tko-foil/92 backdrop-blur-sm flex flex-col items-center justify-center p-4"
-            onClick={() => setMobilePreviewUrl(null)}
-          >
-            <div
-              className="w-full max-w-sm bg-white border border-tko-foil/20 shadow-2xl overflow-hidden flex flex-col max-h-[92vh]"
-              onClick={(e) => e.stopPropagation()}
+      {/* Native HTML <dialog> Top-Layer Mobile Long-Press Save Modal (Master UI dialog contract) */}
+      <dialog
+        ref={dialogRef}
+        id="story-save-modal"
+        className="dialog tko-story-dialog"
+        aria-labelledby="story-save-modal-title"
+        onClose={() => setMobilePreviewUrl(null)}
+        onClick={(e) => {
+          if (e.target === dialogRef.current) {
+            setMobilePreviewUrl(null);
+          }
+        }}
+      >
+        {mobilePreviewUrl && (
+          <div style={{ display: 'flex', flexDirection: 'column', maxHeight: '92vh' }}>
+            <header
+              className="dialog-header"
+              style={{
+                background: 'var(--tko-lemon)',
+                color: 'var(--tko-foil)',
+                padding: '0.75rem 1rem',
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'space-between',
+                gap: '0.5rem',
+                borderBottom: '1px solid rgba(35,31,32,0.15)',
+              }}
             >
-              <div className="bg-tko-lemon text-tko-foil px-4 py-3 flex items-center justify-between gap-2 border-b border-tko-foil/15">
-                <div className="flex items-center gap-2 text-xs font-bold">
-                  <Smartphone className="w-4 h-4 text-tko-amber-dark shrink-0" />
-                  <span>
-                    {isEn
-                      ? 'Long-press image below → Save to Photos'
-                      : '長按下方圖片 → 儲存到手機相簿'}
-                  </span>
-                </div>
-                <button
-                  id="story-save-modal-close"
-                  type="button"
-                  onClick={() => setMobilePreviewUrl(null)}
-                  className="p-1 text-tko-foil hover:bg-tko-foil hover:text-tko-lemon transition-colors"
-                  aria-label={isEn ? 'Close preview' : '關閉預覽'}
-                >
-                  <X className="w-4 h-4" />
-                </button>
-              </div>
+              <h3
+                id="story-save-modal-title"
+                className="dialog-title"
+                style={{
+                  display: 'flex',
+                  alignItems: 'center',
+                  gap: '0.5rem',
+                  fontSize: '0.75rem',
+                  fontWeight: 700,
+                  margin: 0,
+                  color: 'var(--tko-foil)',
+                }}
+              >
+                <SmartphoneIcon className="icon" style={{ color: 'var(--tko-amber-dark)' }} aria-hidden="true" />
+                <span>
+                  {isEn
+                    ? 'Long-press image below → Save to Photos'
+                    : '長按下方圖片 → 儲存到手機相簿'}
+                </span>
+              </h3>
+              <button
+                id="story-save-modal-close"
+                type="button"
+                onClick={() => setMobilePreviewUrl(null)}
+                className="btn btn-quiet btn-xs btn-square"
+                aria-label={isEn ? 'Close preview' : '關閉預覽'}
+                style={{ color: 'var(--tko-foil)' }}
+              >
+                <XIcon className="icon" aria-hidden="true" />
+              </button>
+            </header>
 
-              <div className="p-4 bg-tko-paper flex-1 overflow-y-auto flex items-center justify-center">
-                <img
-                  id="story-generated-img"
-                  src={mobilePreviewUrl}
-                  alt={
-                    isEn
-                      ? '2027 TKO 9:16 Story Pass (Long-press to save)'
-                      : '2027 TKO 9:16 限時動態預覽圖（長按即可儲存）'
-                  }
-                  className="w-full max-h-[68vh] object-contain shadow-lg border border-tko-foil/15"
-                />
-              </div>
-
-              <div className="p-3.5 bg-white border-t border-tko-foil/12 flex items-center gap-2">
-                <button
-                  type="button"
-                  onClick={handleModalDirectDownload}
-                  className="flex-1 inline-flex items-center justify-center gap-1.5 py-2.5 px-3 bg-tko-foil text-tko-lemon text-xs font-bold tracking-wider uppercase hover:bg-tko-amber hover:text-white transition-colors"
-                >
-                  <Download className="w-3.5 h-3.5" />
-                  <span>{isEn ? 'Download PNG' : '直接下載 PNG'}</span>
-                </button>
-                {typeof navigator !== 'undefined' && typeof navigator.share === 'function' && (
-                  <button
-                    type="button"
-                    onClick={handleModalNativeShare}
-                    className="inline-flex items-center justify-center gap-1.5 py-2.5 px-3 bg-tko-lemon text-tko-foil text-xs font-bold tracking-wider uppercase hover:bg-tko-amber hover:text-white transition-colors"
-                  >
-                    <Share2 className="w-3.5 h-3.5" />
-                    <span>{isEn ? 'Share' : '分享'}</span>
-                  </button>
-                )}
-              </div>
+            <div
+              className="dialog-body"
+              style={{
+                padding: '1rem',
+                background: 'var(--tko-paper)',
+                flex: 1,
+                overflowY: 'auto',
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+              }}
+            >
+              <img
+                id="story-generated-img"
+                src={mobilePreviewUrl}
+                alt={
+                  isEn
+                    ? '2027 TKO 9:16 Story Pass (Long-press to save)'
+                    : '2027 TKO 9:16 限時動態預覽圖（長按即可儲存）'
+                }
+                style={{
+                  width: '100%',
+                  maxHeight: '66vh',
+                  objectFit: 'contain',
+                  boxShadow: '0 10px 25px -8px rgba(35,31,32,0.22)',
+                  border: '1px solid rgba(35,31,32,0.15)',
+                }}
+              />
             </div>
-          </div>,
-          document.body
+
+            <footer
+              className="dialog-footer"
+              style={{
+                padding: '0.875rem',
+                background: '#FFFFFF',
+                borderTop: '1px solid rgba(35,31,32,0.12)',
+                display: 'flex',
+                alignItems: 'center',
+                gap: '0.5rem',
+              }}
+            >
+              <button
+                type="button"
+                onClick={handleModalDirectDownload}
+                className="btn btn-primary btn-sm"
+                style={{ flex: 1, justifyContent: 'center', textTransform: 'uppercase' }}
+              >
+                <DownloadIcon className="icon" aria-hidden="true" />
+                <span>{isEn ? 'Download PNG' : '直接下載 PNG'}</span>
+              </button>
+              {typeof navigator !== 'undefined' && typeof navigator.share === 'function' && (
+                <button
+                  type="button"
+                  onClick={handleModalNativeShare}
+                  className="btn btn-sm"
+                  style={{
+                    background: 'var(--tko-lemon)',
+                    color: 'var(--tko-foil)',
+                    borderColor: 'var(--tko-foil)',
+                    textTransform: 'uppercase',
+                  }}
+                >
+                  <ShareIcon className="icon" aria-hidden="true" />
+                  <span>{isEn ? 'Share' : '分享'}</span>
+                </button>
+              )}
+            </footer>
+          </div>
         )}
+      </dialog>
     </div>
   );
 };

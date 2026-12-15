@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="zh-TW" class="scroll-smooth">
+<html lang="zh-Hant" data-theme="light">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
@@ -19,49 +19,14 @@
       name="description"
       content="2027 TAIWAN KENDAMA OPEN 臺灣劍玉公開賽 — 2027 年 3 月 27 日至 28 日於台灣高雄盛大舉行。由 South Kendama 主辦、Central Kendama 協辦，包含速度賽、指定賽與 Freestyle Battle。"
     />
-    <script src="https://cdn.tailwindcss.com"></script>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
       href="https://fonts.googleapis.com/css2?family=Antonio:wght@200;300;400;600;700&family=Barlow+Condensed:wght@500;600;700;800&family=IBM+Plex+Sans+TC:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;700&family=Outfit:wght@200;300;400;600;700&display=swap"
       rel="stylesheet"
     />
-    <script>
-      tailwind.config = {
-        corePlugins: {
-          preflight: false,
-        },
-        theme: {
-          extend: {
-            fontFamily: {
-              sans: ['"IBM Plex Sans TC"', 'sans-serif'],
-              heading: ['"Barlow Condensed"', '"IBM Plex Sans TC"', 'sans-serif'],
-              display: ['"Antonio"', '"Barlow Condensed"', 'sans-serif'],
-              editorial: ['"Outfit"', '"IBM Plex Sans TC"', 'sans-serif'],
-              mono: ['"JetBrains Mono"', 'monospace'],
-            },
-            colors: {
-              tko: {
-                ivory: '#F7F7F5',
-                paper: '#EFEFE9',
-                lemon: '#E6EE52',
-                'lemon-soft': '#F2F69B',
-                'lemon-pale': '#FAFCDA',
-                'lemon-deep': '#D3DC3A',
-                amber: '#F47026',
-                'amber-dark': '#D85814',
-                foil: '#231F20',
-                'foil-soft': '#2F2A2B',
-                ink: '#231F20',
-                muted: '#5D5A55',
-              },
-            },
-          },
-        },
-      };
-    </script>
   </head>
-  <body class="bg-tko-ivory text-tko-ink antialiased selection:bg-tko-lemon selection:text-tko-foil">
+  <body class="tko-body">
     <div id="root"></div>
     <script type="module" src="/index.tsx"></script>
   </body>

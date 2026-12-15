@@ -1,5 +1,10 @@
 import React, { useState } from 'react';
-import { Target, Zap, Flame, Award, Users, ArrowUpRight } from 'lucide-react';
+import TargetIcon from '@master/icons-react/native/20/soft/target';
+import ZapIcon from '@master/icons-react/native/20/soft/zap';
+import CrownIcon from '@master/icons-react/native/20/soft/crown';
+import AwardIcon from '@master/icons-react/native/16/soft/award';
+import UsersIcon from '@master/icons-react/native/20/soft/users';
+import ArrowUpRightIcon from '@master/icons-react/native/16/soft/arrow-up-right';
 import { ConcentricRipples, TkoBrandLogo } from './BrandMotifs';
 import DivisionQuiz from './DivisionQuiz';
 import { DIVISIONS, DivisionId } from '../data/eventData';
@@ -8,6 +13,13 @@ import { useLanguage } from '../contexts/LanguageContext';
 interface EventDetailsProps {
   onApplyDivision: (division: DivisionId, targetSection: 'rules' | 'registration' | 'schedule') => void;
 }
+
+const DIVISION_DOT_COLORS: Record<DivisionId, string> = {
+  novice: 'var(--tko-lemon)',
+  beginner: 'var(--tko-lemon-deep)',
+  advanced: 'var(--tko-amber)',
+  challenge: 'var(--tko-foil)',
+};
 
 const EventDetails: React.FC<EventDetailsProps> = ({ onApplyDivision }) => {
   const { isEn } = useLanguage();
@@ -22,8 +34,8 @@ const EventDetails: React.FC<EventDetailsProps> = ({ onApplyDivision }) => {
         ? 'Test your accuracy and rhythm on fundamental tricks in a race against the clock.'
         : '考驗基礎招式的精準度與節奏，與時間競速的極限對決。',
       groups: isEn ? ['Novice', 'Beginner'] : ['新手組', '初階組'],
-      icon: <Zap className="w-5 h-5" />,
-      badgeBg: 'bg-tko-lemon text-tko-foil',
+      icon: <ZapIcon className="icon" aria-hidden="true" />,
+      boxClass: 'tko-icon-box--lemon',
     },
     {
       num: '02',
@@ -35,8 +47,8 @@ const EventDetails: React.FC<EventDetailsProps> = ({ onApplyDivision }) => {
       groups: isEn
         ? ['Novice', 'Beginner', 'Advanced', 'Challenge']
         : ['新手組', '初階組', '進階組', '挑戰組'],
-      icon: <Target className="w-5 h-5" />,
-      badgeBg: 'bg-tko-amber text-white',
+      icon: <TargetIcon className="icon" aria-hidden="true" />,
+      boxClass: 'tko-icon-box--amber',
     },
     {
       num: '03',
@@ -46,8 +58,8 @@ const EventDetails: React.FC<EventDetailsProps> = ({ onApplyDivision }) => {
         ? 'The ultimate showcase of personal style, flow, difficulty, and originality.'
         : '個人風格、流暢度、難度與創意的極致展現。',
       groups: isEn ? ['Open', 'PRO'] : ['公開組', 'PRO組'],
-      icon: <Flame className="w-5 h-5" />,
-      badgeBg: 'bg-tko-paper text-tko-foil border border-tko-foil/15',
+      icon: <CrownIcon className="icon" aria-hidden="true" />,
+      boxClass: 'tko-icon-box--paper',
     },
   ];
 
@@ -89,69 +101,105 @@ const EventDetails: React.FC<EventDetailsProps> = ({ onApplyDivision }) => {
   return (
     <section
       id="details"
-      className="py-24 md:py-28 bg-tko-ivory paper-grain relative overflow-hidden scroll-mt-20"
+      className="tko-section tko-section--ivory paper-grain"
+      style={{ overflow: 'hidden' }}
     >
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
+      <div className="tko-container tko-section-inner">
         {/* Section Header */}
-        <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6 pb-12 mb-14 border-b border-tko-foil/12">
+        <div className="tko-section-header">
           <div>
-            <div className="flex items-center gap-3 mb-3">
-              <span className="font-mono text-xs font-bold tracking-[0.22em] text-tko-amber uppercase">
-                01 / EVENT CATEGORIES
-              </span>
-              <span className="h-[1px] w-8 bg-tko-foil/20" />
+            <div className="tko-eyebrow">
+              <span className="tko-eyebrow-text">01 / EVENT CATEGORIES</span>
+              <span className="tko-eyebrow-rule" />
             </div>
-            <h2 className="text-4xl sm:text-5xl md:text-6xl font-heading font-extrabold text-tko-foil tracking-tight leading-none">
+            <h2 className="tko-section-title">
               {isEn ? 'Event Categories' : '活動內容'}
             </h2>
           </div>
-          <p className="text-tko-muted text-base sm:text-lg max-w-xl leading-relaxed">
+          <p className="tko-section-lead">
             {isEn
               ? 'Featuring three signature competitive formats—whether you just picked up your first kendama or have years of battle experience, there is a stage for you.'
               : '本次賽事涵蓋三大競技項目，無論是剛踏入劍玉世界的新手，或是身經百戰的資深好手，都有屬於你的對戰舞台。'}
           </p>
         </div>
 
-        {/* 3 Category Cards */}
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-20">
+        {/* 3 Category Master UI Cards */}
+        <div className="tko-grid-3">
           {categories.map((cat) => (
-            <article
-              key={cat.num}
-              className="group bg-white border border-tko-foil/12 p-7 flex flex-col justify-between paper-shadow hover:-translate-y-1.5 hover:border-tko-foil/45 transition-all duration-300"
-            >
+            <article key={cat.num} className="card tko-card tko-cat-card">
               <div>
-                <div className="flex items-center justify-between mb-6">
-                  <span className="font-display font-light text-3xl text-tko-foil/35 group-hover:text-tko-amber transition-colors">
+                <div
+                  style={{
+                    display: 'flex',
+                    alignItems: 'center',
+                    justifyContent: 'space-between',
+                    marginBottom: '1.5rem',
+                  }}
+                >
+                  <span
+                    className="tko-display"
+                    style={{
+                      fontWeight: 300,
+                      fontSize: '1.875rem',
+                      color: 'rgba(35, 31, 32, 0.35)',
+                    }}
+                  >
                     {cat.num}
                   </span>
-                  <div
-                    className={`w-11 h-11 flex items-center justify-center ${cat.badgeBg} transition-transform duration-300 group-hover:scale-105`}
-                  >
-                    {cat.icon}
-                  </div>
+                  <div className={`tko-icon-box ${cat.boxClass}`}>{cat.icon}</div>
                 </div>
 
-                <div className="font-mono text-[11px] font-bold tracking-[0.18em] uppercase text-tko-amber mb-1">
+                <div
+                  className="tko-mono"
+                  style={{
+                    fontSize: '0.6875rem',
+                    fontWeight: 700,
+                    letterSpacing: '0.18em',
+                    textTransform: 'uppercase',
+                    color: 'var(--tko-amber)',
+                    marginBottom: '0.25rem',
+                  }}
+                >
                   {cat.en}
                 </div>
-                <h3 className="text-2xl font-bold text-tko-foil mb-3 tracking-tight">
+                <h3
+                  style={{
+                    fontSize: '1.5rem',
+                    fontWeight: 700,
+                    color: 'var(--tko-foil)',
+                    marginBottom: '0.75rem',
+                  }}
+                >
                   {cat.title}
                 </h3>
-                <p className="text-sm sm:text-base text-tko-muted leading-relaxed mb-6">
+                <p
+                  style={{
+                    fontSize: '0.95rem',
+                    color: 'var(--tko-muted)',
+                    lineHeight: 1.65,
+                    marginBottom: '1.5rem',
+                  }}
+                >
                   {cat.desc}
                 </p>
               </div>
 
-              <div className="pt-5 border-t border-tko-foil/10">
-                <div className="text-[11px] font-mono uppercase tracking-widest text-tko-muted mb-2.5">
+              <div style={{ paddingTop: '1.25rem', borderTop: '1px solid rgba(35, 31, 32, 0.1)' }}>
+                <div
+                  className="tko-mono"
+                  style={{
+                    fontSize: '0.6875rem',
+                    textTransform: 'uppercase',
+                    letterSpacing: '0.12em',
+                    color: 'var(--tko-muted)',
+                    marginBottom: '0.625rem',
+                  }}
+                >
                   {isEn ? 'DIVISIONS' : '開放組別'}
                 </div>
-                <div className="flex flex-wrap gap-1.5">
+                <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.375rem' }}>
                   {cat.groups.map((g) => (
-                    <span
-                      key={g}
-                      className="px-2.5 py-1 bg-tko-ivory text-tko-ink text-xs font-semibold border border-tko-foil/12"
-                    >
+                    <span key={g} className="badge badge-sm tko-badge-ivory">
                       {g}
                     </span>
                   ))}
@@ -162,41 +210,79 @@ const EventDetails: React.FC<EventDetailsProps> = ({ onApplyDivision }) => {
         </div>
 
         {/* Freestyle Audience Choice Awards */}
-        <div className="relative bg-tko-lemon border border-tko-foil/15 overflow-hidden mb-16 paper-shadow">
+        <div className="tko-awards-banner paper-shadow">
           <ConcentricRipples
             tone="on-lemon"
-            className="absolute -right-24 -bottom-24 w-[520px] h-[520px] opacity-85"
+            style={{
+              position: 'absolute',
+              right: '-6rem',
+              bottom: '-6rem',
+              width: '520px',
+              height: '520px',
+            }}
           />
 
-          <div className="relative z-10 grid grid-cols-1 lg:grid-cols-12">
-            <div className="lg:col-span-5 p-8 sm:p-10 lg:p-12 flex flex-col justify-between border-b lg:border-b-0 lg:border-r border-tko-foil/15">
+          <div className="tko-awards-grid">
+            <div className="tko-awards-intro">
               <div>
-                <div className="inline-flex items-center gap-2 bg-tko-foil text-tko-lemon px-3 py-1.5 text-xs font-mono font-bold tracking-[0.2em] uppercase mb-6">
-                  <Award className="w-4 h-4" />
-                  <span>VOTE LIVE AT VENUE</span>
+                <div style={{ marginBottom: '1.5rem' }}>
+                  <span className="badge badge-lg tko-badge-foil">
+                    <AwardIcon className="icon" aria-hidden="true" />
+                    <span>VOTE LIVE AT VENUE</span>
+                  </span>
                 </div>
-                <h3 className="text-3xl sm:text-4xl font-heading font-extrabold text-tko-foil leading-tight mb-4">
+                <h3
+                  className="tko-heading"
+                  style={{
+                    fontSize: 'clamp(1.875rem, 3.5vw, 2.5rem)',
+                    fontWeight: 800,
+                    color: 'var(--tko-foil)',
+                    lineHeight: 1.15,
+                    marginBottom: '1rem',
+                  }}
+                >
                   Freestyle
-                  <span className="block text-tko-amber-dark">
+                  <span style={{ display: 'block', color: 'var(--tko-amber-dark)' }}>
                     {isEn ? 'Audience Choice Awards' : '觀眾票選特別獎'}
                   </span>
                 </h3>
-                <p className="text-tko-ink/85 text-base leading-relaxed">
+                <p style={{ color: 'rgba(35, 31, 32, 0.85)', fontSize: '1rem', lineHeight: 1.65 }}>
                   {isEn
                     ? 'Beyond the official judges panel, the crowd’s hype is the heartbeat of TKO. Scan the venue QR code on event day to cast your vote for the players who move you most.'
                     : '除了專業裁判團的評分外，現場觀眾的喝采也是比賽不可或缺的靈魂。比賽當天掃描現場 QR Code，為最打動你的選手投下關鍵一票。'}
                 </p>
               </div>
 
-              <div className="mt-8 pt-6 border-t border-tko-foil/15 flex items-center justify-between">
-                <TkoBrandLogo className="w-36 h-auto text-tko-foil/90" />
-                <span className="font-mono text-xs font-bold tracking-widest uppercase text-tko-amber-dark flex items-center gap-1">
-                  4 AWARDS <ArrowUpRight className="w-3.5 h-3.5" />
+              <div
+                style={{
+                  marginTop: '2rem',
+                  paddingTop: '1.5rem',
+                  borderTop: '1px solid rgba(35, 31, 32, 0.15)',
+                  display: 'flex',
+                  alignItems: 'center',
+                  justifyContent: 'space-between',
+                }}
+              >
+                <TkoBrandLogo style={{ width: '9rem', height: 'auto', color: 'rgba(35, 31, 32, 0.9)' }} />
+                <span
+                  className="tko-mono"
+                  style={{
+                    fontSize: '0.75rem',
+                    fontWeight: 700,
+                    letterSpacing: '0.12em',
+                    textTransform: 'uppercase',
+                    color: 'var(--tko-amber-dark)',
+                    display: 'inline-flex',
+                    alignItems: 'center',
+                    gap: '0.25rem',
+                  }}
+                >
+                  4 AWARDS <ArrowUpRightIcon className="icon" aria-hidden="true" />
                 </span>
               </div>
             </div>
 
-            <div className="lg:col-span-7 p-8 sm:p-10 lg:p-12 grid grid-cols-1 sm:grid-cols-2 gap-5">
+            <div className="tko-awards-cards">
               {awards.map((award) => {
                 const isSelected = activeAward === award.num;
                 return (
@@ -205,47 +291,66 @@ const EventDetails: React.FC<EventDetailsProps> = ({ onApplyDivision }) => {
                     type="button"
                     onClick={() => setActiveAward(award.num)}
                     onMouseEnter={() => setActiveAward(award.num)}
-                    className={`text-left border p-6 flex flex-col justify-between transition-all duration-200 ${
-                      isSelected
-                        ? 'bg-tko-foil text-tko-ivory border-tko-foil -translate-y-1 shadow-lg'
-                        : 'bg-white/85 backdrop-blur-sm border-tko-foil/12 text-tko-foil hover:bg-white'
-                    }`}
+                    className={`tko-award-tile ${isSelected ? 'tko-award-tile--active' : ''}`}
                   >
-                    <div className="flex items-center justify-between mb-3">
+                    <div
+                      style={{
+                        display: 'flex',
+                        alignItems: 'center',
+                        justifyContent: 'space-between',
+                        marginBottom: '0.75rem',
+                      }}
+                    >
                       <span
-                        className={`font-display font-light text-2xl ${
-                          isSelected ? 'text-tko-lemon' : 'text-tko-amber-dark'
-                        }`}
+                        className="tko-display"
+                        style={{
+                          fontWeight: 300,
+                          fontSize: '1.5rem',
+                          color: isSelected ? 'var(--tko-lemon)' : 'var(--tko-amber-dark)',
+                        }}
                       >
                         {award.num}
                       </span>
                       <span
-                        className={`w-2 h-2 rounded-full ${
-                          isSelected ? 'bg-tko-lemon' : 'bg-tko-foil'
-                        }`}
+                        style={{
+                          width: '0.5rem',
+                          height: '0.5rem',
+                          borderRadius: '9999px',
+                          background: isSelected ? 'var(--tko-lemon)' : 'var(--tko-foil)',
+                        }}
                       />
                     </div>
                     <div>
                       <h4
-                        className={`text-lg font-bold mb-1.5 ${
-                          isSelected ? 'text-white' : 'text-tko-foil'
-                        }`}
+                        style={{
+                          fontSize: '1.125rem',
+                          fontWeight: 700,
+                          marginBottom: '0.375rem',
+                          color: isSelected ? '#FFFFFF' : 'var(--tko-foil)',
+                        }}
                       >
                         {award.title}
                       </h4>
                       <p
-                        className={`text-sm leading-relaxed ${
-                          isSelected ? 'text-tko-ivory/80' : 'text-tko-muted'
-                        }`}
+                        style={{
+                          fontSize: '0.875rem',
+                          lineHeight: 1.6,
+                          color: isSelected ? 'rgba(247, 247, 245, 0.8)' : 'var(--tko-muted)',
+                        }}
                       >
                         {award.desc}
                       </p>
                       <p
-                        className={`mt-3 pt-2.5 border-t text-xs leading-relaxed transition-colors ${
-                          isSelected
-                            ? 'border-white/15 text-tko-lemon'
-                            : 'border-tko-foil/10 text-tko-amber-dark/80'
-                        }`}
+                        style={{
+                          marginTop: '0.75rem',
+                          paddingTop: '0.625rem',
+                          borderTop: isSelected
+                            ? '1px solid rgba(255, 255, 255, 0.15)'
+                            : '1px solid rgba(35, 31, 32, 0.1)',
+                          fontSize: '0.75rem',
+                          lineHeight: 1.55,
+                          color: isSelected ? 'var(--tko-lemon)' : 'var(--tko-amber-dark)',
+                        }}
                       >
                         {award.tip}
                       </p>
@@ -258,50 +363,76 @@ const EventDetails: React.FC<EventDetailsProps> = ({ onApplyDivision }) => {
         </div>
 
         {/* Trust-Based Grouping Overview */}
-        <div className="bg-white border border-tko-foil/15 p-8 sm:p-10 paper-shadow mb-8">
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
-            <div className="lg:col-span-5">
-              <div className="flex items-center gap-3 mb-4">
-                <div className="w-10 h-10 bg-tko-foil text-tko-lemon flex items-center justify-center shrink-0">
-                  <Users className="w-5 h-5" />
+        <div className="card tko-card tko-trust-box">
+          <div className="tko-trust-grid">
+            <div>
+              <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem', marginBottom: '1rem' }}>
+                <div className="tko-icon-box tko-icon-box--foil">
+                  <UsersIcon className="icon" aria-hidden="true" />
                 </div>
                 <div>
-                  <span className="font-mono text-[11px] font-bold uppercase tracking-[0.2em] text-tko-amber block">
+                  <span
+                    className="tko-mono"
+                    style={{
+                      fontSize: '0.6875rem',
+                      fontWeight: 700,
+                      textTransform: 'uppercase',
+                      letterSpacing: '0.2em',
+                      color: 'var(--tko-amber)',
+                      display: 'block',
+                    }}
+                  >
                     TRUST SYSTEM
                   </span>
-                  <h3 className="text-2xl font-bold text-tko-foil">
+                  <h3 style={{ fontSize: '1.5rem', fontWeight: 700, color: 'var(--tko-foil)' }}>
                     {isEn ? 'Honor-Based Divisions' : '分組信任制說明'}
                   </h3>
                 </div>
               </div>
-              <p className="text-tko-muted text-sm sm:text-base leading-relaxed">
+              <p style={{ color: 'var(--tko-muted)', fontSize: '0.95rem', lineHeight: 1.68 }}>
                 {isEn
                   ? 'Divisions follow an honor-based trust system—please assess your skill level honestly. If organizers find a player’s level clearly above their entered division, a one-time notice will be given. Previous Top 3 finishers at South Kendama Open or Wild Play Open are asked to move up one tier.'
                   : '本賽事採「信任制」分組，請選手嚴肅並仔細評估自身實力。若經主辦認定實力明顯高於報名組別，將進行「一次性勸導」。曾於「南方劍」、「玩野大賽」各組別獲得前三名之選手，請優先考慮報名更高一級組別。'}
               </p>
             </div>
 
-            <div className="lg:col-span-7 grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div className="tko-tier-grid">
               {DIVISIONS.map((tier) => (
                 <button
                   key={tier.id}
                   type="button"
                   onClick={() => onApplyDivision(tier.id, 'rules')}
-                  className="text-left bg-tko-ivory border border-tko-foil/10 hover:border-tko-foil hover:bg-tko-lemon/25 p-4 flex items-start gap-3.5 transition-all group"
+                  className="tko-tier-btn"
                 >
                   <span
-                    className={`w-2.5 h-2.5 rounded-full mt-1.5 shrink-0 ${tier.accent} border border-tko-foil/20`}
+                    style={{
+                      width: '0.625rem',
+                      height: '0.625rem',
+                      borderRadius: '9999px',
+                      marginTop: '0.375rem',
+                      flexShrink: 0,
+                      background: DIVISION_DOT_COLORS[tier.id],
+                      border: '1px solid rgba(35, 31, 32, 0.22)',
+                    }}
                   />
-                  <div className="flex-grow">
-                    <div className="flex items-baseline justify-between gap-2 mb-1">
-                      <span className="font-bold text-tko-foil text-base group-hover:text-tko-amber-dark transition-colors">
+                  <div style={{ flexGrow: 1 }}>
+                    <div
+                      style={{
+                        display: 'flex',
+                        alignItems: 'baseline',
+                        justifyContent: 'space-between',
+                        gap: '0.5rem',
+                        marginBottom: '0.25rem',
+                      }}
+                    >
+                      <span style={{ fontWeight: 700, color: 'var(--tko-foil)', fontSize: '1rem' }}>
                         {isEn ? tier.nameEn : tier.name}
                       </span>
-                      <span className="font-mono text-[11px] text-tko-muted">
+                      <span className="tko-mono" style={{ fontSize: '0.6875rem', color: 'var(--tko-muted)' }}>
                         {tier.level} →
                       </span>
                     </div>
-                    <p className="text-sm text-tko-muted leading-relaxed">
+                    <p style={{ fontSize: '0.875rem', color: 'var(--tko-muted)', lineHeight: 1.55 }}>
                       {isEn ? tier.shortDescEn : tier.shortDesc}
                     </p>
                   </div>
