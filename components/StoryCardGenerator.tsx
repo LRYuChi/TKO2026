@@ -6,6 +6,7 @@ import SmartphoneIcon from '@master/icons-react/native/16/soft/smartphone';
 import ShareIcon from '@master/icons-react/native/16/soft/share';
 import XIcon from '@master/icons-react/native/16/soft/x';
 import { TkoBrandLogo } from './BrandMotifs';
+import ArCameraFilter from './ArCameraFilter';
 import { DivisionId } from '../data/eventData';
 import { useLanguage } from '../contexts/LanguageContext';
 
@@ -51,6 +52,7 @@ const StoryCardGenerator: React.FC<StoryCardGeneratorProps> = ({
   isStudent,
 }) => {
   const { isEn } = useLanguage();
+  const [mode, setMode] = useState<'card' | 'camera'>('camera');
   const [playerName, setPlayerName] = useState('');
   const [cardDivisions, setCardDivisions] = useState<string[]>([selectedDivision]);
   const [theme, setTheme] = useState<StoryTheme>('lemon');
@@ -444,16 +446,64 @@ const StoryCardGenerator: React.FC<StoryCardGeneratorProps> = ({
             <div style={{ marginBottom: '1rem' }}>
               <span className="badge tko-badge-lemon">
                 <SparklesIcon className="icon" aria-hidden="true" />
-                <span>{isEn ? 'IG STORY PASS GENERATOR' : 'IG STORY PASS · 專屬參戰限動卡'}</span>
+                <span>
+                  {mode === 'camera'
+                    ? isEn
+                      ? 'LIVE AR CAMERA · 9:16 STORY FILTER'
+                      : 'AR 拍照濾鏡 · 9:16 限動實拍'
+                    : isEn
+                      ? 'IG STORY PASS GENERATOR'
+                      : 'IG STORY PASS · 專屬參戰限動卡'}
+                </span>
               </span>
             </div>
+
+            {/* Mode Switcher Tabs */}
+            <div
+              className="tko-story-mode-tabs"
+              role="tablist"
+              aria-label={isEn ? 'Story generator mode' : '限動製作模式'}
+            >
+              <button
+                id="story-mode-camera"
+                type="button"
+                role="tab"
+                aria-selected={mode === 'camera'}
+                onClick={() => setMode('camera')}
+                className={`tko-story-mode-tab${mode === 'camera' ? ' tko-story-mode-tab--active' : ''}`}
+              >
+                <span>{isEn ? 'AR Camera Filter' : 'AR 拍照濾鏡'}</span>
+                <span className="tko-story-mode-pill tko-mono">LIVE</span>
+              </button>
+              <button
+                id="story-mode-card"
+                type="button"
+                role="tab"
+                aria-selected={mode === 'card'}
+                onClick={() => setMode('card')}
+                className={`tko-story-mode-tab${mode === 'card' ? ' tko-story-mode-tab--active' : ''}`}
+              >
+                <span>{isEn ? 'Story Pass Card' : '參戰限動卡'}</span>
+              </button>
+            </div>
+
             <h3 style={{ fontSize: '1.75rem', fontWeight: 700, color: 'var(--tko-foil)', marginBottom: '0.5rem' }}>
-              {isEn ? 'Create Your 2027 TKO Story Pass' : '製作你的 2027 TKO 參戰預覽卡'}
+              {mode === 'camera'
+                ? isEn
+                  ? 'Snap Your 2027 TKO AR Story'
+                  : '拍攝你的 2027 TKO AR 濾鏡限動'
+                : isEn
+                  ? 'Create Your 2027 TKO Story Pass'
+                  : '製作你的 2027 TKO 參戰預覽卡'}
             </h3>
             <p style={{ fontSize: '0.95rem', color: 'var(--tko-muted)', lineHeight: 1.65, marginBottom: '1.75rem' }}>
-              {isEn
-                ? 'Enter your player handle, pick one or multiple divisions, choose a theme, and save a crisp 9:16 IG Story card to share with the kendama community.'
-                : '輸入暱稱或 IG 帳號、複選參賽組別並挑選配色，一鍵儲存 9:16 高畫質限時動態圖，號召全台劍友高雄見！'}
+              {mode === 'camera'
+                ? isEn
+                  ? 'Open your front or rear camera (or upload a photo), apply TKO 2027 frames, color filters, and drag/pinch stickers, then capture a crisp 9:16 IG Story.'
+                  : '開啟前／後鏡頭（或上傳照片），即時套用 TKO 2027 視覺相框、色彩濾鏡與可拖曳縮放的劍玉貼紙，一鍵輸出 9:16 高畫質限動照！'
+                : isEn
+                  ? 'Enter your player handle, pick one or multiple divisions, choose a theme, and save a crisp 9:16 IG Story card to share with the kendama community.'
+                  : '輸入暱稱或 IG 帳號、複選參賽組別並挑選配色，一鍵儲存 9:16 高畫質限時動態圖，號召全台劍友高雄見！'}
             </p>
 
             <div style={{ display: 'flex', flexDirection: 'column', gap: '1.25rem' }}>
@@ -584,59 +634,83 @@ const StoryCardGenerator: React.FC<StoryCardGeneratorProps> = ({
               gap: '0.75rem',
             }}
           >
-            <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.75rem' }}>
-              <button
-                id="download-story-card-btn"
-                type="button"
-                disabled={isGenerating}
-                onClick={handleSaveOrDownload}
-                className="btn btn-primary btn-lg"
-                style={{ flex: '1 1 220px', justifyContent: 'center', textTransform: 'uppercase' }}
-              >
-                {statusMessage ? (
-                  <>
-                    <CheckIcon className="icon" aria-hidden="true" />
-                    <span>{statusMessage}</span>
-                  </>
-                ) : (
-                  <>
-                    <DownloadIcon className="icon" aria-hidden="true" />
-                    <span>
-                      {isGenerating
-                        ? isEn
-                          ? 'Generating PNG...'
-                          : '生成高畫質圖檔中...'
-                        : isEn
-                          ? 'Save 9:16 Story PNG'
-                          : '下載 / 儲存 9:16 限動圖'}
-                    </span>
-                  </>
-                )}
-              </button>
+            {mode === 'card' ? (
+              <>
+                <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.75rem' }}>
+                  <button
+                    id="download-story-card-btn"
+                    type="button"
+                    disabled={isGenerating}
+                    onClick={handleSaveOrDownload}
+                    className="btn btn-primary btn-lg"
+                    style={{ flex: '1 1 220px', justifyContent: 'center', textTransform: 'uppercase' }}
+                  >
+                    {statusMessage ? (
+                      <>
+                        <CheckIcon className="icon" aria-hidden="true" />
+                        <span>{statusMessage}</span>
+                      </>
+                    ) : (
+                      <>
+                        <DownloadIcon className="icon" aria-hidden="true" />
+                        <span>
+                          {isGenerating
+                            ? isEn
+                              ? 'Generating PNG...'
+                              : '生成高畫質圖檔中...'
+                            : isEn
+                              ? 'Save 9:16 Story PNG'
+                              : '下載 / 儲存 9:16 限動圖'}
+                        </span>
+                      </>
+                    )}
+                  </button>
 
-              <button
-                id="open-mobile-save-modal-btn"
-                type="button"
-                disabled={isGenerating}
-                onClick={handleOpenLongPressModal}
-                className="btn tko-btn-outline btn-lg"
-              >
-                <SmartphoneIcon className="icon" style={{ color: 'var(--tko-amber-dark)' }} aria-hidden="true" />
-                <span>{isEn ? 'Mobile Long-Press Save' : '手機長按存相簿'}</span>
-              </button>
-            </div>
+                  <button
+                    id="open-mobile-save-modal-btn"
+                    type="button"
+                    disabled={isGenerating}
+                    onClick={handleOpenLongPressModal}
+                    className="btn tko-btn-outline btn-lg"
+                  >
+                    <SmartphoneIcon className="icon" style={{ color: 'var(--tko-amber-dark)' }} aria-hidden="true" />
+                    <span>{isEn ? 'Mobile Long-Press Save' : '手機長按存相簿'}</span>
+                  </button>
+                </div>
 
-            <p className="tko-mono" style={{ fontSize: '0.6875rem', color: 'var(--tko-muted)' }}>
-              {isEn
-                ? 'Supports direct save on iOS & Android. In LINE / Instagram browsers, tap "Mobile Long-Press Save".'
-                : '支援 iOS / Android 直接儲存；使用 LINE / IG 內建瀏覽器時，點「手機長按存相簿」最穩定。'}
-            </p>
+                <p className="tko-mono" style={{ fontSize: '0.6875rem', color: 'var(--tko-muted)' }}>
+                  {isEn
+                    ? 'Supports direct save on iOS & Android. In LINE / Instagram browsers, tap "Mobile Long-Press Save".'
+                    : '支援 iOS / Android 直接儲存；使用 LINE / IG 內建瀏覽器時，點「手機長按存相簿」最穩定。'}
+                </p>
+              </>
+            ) : (
+              <p className="tko-mono" style={{ fontSize: '0.75rem', color: 'var(--tko-muted)', lineHeight: 1.6 }}>
+                {isEn
+                  ? 'All edits above (nickname, divisions, theme) sync live to the AR camera frame. Drag stickers on the viewfinder, pinch or use sliders to resize, then hit the shutter button to export a 1080×1920 IG Story PNG.'
+                  : '上方輸入的暱稱、參賽組別與配色都會即時同步到右側 AR 相框。可直接在觀景窗拖曳／雙指縮放貼紙，按下快門即可輸出 1080×1920 高畫質限動照！'}
+              </p>
+            )}
           </div>
         </div>
 
-        {/* Live 9:16 Mini Preview Column */}
+        {/* Live 9:16 Preview / AR Camera Column */}
         <div className="tko-story-preview-col">
-          <div className="tko-story-phone" style={t.previewStyle}>
+          {mode === 'camera' ? (
+            <ArCameraFilter
+              theme={theme}
+              displayHandle={displayHandle}
+              selectedDivInfos={selectedDivInfos}
+              selectedPassName={selectedPassName}
+              isStudent={isStudent}
+              onOpenLongPressModal={(blob, dataUrl) => {
+                setMobilePreviewBlob(blob);
+                setMobilePreviewUrl(dataUrl);
+              }}
+            />
+          ) : (
+            <>
+              <div className="tko-story-phone" style={t.previewStyle}>
             <div
               style={{
                 position: 'absolute',
@@ -814,6 +888,8 @@ const StoryCardGenerator: React.FC<StoryCardGeneratorProps> = ({
           <span className="tko-mono" style={{ marginTop: '0.75rem', fontSize: '0.6875rem', color: 'var(--tko-muted)' }}>
             {isEn ? 'Live Preview · 9:16 Story Format' : '即時預覽 · 9:16 限動格式'}
           </span>
+            </>
+          )}
         </div>
       </div>
 
