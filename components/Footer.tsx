@@ -1,8 +1,11 @@
 import React from 'react';
 import { Facebook, Instagram, Mail, ArrowUp, ShoppingBag, ArrowUpRight } from 'lucide-react';
 import { TkoBrandLogo, TkoHeaderLockup } from './BrandMotifs';
+import { useLanguage } from '../contexts/LanguageContext';
 
 const Footer: React.FC = () => {
+  const { isEn } = useLanguage();
+
   const scrollToTop = () => {
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
@@ -10,7 +13,7 @@ const Footer: React.FC = () => {
   return (
     <footer className="foil-surface text-tko-ivory relative overflow-hidden">
       {/* South Kendama Official Gear Cross-Promo Band */}
-      <div className="bg-tko-paper text-tko-foil border-t border-tko-foil/12">
+      <div className="bg-tko-ivory text-tko-foil border-t border-tko-foil/12">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 flex flex-col md:flex-row items-start md:items-center justify-between gap-5">
           <div className="flex items-start sm:items-center gap-4">
             <div className="w-12 h-12 bg-tko-foil text-tko-lemon flex items-center justify-center shrink-0">
@@ -18,10 +21,12 @@ const Footer: React.FC = () => {
             </div>
             <div>
               <span className="font-mono text-[11px] font-bold tracking-[0.2em] uppercase text-tko-amber-dark block">
-                GEAR UP FOR KAOHSIUNG · 賽前備戰裝備
+                {isEn ? 'GEAR UP FOR KAOHSIUNG' : 'GEAR UP FOR KAOHSIUNG · 賽前備戰裝備'}
               </span>
               <h3 className="text-lg sm:text-xl font-bold text-tko-foil">
-                前往 South Kendama 南方劍客官方選物店挑選競技劍玉與 TKO 周邊
+                {isEn
+                  ? 'Shop Competition Kendamas & Official TKO Gear at South Kendama'
+                  : '前往 South Kendama 南方劍客官方選物店挑選競技劍玉與 TKO 周邊'}
               </h3>
             </div>
           </div>
@@ -32,7 +37,7 @@ const Footer: React.FC = () => {
             rel="noopener noreferrer"
             className="inline-flex items-center gap-2 px-6 py-3 bg-tko-foil text-tko-lemon font-bold text-sm tracking-wider uppercase hover:bg-tko-amber hover:text-white transition-colors shrink-0"
           >
-            <span>逛逛南方劍客商店</span>
+            <span>{isEn ? 'Visit South Kendama Shop' : '逛逛南方劍客商店'}</span>
             <ArrowUpRight className="w-4 h-4" />
           </a>
         </div>
@@ -53,7 +58,7 @@ const Footer: React.FC = () => {
         </div>
       </div>
 
-      {/* Main Black Foil Colophon */}
+      {/* Main Footer Content */}
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16">
         <div className="grid grid-cols-1 md:grid-cols-12 gap-10 pb-12 border-b border-white/10">
           {/* Brand Column */}
@@ -65,15 +70,17 @@ const Footer: React.FC = () => {
               <TkoHeaderLockup className="h-7 sm:h-8 w-auto" tone="dark" />
             </div>
             <p className="text-sm text-tko-ivory/65 leading-relaxed max-w-sm">
-              2027 臺灣劍玉公開賽官方活動頁面。凝聚台灣與國際劍玉社群，邀請所有熱愛劍玉的玩家在高雄見面。
+              {isEn
+                ? 'Official tournament page for the 2027 Taiwan Kendama Open. Bringing together kendama players from across Taiwan and around the world in Kaohsiung.'
+                : '2027 臺灣劍玉公開賽官方活動頁面。凝聚台灣與國際劍玉社群，邀請所有熱愛劍玉的玩家在高雄見面。'}
             </p>
           </div>
 
-          {/* Organizers Column (Directly from 2027 flyer) */}
+          {/* Organizers Column */}
           <div className="md:col-span-4 space-y-4">
             <div>
               <div className="font-mono text-[11px] font-bold tracking-[0.2em] uppercase text-tko-lemon mb-1">
-                ORGANIZER · 主辦單位
+                {isEn ? 'ORGANIZER' : 'ORGANIZER · 主辦單位'}
               </div>
               <div className="font-heading font-bold text-lg tracking-wider text-white">
                 SOUTH KENDAMA
@@ -81,7 +88,7 @@ const Footer: React.FC = () => {
             </div>
             <div>
               <div className="font-mono text-[11px] font-bold tracking-[0.2em] uppercase text-tko-amber mb-1">
-                CO-ORGANIZER · 協辦單位
+                {isEn ? 'CO-ORGANIZER' : 'CO-ORGANIZER · 協辦單位'}
               </div>
               <div className="font-heading font-bold text-lg tracking-wider text-white">
                 CENTRAL KENDAMA

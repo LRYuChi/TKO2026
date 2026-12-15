@@ -3,30 +3,38 @@ import { Target, Zap, Flame, Award, Users, ArrowUpRight } from 'lucide-react';
 import { ConcentricRipples, TkoBrandLogo } from './BrandMotifs';
 import DivisionQuiz from './DivisionQuiz';
 import { DIVISIONS, DivisionId } from '../data/eventData';
+import { useLanguage } from '../contexts/LanguageContext';
 
 interface EventDetailsProps {
   onApplyDivision: (division: DivisionId, targetSection: 'rules' | 'registration' | 'schedule') => void;
 }
 
 const EventDetails: React.FC<EventDetailsProps> = ({ onApplyDivision }) => {
+  const { isEn } = useLanguage();
   const [activeAward, setActiveAward] = useState<string>('01');
 
   const categories = [
     {
       num: '01',
-      title: '速度賽',
+      title: isEn ? 'Speed Ladder' : '速度賽',
       en: 'SPEED',
-      desc: '考驗基礎招式的精準度與節奏，與時間競速的極限對決。',
-      groups: ['新手組', '初階組'],
+      desc: isEn
+        ? 'Test your accuracy and rhythm on fundamental tricks in a race against the clock.'
+        : '考驗基礎招式的精準度與節奏，與時間競速的極限對決。',
+      groups: isEn ? ['Novice', 'Beginner'] : ['新手組', '初階組'],
       icon: <Zap className="w-5 h-5" />,
       badgeBg: 'bg-tko-lemon text-tko-foil',
     },
     {
       num: '02',
-      title: '指定賽',
+      title: isEn ? 'Designated 1v1' : '指定賽',
       en: 'DESIGNATED',
-      desc: '1 對 1 指定招式對戰，考驗臨場穩定性與成功率。',
-      groups: ['新手組', '初階組', '進階組', '挑戰組'],
+      desc: isEn
+        ? 'Head-to-head 1v1 trick battles testing consistency and nerve under pressure.'
+        : '1 對 1 指定招式對戰，考驗臨場穩定性與成功率。',
+      groups: isEn
+        ? ['Novice', 'Beginner', 'Advanced', 'Challenge']
+        : ['新手組', '初階組', '進階組', '挑戰組'],
       icon: <Target className="w-5 h-5" />,
       badgeBg: 'bg-tko-amber text-white',
     },
@@ -34,8 +42,10 @@ const EventDetails: React.FC<EventDetailsProps> = ({ onApplyDivision }) => {
       num: '03',
       title: 'Freestyle',
       en: 'FREESTYLE BATTLE',
-      desc: '個人風格、流暢度、難度與創意的極致展現。',
-      groups: ['公開組', 'PRO組'],
+      desc: isEn
+        ? 'The ultimate showcase of personal style, flow, difficulty, and originality.'
+        : '個人風格、流暢度、難度與創意的極致展現。',
+      groups: isEn ? ['Open', 'PRO'] : ['公開組', 'PRO組'],
       icon: <Flame className="w-5 h-5" />,
       badgeBg: 'bg-tko-paper text-tko-foil border border-tko-foil/15',
     },
@@ -44,27 +54,35 @@ const EventDetails: React.FC<EventDetailsProps> = ({ onApplyDivision }) => {
   const awards = [
     {
       num: '01',
-      title: '最佳創意獎',
-      desc: '剛剛那是什麼招？我怎麼沒看過！？',
-      tip: '評選焦點：原創路線、打破常規的收劍與視覺驚喜度。',
+      title: isEn ? 'Best Creativity' : '最佳創意獎',
+      desc: isEn ? 'Wait—what trick was that?! Never seen it before!' : '剛剛那是什麼招？我怎麼沒看過！？',
+      tip: isEn
+        ? 'Focus: Original lines, unexpected finishes, and pure surprise.'
+        : '評選焦點：原創路線、打破常規的收劍與視覺驚喜度。',
     },
     {
       num: '02',
-      title: '最佳 FLOW 獎',
-      desc: '做招不卡卡，動作最流暢。',
-      tip: '評選焦點：招式銜接節奏、呼吸感與零停頓的連貫性。',
+      title: isEn ? 'Best Flow' : '最佳 FLOW 獎',
+      desc: isEn ? 'Effortless transitions and buttery smooth rhythm.' : '做招不卡卡，動作最流暢。',
+      tip: isEn
+        ? 'Focus: Seamless trick connections, pacing, and non-stop momentum.'
+        : '評選焦點：招式銜接節奏、呼吸感與零停頓的連貫性。',
     },
     {
       num: '03',
-      title: '最佳大招獎',
-      desc: '誰成的大招嚇到你？',
-      tip: '評選焦點：全場尖叫指數最高的極限高難度爆點招。',
+      title: isEn ? 'Best Banger' : '最佳大招獎',
+      desc: isEn ? 'Who dropped the heaviest trick that blew the roof off?' : '誰成的大招嚇到你？',
+      tip: isEn
+        ? 'Focus: Jaw-dropping, high-difficulty highlight tricks.'
+        : '評選焦點：全場尖叫指數最高的極限高難度爆點招。',
     },
     {
       num: '04',
-      title: '最佳風格獎',
-      desc: '動作、招式散發出的獨有風格。',
-      tip: '評選焦點：個人肢體魅力、音樂契合度與舞台渲染力。',
+      title: isEn ? 'Best Style' : '最佳風格獎',
+      desc: isEn ? 'Unmistakable flair and stage presence in every move.' : '動作、招式散發出的獨有風格。',
+      tip: isEn
+        ? 'Focus: Personal movement aesthetics, musicality, and crowd energy.'
+        : '評選焦點：個人肢體魅力、音樂契合度與舞台渲染力。',
     },
   ];
 
@@ -84,15 +102,17 @@ const EventDetails: React.FC<EventDetailsProps> = ({ onApplyDivision }) => {
               <span className="h-[1px] w-8 bg-tko-foil/20" />
             </div>
             <h2 className="text-4xl sm:text-5xl md:text-6xl font-heading font-extrabold text-tko-foil tracking-tight leading-none">
-              活動內容
+              {isEn ? 'Event Categories' : '活動內容'}
             </h2>
           </div>
           <p className="text-tko-muted text-base sm:text-lg max-w-xl leading-relaxed">
-            本次賽事涵蓋三大競技項目，無論是剛踏入劍玉世界的新手，或是身經百戰的資深好手，都有屬於你的對戰舞台。
+            {isEn
+              ? 'Featuring three signature competitive formats—whether you just picked up your first kendama or have years of battle experience, there is a stage for you.'
+              : '本次賽事涵蓋三大競技項目，無論是剛踏入劍玉世界的新手，或是身經百戰的資深好手，都有屬於你的對戰舞台。'}
           </p>
         </div>
 
-        {/* 3 Category Editorial Cards */}
+        {/* 3 Category Cards */}
         <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-20">
           {categories.map((cat) => (
             <article
@@ -124,7 +144,7 @@ const EventDetails: React.FC<EventDetailsProps> = ({ onApplyDivision }) => {
 
               <div className="pt-5 border-t border-tko-foil/10">
                 <div className="text-[11px] font-mono uppercase tracking-widest text-tko-muted mb-2.5">
-                  開放組別
+                  {isEn ? 'DIVISIONS' : '開放組別'}
                 </div>
                 <div className="flex flex-wrap gap-1.5">
                   {cat.groups.map((g) => (
@@ -141,7 +161,7 @@ const EventDetails: React.FC<EventDetailsProps> = ({ onApplyDivision }) => {
           ))}
         </div>
 
-        {/* Freestyle Audience Choice Awards — Interactive Highlight Cards */}
+        {/* Freestyle Audience Choice Awards */}
         <div className="relative bg-tko-lemon border border-tko-foil/15 overflow-hidden mb-16 paper-shadow">
           <ConcentricRipples
             tone="on-lemon"
@@ -157,10 +177,14 @@ const EventDetails: React.FC<EventDetailsProps> = ({ onApplyDivision }) => {
                 </div>
                 <h3 className="text-3xl sm:text-4xl font-heading font-extrabold text-tko-foil leading-tight mb-4">
                   Freestyle
-                  <span className="block text-tko-amber-dark">觀眾票選特別獎</span>
+                  <span className="block text-tko-amber-dark">
+                    {isEn ? 'Audience Choice Awards' : '觀眾票選特別獎'}
+                  </span>
                 </h3>
                 <p className="text-tko-ink/85 text-base leading-relaxed">
-                  除了專業裁判團的評分外，現場觀眾的喝采也是比賽不可或缺的靈魂。比賽當天掃描現場 QR Code，為最打動你的選手投下關鍵一票。點擊右側獎項查看評選亮點！
+                  {isEn
+                    ? 'Beyond the official judges panel, the crowd’s hype is the heartbeat of TKO. Scan the venue QR code on event day to cast your vote for the players who move you most.'
+                    : '除了專業裁判團的評分外，現場觀眾的喝采也是比賽不可或缺的靈魂。比賽當天掃描現場 QR Code，為最打動你的選手投下關鍵一票。'}
                 </p>
               </div>
 
@@ -245,11 +269,15 @@ const EventDetails: React.FC<EventDetailsProps> = ({ onApplyDivision }) => {
                   <span className="font-mono text-[11px] font-bold uppercase tracking-[0.2em] text-tko-amber block">
                     TRUST SYSTEM
                   </span>
-                  <h3 className="text-2xl font-bold text-tko-foil">分組信任制說明</h3>
+                  <h3 className="text-2xl font-bold text-tko-foil">
+                    {isEn ? 'Honor-Based Divisions' : '分組信任制說明'}
+                  </h3>
                 </div>
               </div>
               <p className="text-tko-muted text-sm sm:text-base leading-relaxed">
-                本賽事採「信任制」分組，請選手嚴肅並仔細評估自身實力。若經主辦認定實力明顯高於報名組別，將進行「一次性勸導」。曾於「南方劍」、「玩野大賽」各組別獲得前三名之選手，請優先考慮報名更高一級組別。
+                {isEn
+                  ? 'Divisions follow an honor-based trust system—please assess your skill level honestly. If organizers find a player’s level clearly above their entered division, a one-time notice will be given. Previous Top 3 finishers at South Kendama Open or Wild Play Open are asked to move up one tier.'
+                  : '本賽事採「信任制」分組，請選手嚴肅並仔細評估自身實力。若經主辦認定實力明顯高於報名組別，將進行「一次性勸導」。曾於「南方劍」、「玩野大賽」各組別獲得前三名之選手，請優先考慮報名更高一級組別。'}
               </p>
             </div>
 
@@ -267,14 +295,14 @@ const EventDetails: React.FC<EventDetailsProps> = ({ onApplyDivision }) => {
                   <div className="flex-grow">
                     <div className="flex items-baseline justify-between gap-2 mb-1">
                       <span className="font-bold text-tko-foil text-base group-hover:text-tko-amber-dark transition-colors">
-                        {tier.name}
+                        {isEn ? tier.nameEn : tier.name}
                       </span>
                       <span className="font-mono text-[11px] text-tko-muted">
                         {tier.level} →
                       </span>
                     </div>
                     <p className="text-sm text-tko-muted leading-relaxed">
-                      {tier.shortDesc}
+                      {isEn ? tier.shortDescEn : tier.shortDesc}
                     </p>
                   </div>
                 </button>
@@ -283,7 +311,7 @@ const EventDetails: React.FC<EventDetailsProps> = ({ onApplyDivision }) => {
           </div>
         </div>
 
-        {/* Interactive 15-Second Division Self-Check Diagnostic */}
+        {/* 15-Second Division Self-Check */}
         <DivisionQuiz onApplyDivision={onApplyDivision} />
       </div>
     </section>

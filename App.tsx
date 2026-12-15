@@ -1,10 +1,12 @@
 import React, { useState } from 'react';
+import { LanguageProvider } from './contexts/LanguageContext';
 import Navbar from './components/Navbar';
 import Hero from './components/Hero';
 import EventDetails from './components/EventDetails';
 import Registration from './components/Registration';
 import RulesSection from './components/RulesSection';
 import Schedule from './components/Schedule';
+import SponsorMarquee from './components/SponsorMarquee';
 import Footer from './components/Footer';
 import { DivisionId } from './data/eventData';
 
@@ -31,20 +33,23 @@ function App() {
   };
 
   return (
-    <div className="min-h-screen bg-tko-ivory text-tko-ink selection:bg-tko-lemon selection:text-tko-foil">
-      <Navbar />
-      <main>
-        <Hero />
-        <EventDetails onApplyDivision={handleApplyDivision} />
-        <Registration selectedDivision={selectedDivision} />
-        <RulesSection
-          selectedDivision={selectedDivision}
-          onDivisionChange={setSelectedDivision}
-        />
-        <Schedule externalFilter={scheduleExternalFilter} />
-      </main>
-      <Footer />
-    </div>
+    <LanguageProvider>
+      <div className="min-h-screen bg-tko-ivory text-tko-ink selection:bg-tko-lemon selection:text-tko-foil">
+        <Navbar />
+        <main>
+          <Hero />
+          <EventDetails onApplyDivision={handleApplyDivision} />
+          <Registration selectedDivision={selectedDivision} />
+          <RulesSection
+            selectedDivision={selectedDivision}
+            onDivisionChange={setSelectedDivision}
+          />
+          <Schedule externalFilter={scheduleExternalFilter} />
+          <SponsorMarquee />
+        </main>
+        <Footer />
+      </div>
+    </LanguageProvider>
   );
 }
 

@@ -1,8 +1,10 @@
 import React, { useState, useEffect } from 'react';
-import { Menu, X, ArrowUpRight } from 'lucide-react';
+import { Menu, X, ArrowUpRight, Globe } from 'lucide-react';
 import { TkoBrandLogo, TkoHeaderLockup } from './BrandMotifs';
+import { useLanguage } from '../contexts/LanguageContext';
 
 const Navbar: React.FC = () => {
+  const { lang, isEn, toggleLang } = useLanguage();
   const [isOpen, setIsOpen] = useState(false);
   const [isScrolled, setIsScrolled] = useState(false);
 
@@ -24,10 +26,11 @@ const Navbar: React.FC = () => {
   };
 
   const navLinks = [
-    { name: '活動內容', en: 'Categories', id: 'details' },
-    { name: '報名資訊', en: 'Register', id: 'registration' },
-    { name: '賽制規則', en: 'Rules', id: 'rules' },
-    { name: '活動賽程', en: 'Schedule', id: 'schedule' },
+    { zh: '活動內容', en: 'Categories', id: 'details' },
+    { zh: '報名資訊', en: 'Register', id: 'registration' },
+    { zh: '賽制規則', en: 'Rules', id: 'rules' },
+    { zh: '活動賽程', en: 'Schedule', id: 'schedule' },
+    { zh: '贊助廠商', en: 'Sponsors', id: 'sponsors' },
   ];
 
   return (
@@ -39,7 +42,7 @@ const Navbar: React.FC = () => {
       }`}
     >
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="flex justify-between items-center">
+        <div className="flex justify-between items-center gap-3">
           {/* Authentic 2027 TKO Primary Brand Logo + Wordmark */}
           <a
             href="#top"
@@ -47,57 +50,98 @@ const Navbar: React.FC = () => {
               e.preventDefault();
               window.scrollTo({ top: 0, behavior: 'smooth' });
             }}
-            className="flex items-center gap-2.5 sm:gap-3.5 group focus:outline-none min-w-0"
+            className="flex items-center gap-2 sm:gap-3.5 group focus:outline-none min-w-0 overflow-hidden"
             aria-label="2027 Taiwan Kendama Open Home"
           >
-            <div className="flex items-center justify-center bg-tko-lemon px-2.5 sm:px-3 py-2 border border-tko-foil/15 text-tko-foil group-hover:bg-tko-foil group-hover:text-tko-lemon transition-colors duration-200 shrink-0">
-              <TkoBrandLogo className="h-3.5 sm:h-4 w-auto" />
+            <div className="flex items-center justify-center bg-tko-lemon px-2 sm:px-3 py-1.5 sm:py-2 border border-tko-foil/15 text-tko-foil group-hover:bg-tko-foil group-hover:text-tko-lemon transition-colors duration-200 shrink-0">
+              <TkoBrandLogo className="h-3 sm:h-4 w-auto" />
             </div>
-            <TkoHeaderLockup className="h-5 sm:h-7 w-auto" tone="light" />
+            <TkoHeaderLockup
+              className="h-4 sm:h-7 w-auto max-w-[132px] sm:max-w-none shrink min-w-0"
+              tone="light"
+            />
           </a>
 
           {/* Desktop Navigation */}
-          <nav className="hidden md:flex items-center gap-8" aria-label="主要導覽">
+          <nav
+            className="hidden lg:flex items-center gap-7"
+            aria-label={isEn ? 'Primary Navigation' : '主要導覽'}
+          >
             {navLinks.map((link) => (
               <a
                 key={link.id}
                 href={`#${link.id}`}
                 onClick={(e) => scrollToSection(e, link.id)}
-                className="group relative py-1 text-sm font-semibold tracking-wider text-tko-ink/80 hover:text-tko-foil transition-colors"
+                className="group relative py-1 text-sm font-semibold tracking-wider text-tko-ink/80 hover:text-tko-foil transition-colors whitespace-nowrap"
               >
-                <span>{link.name}</span>
+                <span>{isEn ? link.en : link.zh}</span>
                 <span className="absolute left-0 bottom-0 h-[2px] w-0 bg-tko-amber group-hover:w-full transition-all duration-200" />
               </a>
             ))}
+
+            {/* Language Switcher Pill */}
+            <button
+              id="lang-toggle-btn"
+              type="button"
+              onClick={toggleLang}
+              aria-label={isEn ? '切換為繁體中文' : 'Switch to English'}
+              className="inline-flex items-center gap-1.5 px-3 py-2 bg-white border border-tko-foil/20 text-tko-foil font-mono text-xs font-bold tracking-wider hover:border-tko-foil hover:bg-tko-lemon/50 transition-colors"
+            >
+              <Globe className="w-3.5 h-3.5 text-tko-amber" />
+              <span className={lang === 'zh' ? 'text-tko-foil' : 'text-tko-muted'}>繁中</span>
+              <span className="text-tko-foil/30">/</span>
+              <span className={lang === 'en' ? 'text-tko-foil' : 'text-tko-muted'}>EN</span>
+            </button>
 
             <a
               id="nav-register-btn"
               href="#registration"
               onClick={(e) => scrollToSection(e, 'registration')}
-              className="inline-flex items-center gap-2 px-5 py-2.5 bg-tko-foil text-tko-ivory text-sm font-bold tracking-widest hover:bg-tko-lemon hover:text-tko-foil border border-tko-foil transition-colors duration-200"
+              className="inline-flex items-center gap-2 px-5 py-2.5 bg-tko-foil text-tko-ivory text-sm font-bold tracking-widest hover:bg-tko-lemon hover:text-tko-foil border border-tko-foil transition-colors duration-200 whitespace-nowrap"
             >
-              <span>立即報名</span>
+              <span>{isEn ? 'REGISTER' : '立即報名'}</span>
               <ArrowUpRight className="w-4 h-4" />
             </a>
           </nav>
 
-          {/* Mobile Menu Toggle */}
-          <button
-            id="mobile-menu-toggle"
-            type="button"
-            onClick={() => setIsOpen(!isOpen)}
-            className="md:hidden p-2 text-tko-foil hover:bg-tko-lemon/50 transition-colors"
-            aria-label={isOpen ? '關閉選單' : '開啟選單'}
-            aria-expanded={isOpen}
-          >
-            {isOpen ? <X size={26} /> : <Menu size={26} />}
-          </button>
+          {/* Mobile Controls: Language Toggle + Menu Button */}
+          <div className="flex lg:hidden items-center gap-2 shrink-0">
+            <button
+              id="mobile-lang-toggle-btn"
+              type="button"
+              onClick={toggleLang}
+              aria-label={isEn ? '切換為繁體中文' : 'Switch to English'}
+              className="inline-flex items-center gap-1 px-2.5 py-1.5 bg-white border border-tko-foil/20 text-tko-foil font-mono text-[11px] font-bold tracking-wider hover:bg-tko-lemon/60 transition-colors"
+            >
+              <Globe className="w-3.5 h-3.5 text-tko-amber" />
+              <span>{isEn ? '繁中' : 'EN'}</span>
+            </button>
+
+            <button
+              id="mobile-menu-toggle"
+              type="button"
+              onClick={() => setIsOpen(!isOpen)}
+              className="p-2 text-tko-foil hover:bg-tko-lemon/50 transition-colors"
+              aria-label={
+                isOpen
+                  ? isEn
+                    ? 'Close menu'
+                    : '關閉選單'
+                  : isEn
+                    ? 'Open menu'
+                    : '開啟選單'
+              }
+              aria-expanded={isOpen}
+            >
+              {isOpen ? <X size={26} /> : <Menu size={26} />}
+            </button>
+          </div>
         </div>
       </div>
 
       {/* Mobile Drawer */}
       {isOpen && (
-        <div className="md:hidden bg-tko-ivory border-t border-tko-foil/10 shadow-xl animate-fade-in">
+        <div className="lg:hidden bg-tko-ivory border-t border-tko-foil/10 shadow-xl animate-fade-in">
           <div className="px-4 pt-3 pb-6 space-y-1">
             {navLinks.map((link, idx) => (
               <a
@@ -110,10 +154,10 @@ const Navbar: React.FC = () => {
                   <span className="font-mono text-xs text-tko-amber">
                     0{idx + 1}
                   </span>
-                  <span>{link.name}</span>
+                  <span>{isEn ? link.en : link.zh}</span>
                 </span>
                 <span className="font-mono text-xs uppercase tracking-widest text-tko-muted">
-                  {link.en}
+                  {isEn ? link.zh : link.en}
                 </span>
               </a>
             ))}
@@ -123,7 +167,7 @@ const Navbar: React.FC = () => {
                 onClick={(e) => scrollToSection(e, 'registration')}
                 className="flex items-center justify-center gap-2 w-full px-5 py-3.5 bg-tko-foil text-tko-lemon font-bold text-base tracking-widest hover:bg-tko-amber hover:text-white transition-colors"
               >
-                <span>立即報名 REGISTER</span>
+                <span>{isEn ? 'REGISTER NOW' : '立即報名 REGISTER'}</span>
                 <ArrowUpRight className="w-4 h-4" />
               </a>
             </div>

@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { ArrowRight, BookOpen, ChevronDown, Maximize2, Layers, Sparkles } from 'lucide-react';
 import { StripedSunDiscs, TkoHeroLockup, TkoBrandLogo } from './BrandMotifs';
+import { useLanguage } from '../contexts/LanguageContext';
 import cardFrontUrl from '../assets/tko-card-front.webp';
 import cardInnerUrl from '../assets/tko-card-inner.webp';
 
@@ -17,6 +18,7 @@ function getCountdownParts() {
 }
 
 const Hero: React.FC = () => {
+  const { isEn } = useLanguage();
   const [cardView, setCardView] = useState<'front' | 'inner'>('front');
   const [countdown, setCountdown] = useState(getCountdownParts);
   const [tilt, setTilt] = useState({ rx: 0, ry: 0, glareX: 50, glareY: 50, active: false });
@@ -67,12 +69,19 @@ const Hero: React.FC = () => {
     'SOUTH KENDAMA × CENTRAL KENDAMA',
   ];
 
+  const countdownUnits = [
+    { value: String(countdown.days).padStart(2, '0'), label: isEn ? 'DAYS' : 'DAYS 天' },
+    { value: String(countdown.hours).padStart(2, '0'), label: isEn ? 'HRS' : 'HRS 時' },
+    { value: String(countdown.minutes).padStart(2, '0'), label: isEn ? 'MIN' : 'MIN 分' },
+    { value: String(countdown.seconds).padStart(2, '0'), label: isEn ? 'SEC' : 'SEC 秒' },
+  ];
+
   return (
     <section
       id="top"
       className="relative min-h-[780px] lg:min-h-[min(100vh,960px)] flex flex-col justify-between overflow-hidden bg-tko-ivory paper-grain pt-20"
     >
-      {/* Authentic 2027 Background: Luminous Striped Concentric Discs from original AI artwork */}
+      {/* Background: Luminous Striped Concentric Discs */}
       <div
         className="absolute top-0 right-0 left-0 h-[360px] sm:h-[460px] lg:h-[680px] pointer-events-none z-0 overflow-hidden opacity-65 sm:opacity-75 lg:opacity-85"
         style={{
@@ -91,11 +100,11 @@ const Hero: React.FC = () => {
         <div className="absolute inset-x-0 bottom-0 h-44 lg:h-56 bg-gradient-to-t from-tko-ivory via-tko-ivory/85 to-transparent" />
       </div>
 
-      {/* Main Editorial Hero Content */}
+      {/* Main Hero Content */}
       <div className="relative z-10 flex-grow flex items-center">
         <div className="max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-10 md:py-14">
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-10 items-center">
-            {/* Left Column: Authentic 2027 Key Visual Wordmark, Live Countdown & CTAs */}
+            {/* Left Column: Wordmark, Live Countdown & CTAs */}
             <div className="lg:col-span-6 animate-fade-slide-up">
               <div className="flex items-center gap-3 mb-5">
                 <span className="font-heading font-bold text-sm md:text-base tracking-[0.26em] uppercase text-tko-amber">
@@ -103,23 +112,27 @@ const Hero: React.FC = () => {
                 </span>
                 <span className="h-[1px] w-10 bg-tko-foil/25" />
                 <span className="font-mono text-xs tracking-widest text-tko-muted uppercase">
-                  2027 臺灣劍玉公開賽
+                  {isEn ? 'KAOHSIUNG, TAIWAN' : '2027 臺灣劍玉公開賽'}
                 </span>
               </div>
 
-              {/* Authentic 2027 Bespoke Key Visual Lockup */}
+              {/* Official 2027 Key Visual Lockup */}
               <h1 className="mb-6">
-                <span className="sr-only">2027 TAIWAN KENDAMA OPEN 臺灣劍玉公開賽</span>
+                <span className="sr-only">
+                  {isEn ? '2027 Taiwan Kendama Open' : '2027 TAIWAN KENDAMA OPEN 臺灣劍玉公開賽'}
+                </span>
                 <TkoHeroLockup className="w-full max-w-[520px] h-auto drop-shadow-[0_1px_0_rgba(255,255,255,0.6)]" />
               </h1>
 
-              {/* Editorial Subcopy */}
+              {/* Subcopy */}
               <div className="mb-6">
                 <div className="font-editorial font-light text-2xl sm:text-3xl tracking-[0.22em] text-tko-foil/80 uppercase mb-2.5">
                   COME JOIN US
                 </div>
                 <p className="text-tko-muted text-base md:text-lg leading-relaxed max-w-xl">
-                  2027 年 3 月 27 日至 28 日，齊聚高雄。從速度賽、指定賽到 Freestyle Battle，邀請全台與海內外玩家共襄盛舉。
+                  {isEn
+                    ? 'Join us in Kaohsiung on March 27–28, 2027. From Speed Ladder and Designated 1v1 to Freestyle Battle, players from Taiwan and around the world are invited to compete.'
+                    : '2027 年 3 月 27 日至 28 日，齊聚高雄。從速度賽、指定賽到 Freestyle Battle，邀請全台與海內外玩家共襄盛舉。'}
                 </p>
               </div>
 
@@ -131,19 +144,14 @@ const Hero: React.FC = () => {
                 <div className="flex items-center justify-between mb-3">
                   <span className="font-mono text-[10px] font-bold tracking-[0.22em] uppercase text-tko-amber-dark flex items-center gap-1.5">
                     <span className="w-2 h-2 rounded-full bg-tko-amber animate-pulse" />
-                    COUNTDOWN TO KAOHSIUNG · 距離開賽倒數
+                    {isEn ? 'COUNTDOWN TO KAOHSIUNG' : 'COUNTDOWN TO KAOHSIUNG · 距離開賽倒數'}
                   </span>
                   <span className="font-mono text-[10px] text-tko-muted uppercase">
                     2027.03.27
                   </span>
                 </div>
                 <div className="grid grid-cols-4 gap-2 sm:gap-3">
-                  {[
-                    { value: String(countdown.days).padStart(2, '0'), label: 'DAYS 天' },
-                    { value: String(countdown.hours).padStart(2, '0'), label: 'HRS 時' },
-                    { value: String(countdown.minutes).padStart(2, '0'), label: 'MIN 分' },
-                    { value: String(countdown.seconds).padStart(2, '0'), label: 'SEC 秒' },
-                  ].map((unit) => (
+                  {countdownUnits.map((unit) => (
                     <div
                       key={unit.label}
                       className="bg-tko-ivory border border-tko-foil/10 py-2.5 px-2 text-center"
@@ -167,7 +175,7 @@ const Hero: React.FC = () => {
                   onClick={(e) => scrollToSection(e, 'registration')}
                   className="group inline-flex items-center justify-center gap-3 px-7 py-4 bg-tko-foil text-tko-lemon font-bold text-base tracking-[0.14em] uppercase hover:bg-tko-amber hover:text-white transition-all duration-200 shadow-[0_10px_24px_-12px_rgba(35,31,32,0.45)]"
                 >
-                  <span>立即報名 &amp; 做限動卡</span>
+                  <span>{isEn ? 'Register & Story Pass' : '立即報名 & 做限動卡'}</span>
                   <ArrowRight className="w-5 h-5 group-hover:translate-x-1 transition-transform" />
                 </a>
 
@@ -178,12 +186,12 @@ const Hero: React.FC = () => {
                   className="inline-flex items-center justify-center gap-2 px-7 py-4 bg-white/90 backdrop-blur-sm border border-tko-foil/25 text-tko-foil font-bold text-base tracking-[0.1em] hover:border-tko-foil hover:bg-tko-lemon/50 transition-all duration-200"
                 >
                   <Sparkles className="w-4 h-4 text-tko-amber" />
-                  <span>15 秒測分組</span>
+                  <span>{isEn ? 'Find My Division' : '15 秒測分組'}</span>
                 </a>
               </div>
             </div>
 
-            {/* Right Column: Interactive 3D-Tilt & Origami-Unfold Physical Invitation Card */}
+            {/* Right Column: Official Invitation Card Preview */}
             <div className="lg:col-span-6 flex flex-col items-center lg:items-end">
               <div className="w-full max-w-[560px]">
                 {/* Mode Switcher Pills */}
@@ -193,32 +201,32 @@ const Hero: React.FC = () => {
                       id="invitation-view-front"
                       type="button"
                       onClick={() => setCardView('front')}
-                      className={`inline-flex items-center gap-1.5 px-3 py-1.5 text-[11px] font-mono font-bold tracking-wider uppercase transition-colors ${
+                      className={`inline-flex items-center gap-1.5 px-3.5 py-1.5 text-[11px] font-mono font-bold tracking-wider uppercase transition-colors ${
                         cardView === 'front'
                           ? 'bg-tko-foil text-tko-lemon'
                           : 'text-tko-muted hover:text-tko-foil'
                       }`}
                     >
                       <Layers className="w-3.5 h-3.5" />
-                      <span>封面 COVER · 80×110mm</span>
+                      <span>{isEn ? 'COVER' : '封面 COVER'}</span>
                     </button>
                     <button
                       id="invitation-view-inner"
                       type="button"
                       onClick={() => setCardView('inner')}
-                      className={`inline-flex items-center gap-1.5 px-3 py-1.5 text-[11px] font-mono font-bold tracking-wider uppercase transition-colors ${
+                      className={`inline-flex items-center gap-1.5 px-3.5 py-1.5 text-[11px] font-mono font-bold tracking-wider uppercase transition-colors ${
                         cardView === 'inner'
                           ? 'bg-tko-lemon text-tko-foil'
                           : 'text-tko-muted hover:text-tko-foil'
                       }`}
                     >
                       <BookOpen className="w-3.5 h-3.5" />
-                      <span>展開內頁 INNER · 200×80mm</span>
+                      <span>{isEn ? 'INSIDE' : '內頁 INSIDE'}</span>
                     </button>
                   </div>
                 </div>
 
-                {/* Interactive 3D Origami Stage */}
+                {/* Interactive Invitation Card */}
                 <div
                   id="flip-invitation-card"
                   role="button"
@@ -232,7 +240,11 @@ const Hero: React.FC = () => {
                       toggleCard();
                     }
                   }}
-                  aria-label="點擊切換 2027 實體邀請卡封面與展開內頁"
+                  aria-label={
+                    isEn
+                      ? 'Toggle 2027 Taiwan Kendama Open official invitation cover and inside'
+                      : '切換 2027 臺灣劍玉公開賽邀請卡封面與內頁'
+                  }
                   className="origami-stage group relative cursor-pointer focus:outline-none"
                 >
                   <div
@@ -249,11 +261,14 @@ const Hero: React.FC = () => {
                     <div className="relative bg-white invitation-shadow overflow-hidden border border-tko-foil/10">
                       <img
                         src={cardFrontUrl}
-                        alt="2027 Taiwan Kendama Open 實體邀請卡封面（80×110mm 一摺成品）"
+                        alt={
+                          isEn
+                            ? '2027 Taiwan Kendama Open Official Invitation Cover'
+                            : '2027 臺灣劍玉公開賽官方邀請卡封面'
+                        }
                         className="w-full h-auto block select-none"
                         draggable={false}
                       />
-                      {/* Dynamic foil metallic sheen on hover */}
                       <div
                         className="absolute inset-0 pointer-events-none transition-opacity duration-300"
                         style={{
@@ -263,7 +278,7 @@ const Hero: React.FC = () => {
                       />
                       <div className="absolute top-3 right-3 bg-tko-foil/90 text-tko-lemon px-2.5 py-1 text-[10px] font-mono font-bold tracking-widest uppercase inline-flex items-center gap-1.5 opacity-95 group-hover:bg-tko-amber group-hover:text-white transition-colors">
                         <Maximize2 className="w-3 h-3" />
-                        <span>點擊展開內頁</span>
+                        <span>{isEn ? 'OPEN INVITATION' : '點擊展開內頁'}</span>
                       </div>
                     </div>
                   </div>
@@ -281,11 +296,14 @@ const Hero: React.FC = () => {
                     <div className="relative bg-tko-lemon invitation-shadow overflow-hidden border border-tko-foil/12">
                       <img
                         src={cardInnerUrl}
-                        alt="2027 Taiwan Kendama Open 實體邀請卡展開內頁（200×80mm 完整活動資訊）"
+                        alt={
+                          isEn
+                            ? '2027 Taiwan Kendama Open Official Invitation Inside'
+                            : '2027 臺灣劍玉公開賽官方邀請卡內頁'
+                        }
                         className="w-full h-auto block select-none"
                         draggable={false}
                       />
-                      {/* Realistic center fold crease (壓一線一摺 at 110mm / 55%) */}
                       <div
                         className="absolute inset-y-0 left-[55%] w-[2px] pointer-events-none"
                         style={{
@@ -304,19 +322,23 @@ const Hero: React.FC = () => {
                   </div>
                 </div>
 
-                {/* Spec Caption */}
-                <div className="mt-3.5 flex flex-wrap items-center justify-between gap-2 px-1 text-[11px] font-mono text-tko-muted">
+                {/* Clean Action Caption (no print-spec commentary) */}
+                <div className="mt-3.5 flex items-center justify-between gap-2 px-1 text-[11px] font-mono text-tko-muted">
                   <span className="tracking-wider uppercase">
-                    {cardView === 'front'
-                      ? 'OUTER · 燙黑 + 合版印刷（美雪象牙紙 270g · 移動滑鼠體驗光澤）'
-                      : 'INNER SPREAD · 壓一線一摺完整展開'}
+                    {isEn ? '2027 OFFICIAL INVITATION' : '2027 官方邀請卡'}
                   </span>
                   <button
                     type="button"
                     onClick={toggleCard}
                     className="font-bold tracking-wider text-tko-foil hover:text-tko-amber transition-colors"
                   >
-                    {cardView === 'front' ? '展開內頁 →' : '← 摺回封面'}
+                    {cardView === 'front'
+                      ? isEn
+                        ? 'Open Inside →'
+                        : '展開內頁 →'
+                      : isEn
+                        ? '← Back to Cover'
+                        : '← 返回封面'}
                   </button>
                 </div>
               </div>
@@ -350,7 +372,7 @@ const Hero: React.FC = () => {
           <div className="grid grid-cols-2 lg:grid-cols-4 divide-y lg:divide-y-0 lg:divide-x divide-tko-foil/15">
             <div className="py-5 pr-4 lg:px-6 first:lg:pl-0">
               <div className="font-mono text-[11px] font-bold tracking-[0.2em] uppercase text-tko-amber-dark">
-                DATE · 活動日期
+                {isEn ? 'DATE' : 'DATE · 活動日期'}
               </div>
               <div className="font-heading font-bold text-lg sm:text-xl text-tko-foil tracking-wide mt-1">
                 2027.03.27 — 03.28
@@ -359,16 +381,16 @@ const Hero: React.FC = () => {
 
             <div className="py-5 pl-4 lg:px-6">
               <div className="font-mono text-[11px] font-bold tracking-[0.2em] uppercase text-tko-amber-dark">
-                LOCATION · 地點
+                {isEn ? 'LOCATION' : 'LOCATION · 地點'}
               </div>
               <div className="font-heading font-bold text-lg sm:text-xl text-tko-foil tracking-wide mt-1">
-                KAOHSIUNG, TAIWAN 高雄
+                {isEn ? 'KAOHSIUNG, TAIWAN' : 'KAOHSIUNG, TAIWAN 高雄'}
               </div>
             </div>
 
             <div className="py-5 pr-4 lg:px-6">
               <div className="font-mono text-[11px] font-bold tracking-[0.2em] uppercase text-tko-amber-dark">
-                ORGANIZER · 主辦單位
+                {isEn ? 'ORGANIZER' : 'ORGANIZER · 主辦單位'}
               </div>
               <div className="font-heading font-bold text-lg sm:text-xl text-tko-foil tracking-wide mt-1">
                 SOUTH KENDAMA
@@ -378,7 +400,7 @@ const Hero: React.FC = () => {
             <div className="py-5 pl-4 lg:px-6 flex items-center justify-between">
               <div>
                 <div className="font-mono text-[11px] font-bold tracking-[0.2em] uppercase text-tko-amber-dark">
-                  CO-ORGANIZER · 協辦單位
+                  {isEn ? 'CO-ORGANIZER' : 'CO-ORGANIZER · 協辦單位'}
                 </div>
                 <div className="font-heading font-bold text-lg sm:text-xl text-tko-foil tracking-wide mt-1">
                   CENTRAL KENDAMA
@@ -388,7 +410,7 @@ const Hero: React.FC = () => {
                 href="#details"
                 onClick={(e) => scrollToSection(e, 'details')}
                 className="hidden sm:flex w-10 h-10 items-center justify-center rounded-full border border-tko-foil/20 text-tko-foil hover:bg-tko-foil hover:text-tko-lemon transition-colors"
-                aria-label="向下瀏覽活動內容"
+                aria-label={isEn ? 'Scroll to event categories' : '向下瀏覽活動內容'}
               >
                 <ChevronDown className="w-5 h-5" />
               </a>

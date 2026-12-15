@@ -239,6 +239,15 @@ body {
   }
 }
 
+@keyframes tkoMarqueeReverse {
+  0% {
+    transform: translateX(-50%);
+  }
+  100% {
+    transform: translateX(0);
+  }
+}
+
 .animate-tko-marquee {
   display: flex;
   width: max-content;
@@ -246,6 +255,23 @@ body {
 }
 
 .animate-tko-marquee:hover {
+  animation-play-state: paused;
+}
+
+.animate-sponsor-marquee {
+  display: flex;
+  width: max-content;
+  animation: tkoMarquee 36s linear infinite;
+}
+
+.animate-sponsor-marquee-reverse {
+  display: flex;
+  width: max-content;
+  animation: tkoMarqueeReverse 42s linear infinite;
+}
+
+.sponsor-track-wrap:hover .animate-sponsor-marquee,
+.sponsor-track-wrap:hover .animate-sponsor-marquee-reverse {
   animation-play-state: paused;
 }
 
@@ -280,6 +306,8 @@ body {
 
 @media (prefers-reduced-motion: reduce) {
   .animate-tko-marquee,
+  .animate-sponsor-marquee,
+  .animate-sponsor-marquee-reverse,
   .animate-ripple-breath,
   .animate-fade-slide-up,
   .animate-fade-in,

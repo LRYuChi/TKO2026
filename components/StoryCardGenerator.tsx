@@ -3,6 +3,7 @@ import { createPortal } from 'react-dom';
 import { Download, Sparkles, Check, Smartphone, Share2, X } from 'lucide-react';
 import { TkoBrandLogo } from './BrandMotifs';
 import { DivisionId } from '../data/eventData';
+import { useLanguage } from '../contexts/LanguageContext';
 
 interface StoryCardGeneratorProps {
   selectedDivision: DivisionId;
@@ -21,13 +22,13 @@ const DIVISION_ORDER = [
   'freestyle_pro',
 ] as const;
 
-const DIVISION_LABELS: Record<string, { zh: string; en: string }> = {
-  novice: { zh: '新手組', en: 'NOVICE' },
-  beginner: { zh: '初階組', en: 'BEGINNER' },
-  advanced: { zh: '進階組', en: 'ADVANCED' },
-  challenge: { zh: '挑戰組', en: 'CHALLENGE' },
-  freestyle_open: { zh: 'Freestyle 公開組', en: 'FREESTYLE OPEN' },
-  freestyle_pro: { zh: 'Freestyle PRO 組', en: 'FREESTYLE PRO' },
+const DIVISION_LABELS: Record<string, { zh: string; en: string; enShort: string }> = {
+  novice: { zh: '新手組', en: 'NOVICE', enShort: 'Novice' },
+  beginner: { zh: '初階組', en: 'BEGINNER', enShort: 'Beginner' },
+  advanced: { zh: '進階組', en: 'ADVANCED', enShort: 'Advanced' },
+  challenge: { zh: '挑戰組', en: 'CHALLENGE', enShort: 'Challenge' },
+  freestyle_open: { zh: 'Freestyle 公開組', en: 'FREESTYLE OPEN', enShort: 'Freestyle Open' },
+  freestyle_pro: { zh: 'Freestyle PRO 組', en: 'FREESTYLE PRO', enShort: 'Freestyle PRO' },
 };
 
 const TKO_LOGO_SVG_STRING = (fillHex: string) =>
@@ -45,6 +46,7 @@ const StoryCardGenerator: React.FC<StoryCardGeneratorProps> = ({
   selectedPassName,
   isStudent,
 }) => {
+  const { isEn } = useLanguage();
   const [playerName, setPlayerName] = useState('');
   const [cardDivisions, setCardDivisions] = useState<string[]>([selectedDivision]);
   const [theme, setTheme] = useState<StoryTheme>('lemon');
@@ -64,12 +66,10 @@ const StoryCardGenerator: React.FC<StoryCardGeneratorProps> = ({
   const toggleDivision = (key: string) => {
     setCardDivisions((prev) => {
       if (prev.includes(key)) {
-        // Ensure at least one division remains selected
         if (prev.length === 1) return prev;
         return prev.filter((item) => item !== key);
       }
       const next = [...prev, key];
-      // Keep canonical display order
       return DIVISION_ORDER.filter((id) => next.includes(id));
     });
   };
@@ -82,7 +82,8 @@ const StoryCardGenerator: React.FC<StoryCardGeneratorProps> = ({
   const themeConfig: Record<
     StoryTheme,
     {
-      label: string;
+      labelZh: string;
+      labelEn: string;
       bg: string;
       fg: string;
       accent: string;
@@ -96,7 +97,8 @@ const StoryCardGenerator: React.FC<StoryCardGeneratorProps> = ({
     }
   > = {
     lemon: {
-      label: '檸檬黃 LEMON',
+      labelZh: '亮黃',
+      labelEn: 'Lemon',
       bg: '#E6EE52',
       fg: '#231F20',
       accent: '#F47026',
@@ -109,7 +111,8 @@ const StoryCardGenerator: React.FC<StoryCardGeneratorProps> = ({
       previewClass: 'bg-tko-lemon text-tko-foil border-tko-foil/20',
     },
     foil: {
-      label: '燙黑 FOIL',
+      labelZh: '暗黑',
+      labelEn: 'Dark',
       bg: '#181617',
       fg: '#FFFFFF',
       accent: '#E6EE52',
@@ -122,7 +125,8 @@ const StoryCardGenerator: React.FC<StoryCardGeneratorProps> = ({
       previewClass: 'foil-surface text-white border-white/15',
     },
     ivory: {
-      label: '象牙紙 IVORY',
+      labelZh: '象牙白',
+      labelEn: 'Ivory',
       bg: '#F7F7F5',
       fg: '#231F20',
       accent: '#F47026',
@@ -139,7 +143,6 @@ const StoryCardGenerator: React.FC<StoryCardGeneratorProps> = ({
   const t = themeConfig[theme];
 
   const renderStoryCanvas = async (): Promise<{ blob: Blob; dataUrl: string; filename: string }> => {
-    // Wait for web fonts to be ready before drawing text onto Canvas
     if (document.fonts?.ready) {
       await document.fonts.ready;
     }
@@ -154,25 +157,23 @@ const StoryCardGenerator: React.FC<StoryCardGeneratorProps> = ({
     ctx.fillStyle = t.bg;
     ctx.fillRect(0, 0, 1080, 1920);
 
-    // 2. Signature Concentric Glowing Rings
-    ctx.save();
-    for (let i = 0; i < 7; i++) {
+    // 2. Signature 2027 Concentric Ripples
+    ctx.strokeStyle = t.ring;
+    ctx.lineWidth = 28;
+    [220, 380, 560, 760].forEach((r) => {
       ctx.beginPath();
-      ctx.arc(840, 420, 160 + i * 115, 0, Math.PI * 2);
-      ctx.strokeStyle = t.ring;
-      ctx.lineWidth = Math.max(8, 26 - i * 2.4);
+      ctx.arc(860, 520, r, 0, Math.PI * 2);
       ctx.stroke();
-    }
-    ctx.restore();
+    });
 
-    // 3. Outer Frame Border & Top Eyebrow
-    ctx.strokeStyle = theme === 'foil' ? 'rgba(255,255,255,0.16)' : 'rgba(35,31,32,0.16)';
-    ctx.lineWidth = 3;
+    // 3. Top Header Frame Line
+    ctx.strokeStyle = theme === 'foil' ? 'rgba(255,255,255,0.18)' : 'rgba(35,31,32,0.16)';
+    ctx.lineWidth = 2;
     ctx.strokeRect(64, 64, 952, 1792);
 
     ctx.fillStyle = t.accent;
-    ctx.font = '700 32px "JetBrains Mono", monospace';
-    ctx.fillText('OFFICIAL COMPETITOR PASS · 2027 TKO', 112, 160);
+    ctx.font = '700 28px "JetBrains Mono", monospace';
+    ctx.fillText('OFFICIAL COMPETITOR PASS  ·  2027 TKO', 112, 165);
 
     // 4. Monumental Title Lockup
     ctx.fillStyle = t.fg;
@@ -188,7 +189,11 @@ const StoryCardGenerator: React.FC<StoryCardGeneratorProps> = ({
 
     ctx.fillStyle = t.sub;
     ctx.font = '600 34px "IBM Plex Sans TC", sans-serif';
-    ctx.fillText('臺灣劍玉公開賽 · 高雄 KAOHSIUNG', 112, 630);
+    ctx.fillText(
+      isEn ? 'KAOHSIUNG, TAIWAN · MARCH 27–28' : '臺灣劍玉公開賽 · 高雄 KAOHSIUNG',
+      112,
+      630
+    );
 
     // 5. Center Player Ticket Block (sized comfortably for up to 6 multi-select divisions)
     const ticketY = 696;
@@ -201,10 +206,10 @@ const StoryCardGenerator: React.FC<StoryCardGeneratorProps> = ({
 
     // Badge inside ticket
     ctx.fillStyle = t.badgeBg;
-    ctx.fillRect(160, ticketY + 48, 360, 58);
+    ctx.fillRect(160, ticketY + 48, isEn ? 410 : 360, 58);
     ctx.fillStyle = t.badgeFg;
     ctx.font = '700 26px "JetBrains Mono", monospace';
-    ctx.fillText("I'M IN · 參戰宣言", 188, ticketY + 86);
+    ctx.fillText(isEn ? "I'M IN · READY TO COMPETE" : "I'M IN · 參戰宣言", 184, ticketY + 86);
 
     // Player handle
     ctx.fillStyle = theme === 'foil' ? '#FFFFFF' : '#231F20';
@@ -232,7 +237,11 @@ const StoryCardGenerator: React.FC<StoryCardGeneratorProps> = ({
     if (selectedDivInfos.length === 1) {
       ctx.fillStyle = theme === 'foil' ? '#FFFFFF' : '#231F20';
       ctx.font = '700 58px "IBM Plex Sans TC", sans-serif';
-      ctx.fillText(selectedDivInfos[0].zh, 160, ticketY + 382);
+      ctx.fillText(
+        isEn ? selectedDivInfos[0].enShort : selectedDivInfos[0].zh,
+        160,
+        ticketY + 382
+      );
     } else {
       ctx.font = '700 30px "IBM Plex Sans TC", sans-serif';
       let cursorX = 160;
@@ -243,7 +252,8 @@ const StoryCardGenerator: React.FC<StoryCardGeneratorProps> = ({
       const gapY = 14;
 
       for (const info of selectedDivInfos) {
-        const textW = ctx.measureText(info.zh).width;
+        const labelText = isEn ? info.enShort : info.zh;
+        const textW = ctx.measureText(labelText).width;
         const pillW = textW + 40;
         if (cursorX + pillW > maxX && cursorX > 160) {
           cursorX = 160;
@@ -257,7 +267,7 @@ const StoryCardGenerator: React.FC<StoryCardGeneratorProps> = ({
           ctx.strokeRect(cursorX, cursorY, pillW, pillH);
         }
         ctx.fillStyle = t.pillFg;
-        ctx.fillText(info.zh, cursorX + 20, cursorY + 39);
+        ctx.fillText(labelText, cursorX + 20, cursorY + 39);
         cursorX += pillW + gapX;
       }
     }
@@ -265,7 +275,9 @@ const StoryCardGenerator: React.FC<StoryCardGeneratorProps> = ({
     // Pass info line at bottom of ticket
     ctx.fillStyle = t.sub;
     ctx.font = '500 27px "IBM Plex Sans TC", sans-serif';
-    const passLine = `${selectedPassName}${isStudent ? ' · 學生專屬優惠' : ''}`;
+    const passLine = `${selectedPassName}${
+      isStudent ? (isEn ? ' · Student Discount' : ' · 學生專屬優惠') : ''
+    }`;
     ctx.fillText(passLine, 160, ticketY + ticketH - 40);
 
     // 6. Big Date Lockup (3 MARCH 27/28)
@@ -313,12 +325,8 @@ const StoryCardGenerator: React.FC<StoryCardGeneratorProps> = ({
     const safeHandle = displayHandle.replace(/[^a-zA-Z0-9_-]/g, '') || 'player';
     const filename = `TKO2027-Story-${safeHandle}.png`;
     const dataUrl = canvas.toDataURL('image/png');
-
     const blob = await new Promise<Blob>((resolve, reject) => {
-      canvas.toBlob((b) => {
-        if (b) resolve(b);
-        else reject(new Error('Failed to export PNG blob'));
-      }, 'image/png');
+      canvas.toBlob((b) => (b ? resolve(b) : reject(new Error('PNG export failed'))), 'image/png');
     });
 
     return { blob, dataUrl, filename };
@@ -326,14 +334,13 @@ const StoryCardGenerator: React.FC<StoryCardGeneratorProps> = ({
 
   const triggerBlobDownload = (blob: Blob, filename: string) => {
     const objectUrl = URL.createObjectURL(blob);
-    const a = document.createElement('a');
-    a.href = objectUrl;
-    a.download = filename;
-    a.rel = 'noopener';
-    document.body.appendChild(a);
-    a.click();
-    document.body.removeChild(a);
-    window.setTimeout(() => URL.revokeObjectURL(objectUrl), 15000);
+    const link = document.createElement('a');
+    link.href = objectUrl;
+    link.download = filename;
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+    window.setTimeout(() => URL.revokeObjectURL(objectUrl), 1500);
   };
 
   const handleSaveOrDownload = async () => {
@@ -341,42 +348,40 @@ const StoryCardGenerator: React.FC<StoryCardGeneratorProps> = ({
     setIsGenerating(true);
     try {
       const { blob, dataUrl, filename } = await renderStoryCanvas();
-      const mobile = isMobileDevice();
+      setMobilePreviewBlob(blob);
 
-      if (mobile) {
-        // Layer 1: Mobile Native Share Sheet (iOS Safari / Android Chrome -> Save Image to Photos / Share to IG)
-        const file = new File([blob], filename, { type: 'image/png' });
-        const nav = navigator as Navigator & {
-          canShare?: (data: { files?: File[] }) => boolean;
-        };
-        if (typeof nav.share === 'function' && nav.canShare?.({ files: [file] })) {
-          try {
-            await nav.share({
-              files: [file],
-              title: '2027 TKO 臺灣劍玉公開賽參戰預覽卡',
-            });
-            setStatusMessage('已開啟系統分享／存圖選單！');
-            window.setTimeout(() => setStatusMessage(null), 3000);
+      const mobile = isMobileDevice();
+      const file = new File([blob], filename, { type: 'image/png' });
+      const nav = navigator as Navigator & {
+        canShare?: (data: { files?: File[] }) => boolean;
+      };
+
+      if (mobile && typeof nav.share === 'function' && nav.canShare?.({ files: [file] })) {
+        try {
+          await nav.share({
+            files: [file],
+            title: isEn ? '2027 TKO Competitor Story Pass' : '2027 TKO 臺灣劍玉公開賽參戰卡',
+            text: isEn
+              ? 'See you in Kaohsiung on March 27–28, 2027! #2027TKO #TaiwanKendamaOpen'
+              : '2027/3/27–28 高雄見！ #2027TKO #臺灣劍玉公開賽',
+          });
+          setStatusMessage(isEn ? 'Opened share sheet!' : '已開啟分享與存圖！');
+          window.setTimeout(() => setStatusMessage(null), 2800);
+          return;
+        } catch (err) {
+          if (err instanceof DOMException && err.name === 'AbortError') {
             return;
-          } catch (err) {
-            if ((err as DOMException)?.name === 'AbortError') {
-              return;
-            }
-            // Fall through to long-press modal if share failed
           }
         }
+      }
 
-        // Layer 2 (Mobile / LINE / IG WebView Guaranteed Fallback): Fullscreen Long-Press Save Modal
-        setMobilePreviewBlob(blob);
+      if (mobile) {
         setMobilePreviewUrl(dataUrl);
-        setStatusMessage('請於彈出視窗長按圖片儲存至手機相簿');
-        window.setTimeout(() => setStatusMessage(null), 3500);
         return;
       }
 
-      // Desktop: Reliable Blob URL Download
       triggerBlobDownload(blob, filename);
-      setStatusMessage('已下載 9:16 限動圖！');
+      setStatusMessage(isEn ? '9:16 Story PNG Saved!' : '已下載 9:16 限動圖！');
       window.setTimeout(() => setStatusMessage(null), 2800);
     } finally {
       setIsGenerating(false);
@@ -412,7 +417,10 @@ const StoryCardGenerator: React.FC<StoryCardGeneratorProps> = ({
     };
     if (typeof nav.share === 'function' && nav.canShare?.({ files: [file] })) {
       try {
-        await nav.share({ files: [file], title: '2027 TKO 參戰預覽卡' });
+        await nav.share({
+          files: [file],
+          title: isEn ? '2027 TKO Story Pass' : '2027 TKO 參戰預覽卡',
+        });
       } catch {
         // User dismissed share sheet
       }
@@ -430,13 +438,17 @@ const StoryCardGenerator: React.FC<StoryCardGeneratorProps> = ({
           <div>
             <div className="inline-flex items-center gap-2 bg-tko-lemon text-tko-foil px-3 py-1 text-[11px] font-mono font-bold tracking-[0.2em] uppercase mb-4">
               <Sparkles className="w-3.5 h-3.5" />
-              <span>IG STORY PASS GENERATOR · 免費社群分享卡</span>
+              <span>
+                {isEn ? 'IG STORY PASS GENERATOR' : 'IG STORY PASS · 專屬參戰限動卡'}
+              </span>
             </div>
             <h3 className="text-2xl sm:text-3xl font-bold text-tko-foil mb-2">
-              製作你的 2027 TKO 參戰預覽卡
+              {isEn ? 'Create Your 2027 TKO Story Pass' : '製作你的 2027 TKO 參戰預覽卡'}
             </h3>
             <p className="text-sm sm:text-base text-tko-muted leading-relaxed mb-7">
-              輸入暱稱或 IG 帳號、複選參賽組別並挑選主視覺配色，一鍵儲存 9:16 高畫質限時動態圖，號召全台劍友高雄見！
+              {isEn
+                ? 'Enter your player handle, pick one or multiple divisions, choose a theme, and save a crisp 9:16 IG Story card to share with the kendama community.'
+                : '輸入暱稱或 IG 帳號、複選參賽組別並挑選配色，一鍵儲存 9:16 高畫質限時動態圖，號召全台劍友高雄見！'}
             </p>
 
             <div className="space-y-5">
@@ -446,7 +458,7 @@ const StoryCardGenerator: React.FC<StoryCardGeneratorProps> = ({
                   htmlFor="story-player-name"
                   className="block font-mono text-xs font-bold uppercase tracking-wider text-tko-foil mb-2"
                 >
-                  選手暱稱 / IG 帳號
+                  {isEn ? 'Player Name / Instagram Handle' : '選手暱稱 / IG 帳號'}
                 </label>
                 <input
                   id="story-player-name"
@@ -454,7 +466,7 @@ const StoryCardGenerator: React.FC<StoryCardGeneratorProps> = ({
                   maxLength={24}
                   value={playerName}
                   onChange={(e) => setPlayerName(e.target.value)}
-                  placeholder="例如：@south_kendama"
+                  placeholder={isEn ? 'e.g. @south_kendama' : '例如：@south_kendama'}
                   className="w-full px-4 py-3 bg-tko-ivory border border-tko-foil/20 text-tko-foil font-medium focus:outline-none focus:border-tko-amber transition-colors"
                 />
               </div>
@@ -463,10 +475,10 @@ const StoryCardGenerator: React.FC<StoryCardGeneratorProps> = ({
               <div>
                 <div className="flex items-center justify-between gap-2 mb-2">
                   <span className="font-mono text-xs font-bold uppercase tracking-wider text-tko-foil">
-                    宣告參賽組別（可複選）
+                    {isEn ? 'Divisions (Multi-Select)' : '宣告參賽組別（可複選）'}
                   </span>
                   <span className="font-mono text-[11px] font-bold text-tko-amber-dark">
-                    已選 {cardDivisions.length} 項
+                    {isEn ? `${cardDivisions.length} selected` : `已選 ${cardDivisions.length} 項`}
                   </span>
                 </div>
                 <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
@@ -487,7 +499,7 @@ const StoryCardGenerator: React.FC<StoryCardGeneratorProps> = ({
                         }`}
                       >
                         {isSelected && <Check className="w-3.5 h-3.5 shrink-0 stroke-[3]" />}
-                        <span>{val.zh}</span>
+                        <span>{isEn ? val.enShort : val.zh}</span>
                       </button>
                     );
                   })}
@@ -497,7 +509,7 @@ const StoryCardGenerator: React.FC<StoryCardGeneratorProps> = ({
               {/* Theme Switcher */}
               <div>
                 <span className="block font-mono text-xs font-bold uppercase tracking-wider text-tko-foil mb-2">
-                  海報主題配色
+                  {isEn ? 'Card Theme' : '卡片配色'}
                 </span>
                 <div className="flex flex-wrap gap-2.5">
                   {(['lemon', 'foil', 'ivory'] as StoryTheme[]).map((key) => (
@@ -516,7 +528,7 @@ const StoryCardGenerator: React.FC<StoryCardGeneratorProps> = ({
                         className="w-3.5 h-3.5 border border-tko-foil/25"
                         style={{ backgroundColor: themeConfig[key].bg }}
                       />
-                      <span>{themeConfig[key].label}</span>
+                      <span>{isEn ? themeConfig[key].labelEn : themeConfig[key].labelZh}</span>
                     </button>
                   ))}
                 </div>
@@ -542,7 +554,13 @@ const StoryCardGenerator: React.FC<StoryCardGeneratorProps> = ({
                   <>
                     <Download className="w-4 h-4" />
                     <span>
-                      {isGenerating ? '生成高畫質圖檔中...' : '下載 / 儲存 9:16 限動圖'}
+                      {isGenerating
+                        ? isEn
+                          ? 'Generating PNG...'
+                          : '生成高畫質圖檔中...'
+                        : isEn
+                          ? 'Save 9:16 Story PNG'
+                          : '下載 / 儲存 9:16 限動圖'}
                     </span>
                   </>
                 )}
@@ -556,14 +574,15 @@ const StoryCardGenerator: React.FC<StoryCardGeneratorProps> = ({
                 className="inline-flex items-center justify-center gap-2 px-4 py-3.5 bg-tko-ivory border border-tko-foil/25 text-tko-foil font-bold text-xs tracking-wider hover:bg-tko-lemon/60 hover:border-tko-foil transition-colors"
               >
                 <Smartphone className="w-4 h-4 text-tko-amber-dark" />
-                <span>手機長按存相簿</span>
+                <span>{isEn ? 'Mobile Long-Press Save' : '手機長按存相簿'}</span>
               </button>
             </div>
 
-            <div className="flex flex-wrap items-center justify-between gap-2 font-mono text-[11px] text-tko-muted">
-              <span>1080 × 1920px PNG · 支援 iOS / Android 分享存圖</span>
-              <span>LINE / IG 內建瀏覽器點「手機長按存相簿」最穩</span>
-            </div>
+            <p className="font-mono text-[11px] text-tko-muted">
+              {isEn
+                ? 'Supports direct save on iOS & Android. In LINE / Instagram browsers, tap "Mobile Long-Press Save".'
+                : '支援 iOS / Android 直接儲存；使用 LINE / IG 內建瀏覽器時，點「手機長按存相簿」最穩定。'}
+            </p>
           </div>
         </div>
 
@@ -614,7 +633,7 @@ const StoryCardGenerator: React.FC<StoryCardGeneratorProps> = ({
                 className="inline-block px-2 py-0.5 font-mono text-[9px] font-bold tracking-widest uppercase mb-1.5"
                 style={{ backgroundColor: t.badgeBg, color: t.badgeFg }}
               >
-                I&apos;M IN · 參戰宣言
+                {isEn ? "I'M IN · READY" : "I'M IN · 參戰宣言"}
               </span>
               <div className="font-bold text-base truncate mb-2">{displayHandle}</div>
               <div className="pt-2 border-t border-current/15">
@@ -629,13 +648,13 @@ const StoryCardGenerator: React.FC<StoryCardGeneratorProps> = ({
 
                 {selectedDivInfos.length === 1 ? (
                   <div className="font-bold text-base leading-snug">
-                    {selectedDivInfos[0].zh}
+                    {isEn ? selectedDivInfos[0].enShort : selectedDivInfos[0].zh}
                   </div>
                 ) : (
                   <div className="flex flex-wrap gap-1 mt-1">
                     {selectedDivInfos.map((info) => (
                       <span
-                        key={info.zh}
+                        key={info.en}
                         className="px-1.5 py-0.5 text-[10px] font-bold leading-tight"
                         style={{
                           backgroundColor: t.pillBg,
@@ -643,7 +662,7 @@ const StoryCardGenerator: React.FC<StoryCardGeneratorProps> = ({
                           border: theme === 'foil' ? '1px solid #E6EE52' : undefined,
                         }}
                       >
-                        {info.zh}
+                        {isEn ? info.enShort : info.zh}
                       </span>
                     ))}
                   </div>
@@ -651,7 +670,7 @@ const StoryCardGenerator: React.FC<StoryCardGeneratorProps> = ({
 
                 <div className="text-[10px] opacity-70 mt-1.5 truncate">
                   {selectedPassName}
-                  {isStudent ? ' · 學生優惠' : ''}
+                  {isStudent ? (isEn ? ' · Student' : ' · 學生優惠') : ''}
                 </div>
               </div>
             </div>
@@ -692,12 +711,12 @@ const StoryCardGenerator: React.FC<StoryCardGeneratorProps> = ({
             </div>
           </div>
           <span className="mt-3 font-mono text-[11px] text-tko-muted">
-            即時預覽 · 點擊左側下載或長按存相簿
+            {isEn ? 'Live Preview · 9:16 Story Format' : '即時預覽 · 9:16 限動格式'}
           </span>
         </div>
       </div>
 
-      {/* Mobile-Friendly Long-Press Save Modal (Guaranteed to work in iOS Safari, LINE & IG WebViews) */}
+      {/* Mobile-Friendly Long-Press Save Modal (via React Portal) */}
       {mobilePreviewUrl &&
         typeof document !== 'undefined' &&
         createPortal(
@@ -705,7 +724,7 @@ const StoryCardGenerator: React.FC<StoryCardGeneratorProps> = ({
             id="story-save-modal"
             role="dialog"
             aria-modal="true"
-            aria-label="儲存 2027 TKO 9:16 限動圖片"
+            aria-label={isEn ? 'Save 2027 TKO 9:16 Story Image' : '儲存 2027 TKO 9:16 限動圖片'}
             className="fixed inset-0 z-[100] bg-tko-foil/92 backdrop-blur-sm flex flex-col items-center justify-center p-4"
             onClick={() => setMobilePreviewUrl(null)}
           >
@@ -716,14 +735,18 @@ const StoryCardGenerator: React.FC<StoryCardGeneratorProps> = ({
               <div className="bg-tko-lemon text-tko-foil px-4 py-3 flex items-center justify-between gap-2 border-b border-tko-foil/15">
                 <div className="flex items-center gap-2 text-xs font-bold">
                   <Smartphone className="w-4 h-4 text-tko-amber-dark shrink-0" />
-                  <span>長按下方圖片 → 儲存到手機相簿</span>
+                  <span>
+                    {isEn
+                      ? 'Long-press image below → Save to Photos'
+                      : '長按下方圖片 → 儲存到手機相簿'}
+                  </span>
                 </div>
                 <button
                   id="story-save-modal-close"
                   type="button"
                   onClick={() => setMobilePreviewUrl(null)}
                   className="p-1 text-tko-foil hover:bg-tko-foil hover:text-tko-lemon transition-colors"
-                  aria-label="關閉預覽"
+                  aria-label={isEn ? 'Close preview' : '關閉預覽'}
                 >
                   <X className="w-4 h-4" />
                 </button>
@@ -733,7 +756,11 @@ const StoryCardGenerator: React.FC<StoryCardGeneratorProps> = ({
                 <img
                   id="story-generated-img"
                   src={mobilePreviewUrl}
-                  alt="2027 TKO 9:16 限時動態預覽圖（長按即可儲存）"
+                  alt={
+                    isEn
+                      ? '2027 TKO 9:16 Story Pass (Long-press to save)'
+                      : '2027 TKO 9:16 限時動態預覽圖（長按即可儲存）'
+                  }
                   className="w-full max-h-[68vh] object-contain shadow-lg border border-tko-foil/15"
                 />
               </div>
@@ -745,7 +772,7 @@ const StoryCardGenerator: React.FC<StoryCardGeneratorProps> = ({
                   className="flex-1 inline-flex items-center justify-center gap-1.5 py-2.5 px-3 bg-tko-foil text-tko-lemon text-xs font-bold tracking-wider uppercase hover:bg-tko-amber hover:text-white transition-colors"
                 >
                   <Download className="w-3.5 h-3.5" />
-                  <span>直接下載 PNG</span>
+                  <span>{isEn ? 'Download PNG' : '直接下載 PNG'}</span>
                 </button>
                 {typeof navigator !== 'undefined' && typeof navigator.share === 'function' && (
                   <button
@@ -754,13 +781,13 @@ const StoryCardGenerator: React.FC<StoryCardGeneratorProps> = ({
                     className="inline-flex items-center justify-center gap-1.5 py-2.5 px-3 bg-tko-lemon text-tko-foil text-xs font-bold tracking-wider uppercase hover:bg-tko-amber hover:text-white transition-colors"
                   >
                     <Share2 className="w-3.5 h-3.5" />
-                    <span>分享</span>
+                    <span>{isEn ? 'Share' : '分享'}</span>
                   </button>
                 )}
               </div>
             </div>
           </div>,
-          document.body,
+          document.body
         )}
     </div>
   );

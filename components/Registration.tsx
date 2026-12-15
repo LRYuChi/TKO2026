@@ -3,6 +3,7 @@ import { Check, GraduationCap, Info } from 'lucide-react';
 import { TkoBrandLogo } from './BrandMotifs';
 import StoryCardGenerator from './StoryCardGenerator';
 import { DivisionId, PASS_OPTIONS, PassOption } from '../data/eventData';
+import { useLanguage } from '../contexts/LanguageContext';
 
 interface RegistrationProps {
   selectedDivision: DivisionId;
@@ -11,6 +12,7 @@ interface RegistrationProps {
 const STUDENT_DISCOUNT = 500;
 
 const Registration: React.FC<RegistrationProps> = ({ selectedDivision }) => {
+  const { isEn } = useLanguage();
   const [selectedPassId, setSelectedPassId] = useState<PassOption['id']>('entry');
   const [isStudent, setIsStudent] = useState(false);
 
@@ -36,15 +38,17 @@ const Registration: React.FC<RegistrationProps> = ({ selectedDivision }) => {
               <span className="h-[1px] w-8 bg-tko-foil/20" />
             </div>
             <h2 className="text-4xl sm:text-5xl md:text-6xl font-heading font-extrabold text-tko-foil tracking-tight leading-none">
-              報名資訊
+              {isEn ? 'Registration' : '報名資訊'}
             </h2>
           </div>
           <p className="text-tko-muted text-base sm:text-lg max-w-xl leading-relaxed">
-            預計一月初開放 Google 表單線上報名。點選下方方案並切換學生身份，立即試算費用並生成你的專屬 IG 限動參賽預覽卡！
+            {isEn
+              ? 'Online registration opens in early January. Select a pass tier and toggle student status to preview your fee and create your official IG Story Pass.'
+              : '預計一月初開放線上報名。點選下方方案並切換學生身份，立即試算費用並生成你的專屬 IG 限動參賽預覽卡！'}
           </p>
         </div>
 
-        {/* Interactive Student Discount Toggle + Live Fee Estimator Bar */}
+        {/* Student Discount Toggle + Live Fee Estimator Bar */}
         <div className="mb-12 max-w-6xl mx-auto bg-white border border-tko-foil/15 p-5 sm:p-6 flex flex-col md:flex-row items-start md:items-center justify-between gap-5 paper-shadow">
           <div className="flex items-center gap-4">
             <div className="w-12 h-12 bg-tko-lemon border border-tko-foil/15 flex items-center justify-center shrink-0 text-tko-foil">
@@ -52,11 +56,20 @@ const Registration: React.FC<RegistrationProps> = ({ selectedDivision }) => {
             </div>
             <div>
               <div className="font-mono text-[11px] font-bold tracking-[0.2em] uppercase text-tko-amber">
-                INTERACTIVE FEE ESTIMATOR · 學生專屬優惠試算
+                {isEn ? 'STUDENT DISCOUNT' : 'STUDENT DISCOUNT · 學生專屬優惠'}
               </div>
               <p className="text-tko-ink text-sm sm:text-base font-medium mt-0.5">
-                持有效學生證現場簽到核驗，所有方案現折{' '}
-                <strong className="text-tko-amber-dark">NT$500</strong>
+                {isEn ? (
+                  <>
+                    Present a valid student ID at venue check-in for{' '}
+                    <strong className="text-tko-amber-dark">NT$500 OFF</strong> any pass
+                  </>
+                ) : (
+                  <>
+                    持有效學生證現場簽到核驗，所有方案現折{' '}
+                    <strong className="text-tko-amber-dark">NT$500</strong>
+                  </>
+                )}
               </p>
             </div>
           </div>
@@ -85,12 +98,20 @@ const Registration: React.FC<RegistrationProps> = ({ selectedDivision }) => {
                   }`}
                 />
               </span>
-              <span>{isStudent ? '已套用學生折抵 (-NT$500)' : '我有有效學生證'}</span>
+              <span>
+                {isStudent
+                  ? isEn
+                    ? 'Student Discount Applied (-NT$500)'
+                    : '已套用學生折抵 (-NT$500)'
+                  : isEn
+                    ? 'I Have a Valid Student ID'
+                    : '我有有效學生證'}
+              </span>
             </button>
 
             <div className="text-right font-mono">
               <div className="text-[10px] uppercase tracking-widest text-tko-muted">
-                已選：{selectedPass.name}
+                {isEn ? `Selected: ${selectedPass.nameEn}` : `已選：${selectedPass.name}`}
               </div>
               <div className="text-lg font-bold text-tko-foil">
                 {computedPrice !== null ? (
@@ -106,7 +127,12 @@ const Registration: React.FC<RegistrationProps> = ({ selectedDivision }) => {
                   </>
                 ) : (
                   <span className="text-tko-amber-dark">
-                    TBD {isStudent ? '(學生再折 $500)' : ''}
+                    TBD{' '}
+                    {isStudent
+                      ? isEn
+                        ? '(-NT$500 Student)'
+                        : '(學生再折 $500)'
+                      : ''}
                   </span>
                 )}
               </div>
@@ -114,7 +140,7 @@ const Registration: React.FC<RegistrationProps> = ({ selectedDivision }) => {
           </div>
         </div>
 
-        {/* 3 Interactive Printed Event Pass Cards */}
+        {/* 3 Event Pass Cards */}
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-7 max-w-6xl mx-auto items-stretch">
           {PASS_OPTIONS.map((pass) => {
             const isSelected = selectedPassId === pass.id;
@@ -122,6 +148,9 @@ const Registration: React.FC<RegistrationProps> = ({ selectedDivision }) => {
               pass.basePrice !== null
                 ? Math.max(0, pass.basePrice - (isStudent ? STUDENT_DISCOUNT : 0))
                 : null;
+            const passName = isEn ? pass.nameEn : pass.name;
+            const passSubtitle = isEn ? pass.subtitleEn : pass.subtitle;
+            const passPerks = isEn ? pass.perksEn : pass.perks;
 
             const containerClass = pass.highlight
               ? `bg-tko-lemon border-2 ${
@@ -182,11 +211,11 @@ const Registration: React.FC<RegistrationProps> = ({ selectedDivision }) => {
                         pass.dark ? 'text-white' : 'text-tko-foil'
                       }`}
                     >
-                      {pass.name}
+                      {passName}
                     </h3>
                     {isSelected && (
                       <span
-                        className={`font-mono text-[10px] font-bold px-2 py-0.5 uppercase tracking-wider ${
+                        className={`font-mono text-[10px] font-bold px-2 py-0.5 uppercase tracking-wider shrink-0 ${
                           pass.dark
                             ? 'bg-tko-lemon text-tko-foil'
                             : 'bg-tko-foil text-tko-lemon'
@@ -239,14 +268,16 @@ const Registration: React.FC<RegistrationProps> = ({ selectedDivision }) => {
                     }`}
                   >
                     {isStudent && cardPrice === null
-                      ? `${pass.subtitle}（學生再折 NT$500）`
-                      : pass.subtitle}
+                      ? isEn
+                        ? `${passSubtitle} (-NT$500 Student)`
+                        : `${passSubtitle}（學生再折 NT$500）`
+                      : passSubtitle}
                   </p>
 
                   <div className={`${pass.dark ? 'ticket-divider-light' : 'ticket-divider'} mb-6`} />
 
                   <ul className="space-y-4 mb-8">
-                    {pass.perks.map((perk) => (
+                    {passPerks.map((perk) => (
                       <li key={perk} className="flex items-start gap-3">
                         <Check
                           className={`w-5 h-5 shrink-0 mt-0.5 ${
@@ -290,17 +321,23 @@ const Registration: React.FC<RegistrationProps> = ({ selectedDivision }) => {
                         : 'bg-tko-ivory text-tko-foil border border-tko-foil/25 hover:bg-tko-foil hover:text-tko-lemon'
                   }`}
                 >
-                  {isSelected ? '已選擇 · 預約製作參賽卡 ↓' : '選擇此方案試算'}
+                  {isSelected
+                    ? isEn
+                      ? 'Selected · Build Story Pass ↓'
+                      : '已選擇 · 製作參賽卡 ↓'
+                    : isEn
+                      ? 'Select This Pass'
+                      : '選擇此方案'}
                 </button>
               </div>
             );
           })}
         </div>
 
-        {/* Live 9:16 IG Story Pass Generator */}
+        {/* 9:16 IG Story Pass Generator */}
         <StoryCardGenerator
           selectedDivision={selectedDivision}
-          selectedPassName={selectedPass.name}
+          selectedPassName={isEn ? selectedPass.nameEn : selectedPass.name}
           isStudent={isStudent}
         />
 
@@ -308,7 +345,9 @@ const Registration: React.FC<RegistrationProps> = ({ selectedDivision }) => {
         <div className="mt-8 max-w-4xl mx-auto flex items-start gap-3 text-sm text-tko-muted px-2">
           <Info className="w-4 h-4 text-tko-amber shrink-0 mt-0.5" />
           <p className="leading-relaxed">
-            各組別報名須知：新手、初階、進階、挑戰組不可重複報名。Freestyle PRO 組如人數不足 8 位，則取消 PRO 組，並編列進公開組一起比賽。正式報名表單預計一月初於本頁開放。
+            {isEn
+              ? 'Registration Notes: Players may only enter one tier among Novice, Beginner, Advanced, and Challenge. If Freestyle PRO has fewer than 8 entrants, PRO will be merged into Freestyle Open. Official online registration opens in early January.'
+              : '各組別報名須知：新手、初階、進階、挑戰組不可重複報名。Freestyle PRO 組如人數不足 8 位，則取消 PRO 組，並編列進公開組一起比賽。正式線上報名預計一月初於本頁開放。'}
           </p>
         </div>
       </div>

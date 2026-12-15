@@ -7,6 +7,7 @@ import {
   TRICKS_ANNOUNCED,
   TrickDef,
 } from '../data/eventData';
+import { useLanguage } from '../contexts/LanguageContext';
 
 interface TrickDrawSimulatorProps {
   selectedDivision: DivisionId;
@@ -17,11 +18,12 @@ const TrickDrawSimulator: React.FC<TrickDrawSimulatorProps> = ({
   selectedDivision,
   onDivisionChange,
 }) => {
+  const { isEn } = useLanguage();
   const [includeFinals, setIncludeFinals] = useState(false);
   const [drawnIds, setDrawnIds] = useState<string[]>([]);
   const [currentTrick, setCurrentTrick] = useState<TrickDef | null>(null);
   const [isShuffling, setIsShuffling] = useState(false);
-  const [displayTrickText, setDisplayTrickText] = useState<string>('按下「抽一招練習」模擬 1v1 現場抽招');
+  const [displayTrickText, setDisplayTrickText] = useState<string>('');
   const [attempts, setAttempts] = useState<Array<'hit' | 'miss' | null>>([null, null, null]);
   const [score, setScore] = useState(0);
   const [rounds, setRounds] = useState(0);
@@ -32,12 +34,15 @@ const TrickDrawSimulator: React.FC<TrickDrawSimulatorProps> = ({
   );
   const remaining = pool.filter((t) => !drawnIds.includes(t.id));
 
-  // Reset deck when division or finals toggle changes
+  const idlePrompt = isEn
+    ? 'Press "Draw Trick" to simulate a 1v1 stage draw'
+    : '按下「抽一招練習」模擬 1v1 現場抽招';
+
   useEffect(() => {
     setDrawnIds([]);
     setCurrentTrick(null);
     setAttempts([null, null, null]);
-    setDisplayTrickText('按下「抽一招練習」模擬 1v1 現場抽招');
+    setDisplayTrickText('');
     if (shuffleTimerRef.current) {
       window.clearInterval(shuffleTimerRef.current);
       shuffleTimerRef.current = null;
@@ -63,13 +68,17 @@ const TrickDrawSimulator: React.FC<TrickDrawSimulatorProps> = ({
             </div>
             <div>
               <span className="font-mono text-[11px] font-bold tracking-[0.2em] uppercase text-tko-lemon block">
-                DESIGNATED DRAW SIMULATOR · 互動練招與抽招機
+                {isEn
+                  ? 'DESIGNATED DRAW SIMULATOR'
+                  : 'DESIGNATED DRAW SIMULATOR · 互動練招與抽招機'}
               </span>
               <h3 className="text-xl sm:text-2xl font-bold text-white mt-0.5">
-                2027 指定招式表即將公佈
+                {isEn ? '2027 Official Trick Lists Coming Soon' : '2027 指定招式表即將公佈'}
               </h3>
               <p className="text-sm text-tko-ivory/70 mt-1">
-                待 2027 正式招式公佈後，將同步解鎖「互動練招打勾進度表」與「1v1 指定賽模擬抽招機」。
+                {isEn
+                  ? 'Once the official 2027 trick lists drop, the practice checklist and 1v1 random draw simulator will unlock right here.'
+                  : '待 2027 正式招式公佈後，將同步解鎖「互動練招打勾進度表」與「1v1 指定賽模擬抽招機」。'}
               </p>
             </div>
           </div>
@@ -83,6 +92,8 @@ const TrickDrawSimulator: React.FC<TrickDrawSimulatorProps> = ({
     );
   }
 
+  const getTrickLabel = (trick: TrickDef) => (isEn ? trick.textEn ?? trick.text : trick.text);
+
   const drawTrick = () => {
     if (isShuffling || pool.length === 0) return;
     const activePool = remaining.length > 0 ? remaining : pool;
@@ -95,7 +106,7 @@ const TrickDrawSimulator: React.FC<TrickDrawSimulatorProps> = ({
 
     shuffleTimerRef.current = window.setInterval(() => {
       const randomPreview = pool[Math.floor(Math.random() * pool.length)];
-      setDisplayTrickText(randomPreview.text);
+      setDisplayTrickText(getTrickLabel(randomPreview));
       ticks += 1;
       if (ticks >= 10) {
         if (shuffleTimerRef.current) {
@@ -103,7 +114,7 @@ const TrickDrawSimulator: React.FC<TrickDrawSimulatorProps> = ({
           shuffleTimerRef.current = null;
         }
         setCurrentTrick(picked);
-        setDisplayTrickText(picked.text);
+        setDisplayTrickText(getTrickLabel(picked));
         setDrawnIds(isAutoReset ? [picked.id] : [...drawnIds, picked.id]);
         setIsShuffling(false);
       }
@@ -133,7 +144,7 @@ const TrickDrawSimulator: React.FC<TrickDrawSimulatorProps> = ({
     setAttempts([null, null, null]);
     setScore(0);
     setRounds(0);
-    setDisplayTrickText('按下「抽一招練習」模擬 1v1 現場抽招');
+    setDisplayTrickText('');
   };
 
   const roundFinished = attempts.includes('hit') || attempts.every((a) => a !== null);
@@ -148,10 +159,10 @@ const TrickDrawSimulator: React.FC<TrickDrawSimulatorProps> = ({
           </div>
           <div>
             <span className="font-mono text-[11px] font-bold tracking-[0.2em] uppercase text-tko-lemon block">
-              DESIGNATED DRAW SIMULATOR · 模擬抽招機
+              {isEn ? 'DESIGNATED DRAW SIMULATOR' : 'DESIGNATED DRAW SIMULATOR · 模擬抽招機'}
             </span>
             <h3 className="text-xl sm:text-2xl font-bold text-white">
-              指定賽現場抽籤練習器（3 次機會制）
+              {isEn ? '1v1 Battle Trick Drawer (3-Try Format)' : '指定賽現場抽籤練習器（3 次機會制）'}
             </h3>
           </div>
         </div>
@@ -170,7 +181,7 @@ const TrickDrawSimulator: React.FC<TrickDrawSimulatorProps> = ({
                   : 'bg-white/5 text-tko-ivory/75 border-white/15 hover:border-tko-lemon/50 hover:text-white'
               }`}
             >
-              {div.name}
+              {isEn ? div.nameEn : div.name}
             </button>
           ))}
         </div>
@@ -181,10 +192,12 @@ const TrickDrawSimulator: React.FC<TrickDrawSimulatorProps> = ({
         <div className="lg:col-span-8 bg-white/[0.05] border border-white/15 p-6 sm:p-7">
           <div className="flex flex-wrap items-center justify-between gap-2 mb-4">
             <div className="flex items-center gap-2 font-mono text-xs text-tko-lemon">
-              <span>{currentDivisionMeta.name}</span>
+              <span>{isEn ? currentDivisionMeta.nameEn : currentDivisionMeta.name}</span>
               <span className="text-white/30">|</span>
               <span className="text-white/70">
-                招式池剩餘 {remaining.length} / {pool.length} 招
+                {isEn
+                  ? `${remaining.length} / ${pool.length} tricks left`
+                  : `招式池剩餘 ${remaining.length} / ${pool.length} 招`}
               </span>
             </div>
             <label className="inline-flex items-center gap-2 text-xs text-tko-ivory/80 cursor-pointer select-none">
@@ -194,7 +207,7 @@ const TrickDrawSimulator: React.FC<TrickDrawSimulatorProps> = ({
                 onChange={(e) => setIncludeFinals(e.target.checked)}
                 className="accent-tko-lemon w-3.5 h-3.5"
               />
-              <span>加入決賽 ▲ 招式</span>
+              <span>{isEn ? 'Include ▲ Finals Tricks' : '加入決賽 ▲ 招式'}</span>
             </label>
           </div>
 
@@ -213,7 +226,7 @@ const TrickDrawSimulator: React.FC<TrickDrawSimulatorProps> = ({
                   : 'text-white/50 text-lg sm:text-xl font-medium'
               }`}
             >
-              {displayTrickText}
+              {displayTrickText || idlePrompt}
             </div>
             {currentTrick?.isFinal && !isShuffling && (
               <span className="shrink-0 font-mono text-[11px] font-bold px-2.5 py-1 bg-tko-amber text-white uppercase">
@@ -226,7 +239,7 @@ const TrickDrawSimulator: React.FC<TrickDrawSimulatorProps> = ({
           <div className="mt-5 pt-5 border-t border-white/10 flex flex-wrap items-center justify-between gap-4">
             <div className="flex items-center gap-2.5">
               <span className="font-mono text-[11px] uppercase tracking-wider text-white/55">
-                ATTEMPTS · 3次機會
+                {isEn ? 'ATTEMPTS (3 TRIES)' : 'ATTEMPTS · 3次機會'}
               </span>
               <div className="flex items-center gap-1.5">
                 {attempts.map((a, idx) => (
@@ -256,7 +269,7 @@ const TrickDrawSimulator: React.FC<TrickDrawSimulatorProps> = ({
                   className="inline-flex items-center gap-1.5 px-3.5 py-1.5 bg-tko-lemon text-tko-foil font-bold text-xs tracking-wider disabled:opacity-40 hover:bg-white transition-colors"
                 >
                   <CheckCircle2 className="w-3.5 h-3.5" />
-                  <span>成招 +1</span>
+                  <span>{isEn ? 'Laced +1' : '成招 +1'}</span>
                 </button>
                 <button
                   id="draw-attempt-miss"
@@ -266,7 +279,7 @@ const TrickDrawSimulator: React.FC<TrickDrawSimulatorProps> = ({
                   className="inline-flex items-center gap-1.5 px-3.5 py-1.5 bg-white/10 text-white border border-white/20 font-bold text-xs tracking-wider disabled:opacity-40 hover:bg-tko-amber hover:border-tko-amber transition-colors"
                 >
                   <XCircle className="w-3.5 h-3.5" />
-                  <span>失誤</span>
+                  <span>{isEn ? 'Miss' : '失誤'}</span>
                 </button>
               </div>
             )}
@@ -283,19 +296,31 @@ const TrickDrawSimulator: React.FC<TrickDrawSimulatorProps> = ({
             className="w-full py-4 px-6 bg-tko-lemon text-tko-foil font-heading font-extrabold text-lg tracking-[0.14em] uppercase hover:bg-tko-amber hover:text-white transition-colors flex items-center justify-center gap-2.5 disabled:opacity-75"
           >
             <Dices className={`w-5 h-5 ${isShuffling ? 'animate-spin' : ''}`} />
-            <span>{isShuffling ? '抽招中...' : '抽一招練習 DRAW'}</span>
+            <span>
+              {isShuffling
+                ? isEn
+                  ? 'Drawing...'
+                  : '抽招中...'
+                : isEn
+                  ? 'Draw Trick'
+                  : '抽一招練習 DRAW'}
+            </span>
           </button>
 
           <div className="bg-white/[0.04] border border-white/12 px-5 py-3.5 flex items-center justify-between">
             <div className="flex items-center gap-2">
               <Flame className="w-4 h-4 text-tko-amber" />
-              <span className="font-mono text-xs text-white/70">本次練習戰績</span>
+              <span className="font-mono text-xs text-white/70">
+                {isEn ? 'Session Score' : '本次練習戰績'}
+              </span>
             </div>
             <div className="flex items-baseline gap-2">
               <span className="font-display font-bold text-2xl text-tko-lemon">
                 {score}
               </span>
-              <span className="font-mono text-xs text-white/50">/ {rounds} 輪</span>
+              <span className="font-mono text-xs text-white/50">
+                / {rounds} {isEn ? 'rds' : '輪'}
+              </span>
             </div>
           </div>
 
@@ -305,7 +330,7 @@ const TrickDrawSimulator: React.FC<TrickDrawSimulatorProps> = ({
             className="inline-flex items-center justify-center gap-1.5 text-xs font-mono text-white/55 hover:text-tko-lemon transition-colors py-1"
           >
             <RotateCcw className="w-3.5 h-3.5" />
-            <span>重設抽招池與戰績</span>
+            <span>{isEn ? 'Reset Pool & Score' : '重設抽招池與戰績'}</span>
           </button>
         </div>
       </div>

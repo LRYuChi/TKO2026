@@ -7,22 +7,24 @@ import {
   ScheduleFilterId,
   ScheduleItem,
 } from '../data/eventData';
+import { useLanguage } from '../contexts/LanguageContext';
 
 interface ScheduleProps {
   externalFilter?: DivisionId | null;
 }
 
-const FILTER_OPTIONS: Array<{ id: ScheduleFilterId; label: string }> = [
-  { id: 'all', label: '全部賽程' },
-  { id: 'novice', label: '新手組' },
-  { id: 'beginner', label: '初階組' },
-  { id: 'advanced', label: '進階組' },
-  { id: 'challenge', label: '挑戰組' },
-  { id: 'freestyle', label: 'Freestyle' },
-  { id: 'game', label: '現場趣味遊戲' },
+const FILTER_OPTIONS: Array<{ id: ScheduleFilterId; labelZh: string; labelEn: string }> = [
+  { id: 'all', labelZh: '全部賽程', labelEn: 'All Events' },
+  { id: 'novice', labelZh: '新手組', labelEn: 'Novice' },
+  { id: 'beginner', labelZh: '初階組', labelEn: 'Beginner' },
+  { id: 'advanced', labelZh: '進階組', labelEn: 'Advanced' },
+  { id: 'challenge', labelZh: '挑戰組', labelEn: 'Challenge' },
+  { id: 'freestyle', labelZh: 'Freestyle', labelEn: 'Freestyle' },
+  { id: 'game', labelZh: '現場趣味遊戲', labelEn: 'Mini-Games' },
 ];
 
 const Schedule: React.FC<ScheduleProps> = ({ externalFilter }) => {
+  const { isEn } = useLanguage();
   const [mobileDay, setMobileDay] = useState<1 | 2>(1);
   const [activeFilter, setActiveFilter] = useState<ScheduleFilterId>('all');
   const [onlyShowMatched, setOnlyShowMatched] = useState(false);
@@ -36,36 +38,50 @@ const Schedule: React.FC<ScheduleProps> = ({ externalFilter }) => {
   const googleCalendarUrl =
     'https://calendar.google.com/calendar/render?action=TEMPLATE' +
     '&text=' +
-    encodeURIComponent('2027 TKO 臺灣劍玉公開賽 | Taiwan Kendama Open') +
+    encodeURIComponent(
+      isEn
+        ? '2027 Taiwan Kendama Open (TKO) — Kaohsiung'
+        : '2027 TKO 臺灣劍玉公開賽 | Taiwan Kendama Open'
+    ) +
     '&dates=20270327T020000Z/20270328T093000Z' +
     '&details=' +
     encodeURIComponent(
-      '2027 臺灣劍玉公開賽（速度賽、指定賽、Freestyle Battle）。主辦：South Kendama｜協辦：Central Kendama。官網：https://southkendama.com/'
+      isEn
+        ? '2027 Taiwan Kendama Open (Speed Ladder, Designated 1v1, Freestyle Battle). Organizer: South Kendama | Co-Organizer: Central Kendama. https://southkendama.com/'
+        : '2027 臺灣劍玉公開賽（速度賽、指定賽、Freestyle Battle）。主辦：South Kendama｜協辦：Central Kendama。官網：https://southkendama.com/'
     ) +
     '&location=' +
-    encodeURIComponent('Kaohsiung, Taiwan 高雄');
+    encodeURIComponent('Kaohsiung, Taiwan');
 
   const handleDownloadIcs = () => {
     const ics = [
       'BEGIN:VCALENDAR',
       'VERSION:2.0',
-      'PRODID:-//South Kendama//2027 Taiwan Kendama Open//ZH',
+      'PRODID:-//South Kendama//2027 Taiwan Kendama Open//EN',
       'CALSCALE:GREGORIAN',
       'BEGIN:VEVENT',
       'UID:tko2027-day1@southkendama.com',
       'DTSTART:20270327T020000Z',
       'DTEND:20270327T091500Z',
-      'SUMMARY:2027 TKO 臺灣劍玉公開賽 — Day 1 海選日',
-      'DESCRIPTION:10:00 選手報到，速度賽、指定賽、Freestyle 海選與現場趣味遊戲。',
-      'LOCATION:Kaohsiung, Taiwan 高雄',
+      isEn
+        ? 'SUMMARY:2027 Taiwan Kendama Open — Day 1 Qualifiers'
+        : 'SUMMARY:2027 TKO 臺灣劍玉公開賽 — Day 1 海選日',
+      isEn
+        ? 'DESCRIPTION:10:00 Player Check-In, Speed, Designated & Freestyle Qualifiers, plus venue mini-games.'
+        : 'DESCRIPTION:10:00 選手報到，速度賽、指定賽、Freestyle 海選與現場趣味遊戲。',
+      'LOCATION:Kaohsiung, Taiwan',
       'END:VEVENT',
       'BEGIN:VEVENT',
       'UID:tko2027-day2@southkendama.com',
       'DTSTART:20270328T023000Z',
       'DTEND:20270328T093000Z',
-      'SUMMARY:2027 TKO 臺灣劍玉公開賽 — Day 2 決賽日',
-      'DESCRIPTION:10:30 決賽選手報到，各組總決賽、Freestyle 16 強對決與頒獎典禮。',
-      'LOCATION:Kaohsiung, Taiwan 高雄',
+      isEn
+        ? 'SUMMARY:2027 Taiwan Kendama Open — Day 2 Finals'
+        : 'SUMMARY:2027 TKO 臺灣劍玉公開賽 — Day 2 決賽日',
+      isEn
+        ? 'DESCRIPTION:10:30 Finalists Check-In, Division Finals, Freestyle Top 16 Battles & Awards Ceremony.'
+        : 'DESCRIPTION:10:30 決賽選手報到，各組總決賽、Freestyle 16 強對決與頒獎典禮。',
+      'LOCATION:Kaohsiung, Taiwan',
       'END:VEVENT',
       'END:VCALENDAR',
     ].join('\r\n');
@@ -126,7 +142,7 @@ const Schedule: React.FC<ScheduleProps> = ({ externalFilter }) => {
                     isHighlighted ? 'font-bold' : 'font-medium'
                   }`}
                 >
-                  {item.event}
+                  {isEn ? item.eventEn : item.event}
                 </span>
               </div>
               <span
@@ -134,7 +150,7 @@ const Schedule: React.FC<ScheduleProps> = ({ externalFilter }) => {
                   item.tag
                 )}`}
               >
-                {item.tag}
+                {isEn ? item.tagEn : item.tag}
               </span>
             </div>
           );
@@ -149,21 +165,21 @@ const Schedule: React.FC<ScheduleProps> = ({ externalFilter }) => {
       className="py-24 md:py-28 bg-tko-ivory paper-grain relative overflow-hidden scroll-mt-20"
     >
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
-        {/* Header with 2027 March 27/28 Date Lockup */}
+        {/* Header with March 27/28 Date Lockup */}
         <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-8 pb-10 mb-10 border-b border-tko-foil/12">
           <div>
             <div className="flex items-center gap-3 mb-3">
               <span className="font-mono text-xs font-bold tracking-[0.22em] text-tko-amber uppercase">
-                04 / MY EVENT SCHEDULE
+                04 / EVENT SCHEDULE
               </span>
               <span className="h-[1px] w-8 bg-tko-foil/20" />
             </div>
             <h2 className="text-4xl sm:text-5xl md:text-6xl font-heading font-extrabold text-tko-foil tracking-tight leading-none">
-              活動賽程
+              {isEn ? 'Event Schedule' : '活動賽程'}
             </h2>
           </div>
 
-          {/* 2027 Invitation Date Signature Badge + Calendar Export Actions */}
+          {/* Date Signature Badge + Calendar Export Actions */}
           <div className="flex flex-col sm:flex-row items-start sm:items-center gap-4">
             <div className="flex items-center gap-4 bg-tko-lemon px-6 py-4 border border-tko-foil/15 paper-shadow">
               <span className="font-display font-bold text-6xl leading-[0.78] text-white drop-shadow-[0_1px_2px_rgba(35,31,32,0.2)] select-none">
@@ -194,7 +210,7 @@ const Schedule: React.FC<ScheduleProps> = ({ externalFilter }) => {
                 className="inline-flex items-center justify-center gap-2 px-4 py-2.5 bg-tko-foil text-tko-lemon font-bold text-xs tracking-wider uppercase hover:bg-tko-amber hover:text-white transition-colors"
               >
                 <CalendarPlus className="w-4 h-4" />
-                <span>加入 Google 日曆</span>
+                <span>{isEn ? 'Add to Google Cal' : '加入 Google 日曆'}</span>
               </a>
               <button
                 id="schedule-download-ics"
@@ -203,18 +219,18 @@ const Schedule: React.FC<ScheduleProps> = ({ externalFilter }) => {
                 className="inline-flex items-center justify-center gap-2 px-4 py-2.5 bg-white border border-tko-foil/20 text-tko-foil font-bold text-xs tracking-wider uppercase hover:border-tko-foil hover:bg-tko-lemon/40 transition-colors"
               >
                 <Download className="w-4 h-4" />
-                <span>下載 .ics 行事曆</span>
+                <span>{isEn ? 'Download .ics' : '下載 .ics 行事曆'}</span>
               </button>
             </div>
           </div>
         </div>
 
-        {/* Interactive My Schedule Division Filter Bar */}
+        {/* My Schedule Division Filter Bar */}
         <div className="mb-8 bg-white border border-tko-foil/12 p-4 sm:p-5 flex flex-col md:flex-row md:items-center justify-between gap-4 paper-shadow">
           <div className="flex flex-wrap items-center gap-2">
             <span className="inline-flex items-center gap-1.5 font-mono text-xs font-bold uppercase tracking-wider text-tko-muted mr-1">
               <Filter className="w-3.5 h-3.5 text-tko-amber" />
-              <span>我的組別高亮：</span>
+              <span>{isEn ? 'HIGHLIGHT DIVISION:' : '我的組別高亮：'}</span>
             </span>
             {FILTER_OPTIONS.map((opt) => (
               <button
@@ -228,7 +244,7 @@ const Schedule: React.FC<ScheduleProps> = ({ externalFilter }) => {
                     : 'bg-tko-ivory text-tko-ink border-tko-foil/12 hover:border-tko-foil'
                 }`}
               >
-                {opt.label}
+                {isEn ? opt.labelEn : opt.labelZh}
               </button>
             ))}
           </div>
@@ -241,7 +257,7 @@ const Schedule: React.FC<ScheduleProps> = ({ externalFilter }) => {
                 onChange={(e) => setOnlyShowMatched(e.target.checked)}
                 className="accent-tko-amber w-3.5 h-3.5"
               />
-              <span>只顯示我的時段</span>
+              <span>{isEn ? 'Show matched only' : '只顯示我的時段'}</span>
             </label>
           )}
         </div>
@@ -274,7 +290,7 @@ const Schedule: React.FC<ScheduleProps> = ({ externalFilter }) => {
           </button>
         </div>
 
-        {/* Two-Day Editorial Timetable */}
+        {/* Two-Day Timetable */}
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
           {/* Day 1 Card */}
           <div
@@ -288,7 +304,7 @@ const Schedule: React.FC<ScheduleProps> = ({ externalFilter }) => {
                   DAY 01 · QUALIFIERS
                 </span>
                 <h3 className="text-2xl sm:text-3xl font-bold text-tko-foil mt-1">
-                  海選日
+                  {isEn ? 'Qualifiers Day' : '海選日'}
                 </h3>
               </div>
               <div className="text-right">
@@ -315,7 +331,7 @@ const Schedule: React.FC<ScheduleProps> = ({ externalFilter }) => {
                   DAY 02 · FINALS
                 </span>
                 <h3 className="text-2xl sm:text-3xl font-bold text-white mt-1">
-                  決賽日
+                  {isEn ? 'Finals Day' : '決賽日'}
                 </h3>
               </div>
               <div className="text-right">
@@ -332,7 +348,9 @@ const Schedule: React.FC<ScheduleProps> = ({ externalFilter }) => {
         </div>
 
         <p className="mt-8 text-center font-mono text-xs text-tko-muted tracking-wide">
-          * 實際賽程時間將依現場進度微調，請選手隨時留意大會廣播與現場公告。
+          {isEn
+            ? '* Schedule times are subject to minor adjustments based on live event pacing. Please listen for stage announcements.'
+            : '* 實際賽程時間將依現場進度微調，請選手隨時留意大會廣播與現場公告。'}
         </p>
       </div>
     </section>
