@@ -29,3 +29,8 @@ private-site/
 .env.*
 local-verifier
 .vercel/
+
+# Decrypted edition and temporary unpack directories
+/event-site/
+/.event-site-*/
+/release/*.tmp

@@ -1,21 +1,22 @@
 import React from 'react';
-import ReactDOM from 'react-dom/client';
-import './index.css';
-import App from './App';
+import { createRoot } from 'react-dom/client';
+import EventSite from './event-site/App.jsx';
 
-// An authenticated document restored from browser history must be revalidated.
 window.addEventListener('pageshow', event => {
   if (event.persisted) window.location.reload();
 });
 
-const rootElement = document.getElementById('root');
-if (!rootElement) {
-  throw new Error("Could not find root element to mount to");
+function PreviewLogout({ english }: { english: boolean }) {
+  return (
+    <form method="post" action="/api/gate">
+      <input type="hidden" name="action" value="logout" />
+      <button id="lock-site" type="submit">
+        {english ? 'Exit preview' : '登出預覽'}
+      </button>
+    </form>
+  );
 }
 
-const root = ReactDOM.createRoot(rootElement);
-root.render(
-  <React.StrictMode>
-    <App />
-  </React.StrictMode>
-);
+const root = document.getElementById('root');
+if (!root) throw new Error('Missing app mount');
+createRoot(root).render(<EventSite PreviewLogout={PreviewLogout} />);

@@ -40,6 +40,8 @@ def check(browser, width, height):
                   if local(route.request.url) else route.abort())
     page = context.new_page()
     page.set_default_timeout(8000)
+    errors = []
+    page.on("pageerror", lambda error: errors.append(str(error)))
     urls = []
     page.on("request", lambda request: urls.append(unquote_plus(request.url)))
     password = page.locator("#password")
@@ -85,6 +87,22 @@ def check(browser, width, height):
     assert script.ok and "javascript" in script.headers["content-type"]
     no_store(script)
     assert PASSWORD not in script.text()
+    expect(page).to_have_title(re.compile(r"V7\.1"))
+    expect(page.locator(".v7 .jury__track .jscene")).to_have_count(9)
+    expect(page.locator("#match .av-leaf")).to_have_count(3)
+    expect(page.locator("#match .av-meter")).to_contain_text("/ 06")
+    expect(page.locator(".v7-matrix tbody tr")).to_have_count(3)
+    expect(page.locator(".cover-face")).to_be_visible()
+    page.evaluate("document.fonts.ready")
+    assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
+    page.wait_for_function("Array.from(document.querySelectorAll('.v7-printcrop img')).filter(x => x.naturalWidth).length >= 2")
+    video = page.locator("#practice-player video").first
+    src = video.evaluate("v => v.currentSrc || v.src")
+    assert local(src) and urlsplit(src).path.endswith(".mp4")
+    header = {"Range": "bytes=0-1"}
+    probe = context.request.get(src, headers=header, max_redirects=0)
+    assert probe.status == 206 and len(probe.body()) == 2
+    no_store(probe)
 
     # Make the previous history entry an authenticated document.
     no_store(page.goto(ROOT + "index.html"))
@@ -94,11 +112,13 @@ def check(browser, width, height):
     denied = context.request.get(asset, max_redirects=0)
     assert not denied.ok
     no_store(denied)
+    assert context.request.get(src, headers=header, max_redirects=0).status == 403
     page.go_back()
     locked()
     no_store(page.reload())
     locked()
     assert all(PASSWORD not in url for url in urls)
+    assert not errors, errors
     context.close()
     print(f"maintenance {width}x{height} passed", flush=True)
 

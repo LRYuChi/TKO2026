@@ -42,7 +42,7 @@ export default defineConfig(({ mode }) => ({
       },
     },
   ],
-  base: './',
+  base: '/',
   build: { outDir: 'private-site' },
   server: { headers: { 'Cache-Control': 'private, no-store' } },
 }))

@@ -1,4 +1,4 @@
-import { readFile } from 'node:fs/promises'
+import { readFile, stat } from 'node:fs/promises'
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { allowRequest } from '../maintenance/access.mjs'
@@ -7,10 +7,20 @@ import { allowRequest } from '../maintenance/access.mjs'
 const root = join(process.cwd(), 'private-site')
 const types = {
   css: 'text/css', js: 'text/javascript', svg: 'image/svg+xml', webp: 'image/webp',
-  png: 'image/png', jpg: 'image/jpeg', woff2: 'font/woff2', mp4: 'video/mp4',
+  png: 'image/png', jpg: 'image/jpeg', woff: 'font/woff', woff2: 'font/woff2', mp4: 'video/mp4',
 }
 let page
 const gatePage = () => page ??= readFileSync(join(root, 'maintenance.html'), 'utf8')
+
+// Mobile players probe the first bytes before seeking. HTTP byte offsets are inclusive.
+function videoRange(value, size) {
+  const match = /^bytes=(\d*)-(\d*)$/i.exec(value)
+  if (!match || (!match[1] && !match[2])) return null
+  const [, first, last] = match
+  const start = first ? Number(first) : Math.max(0, size - Number(last))
+  const end = first && last ? Math.min(Number(last), size - 1) : size - 1
+  return start <= end ? { start, end } : null
+}
 
 export default async function handler(req, res) {
   try {
@@ -29,9 +39,34 @@ export default async function handler(req, res) {
     } else if (!['/', '/index.html', '/api/gate'].includes(url.pathname)) {
       return res.writeHead(404).end()
     }
-    const data = await readFile(join(root, file))
+    const path = join(root, file)
+    const video = mime === 'video/mp4'
+    if (req.method === 'HEAD') {
+      const { size } = await stat(path)
+      if (video) res.setHeader('Accept-Ranges', 'bytes')
+      return res.writeHead(200, { 'Content-Type': mime, 'Content-Length': size }).end()
+    }
+    const data = await readFile(path)
+    if (video) {
+      res.setHeader('Accept-Ranges', 'bytes')
+      const range = req.headers.range
+      if (range && /^bytes=/i.test(range) && !req.headers['if-range']) {
+        const part = videoRange(range, data.length)
+        if (!part) {
+          return res.writeHead(416, {
+            'Content-Range': `bytes */${data.length}`, 'Content-Length': 0,
+          }).end()
+        }
+        const { start, end } = part
+        res.writeHead(206, {
+          'Content-Type': mime, 'Content-Length': end - start + 1,
+          'Content-Range': `bytes ${start}-${end}/${data.length}`,
+        })
+        return res.end(data.subarray(start, end + 1))
+      }
+    }
     res.writeHead(200, { 'Content-Type': mime, 'Content-Length': data.length })
-    res.end(req.method === 'HEAD' ? undefined : data)
+    res.end(data)
   } catch (error) {
     if (!res.headersSent) res.writeHead(error.code === 'ENOENT' ? 404 : 500)
     res.end()

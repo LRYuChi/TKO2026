@@ -1,24 +1,7 @@
-<div align="center">
-<img width="1200" height="475" alt="GHBanner" src="https://github.com/user-attachments/assets/0aa67016-6eaf-458a-adb2-6e31a0763ed6" />
-</div>
+# 2027 臺灣劍玉公開賽
 
-# Run and deploy your AI Studio app
+目前的 MASTER 保留伺服器端維護入口。通過驗證後才提供 V7.1 官網、圖片、字型和示範影片。網站使用 React、Master UI 與 GSAP。
 
-This contains everything you need to run your app locally.
+未發布內容存放在加密的 `release/edition.enc`。請在已授權的工作區使用 Node.js 22.13 或更新版本，先執行 `npm ci`，再執行 `npm run dev`。建置、編輯、金鑰輪替和還原方式見[維護入口說明](maintenance/README.md)。
 
-View your app in AI Studio: https://ai.studio/apps/drive/1wg0LkwI_0B481BHut4_-ogRq0Vx8hfwJ
-
-## Run Locally
-
-**Prerequisites:**  Node.js
-
-
-1. Install dependencies:
-   `npm install`
-2. Set the `GEMINI_API_KEY` in [.env.local](.env.local) to your Gemini API key
-3. Run the app:
-   `npm run dev`
-
-## TKO 維護入口
-
-本分支使用伺服器驗證預覽密碼。請先閱讀[本機、Vercel 與還原說明](maintenance/README.md)。原版的純靜態部署流程不適用於這個分支。
+請勿提交解密後的 `event-site/`、`private-site/`、任何環境設定或離線預覽檔。部署須經由 Vercel 的 Node.js Function 或相同的自架驗證服務。

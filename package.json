@@ -4,6 +4,10 @@
   "version": "0.0.0",
   "type": "module",
   "scripts": {
+    "edition:open": "node maintenance/edition.mjs open",
+    "edition:pack": "node maintenance/edition.mjs pack",
+    "predev": "npm run edition:open",
+    "prebuild": "npm run edition:open",
     "dev": "vite",
     "build": "vite build",
     "preview": "node maintenance/server.mjs",
@@ -11,8 +15,10 @@
     "gate:setup": "node maintenance/setup.mjs"
   },
   "dependencies": {
+    "@gsap/react": "2.1.2",
     "@master/icons-react": "1.0.7",
     "@master/ui": "2.4.0",
+    "gsap": "3.15.1",
     "react": "^19.2.1",
     "react-dom": "^19.2.1"
   },
