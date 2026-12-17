@@ -1,0 +1,13 @@
+{
+  "framework": null,
+  "buildCommand": "npm run build",
+  "outputDirectory": "maintenance/public",
+  "functions": {
+    "api/gate.js": { "includeFiles": "private-site/**" }
+  },
+  "rewrites": [
+    { "source": "/assets/:asset", "destination": "/api/gate?asset=:asset" },
+    { "source": "/", "destination": "/api/gate" },
+    { "source": "/index.html", "destination": "/api/gate" }
+  ]
+}

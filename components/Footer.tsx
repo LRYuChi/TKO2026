@@ -231,6 +231,12 @@ const Footer: React.FC = () => {
           }}
         >
           <p>&copy; 2027 Taiwan Kendama Open. All rights reserved.</p>
+          <form method="post" action="/api/gate">
+            <input type="hidden" name="action" value="logout" />
+            <button type="submit" className="btn btn-quiet" id="lock-site" style={{ color: 'var(--tko-lemon)' }}>
+              {isEn ? 'Sign out of preview' : '登出預覽'}
+            </button>
+          </form>
           <p style={{ letterSpacing: '0.14em', textTransform: 'uppercase' }}>
             KAOHSIUNG, TAIWAN · MARCH 27–28, 2027
           </p>

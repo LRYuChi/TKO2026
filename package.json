@@ -6,7 +6,9 @@
   "scripts": {
     "dev": "vite",
     "build": "vite build",
-    "preview": "vite preview"
+    "preview": "node maintenance/server.mjs",
+    "start": "node maintenance/server.mjs",
+    "gate:setup": "node maintenance/setup.mjs"
   },
   "dependencies": {
     "@master/icons-react": "1.0.7",

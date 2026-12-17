@@ -22,3 +22,10 @@ dist-ssr
 *.njsproj
 *.sln
 *.sw?
+
+# Server-only preview files
+private-site/
+.env
+.env.*
+local-verifier
+.vercel/

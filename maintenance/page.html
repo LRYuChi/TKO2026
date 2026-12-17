@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="{{lang}}">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex,nofollow">
+  <meta name="theme-color" content="#e6ee52">
+  <title>2027 臺灣劍玉公開賽 ｜ Taiwan Kendama Open</title>
+  <link rel="icon" href="data:,">
+  <style nonce="{{nonce}}">{{css}}</style>
+</head>
+<body>
+  <main>
+    <div class="print" aria-label="2027 Taiwan Kendama Open">
+      <img class="rings" src="data:image/webp;base64,{{discs}}" alt="">
+      <div class="wordmark" role="img" aria-label="2027 Taiwan Kendama Open">{{logo}}</div>
+      <div class="date">
+        <time datetime="2027-03-27">2027.03.27 <span>—</span> 28</time>
+        <span>KAOHSIUNG<span class="country">, TAIWAN</span></span>
+      </div>
+    </div>
+    <div class="access">
+      <header>
+        <div class="masthead">
+          <svg viewBox="0 0 125.73 26.56" fill="currentColor" aria-hidden="true" > <g transform="translate(290.82, 906.96) rotate(180)"> <path d="M 247.4375 894.402344 C 252.183594 894.402344 255.660156 894.777344 255.660156 897.605469 C 255.660156 899.871094 253.617188 900.234375 253.617188 900.234375 L 288.597656 900.234375 C 288.597656 897.992188 290.324219 887.050781 272.511719 887.050781 C 254.285156 887.050781 246.53125 892.546875 234.261719 893.839844 L 230.40625 895.742188 C 237.417969 895.105469 242.082031 894.402344 247.4375 894.402344 " /> <path d="M 218.210938 880.894531 L 165.59375 880.894531 C 165.59375 881.957031 172.410156 887.960938 183.371094 892.265625 C 186.253906 891.058594 190.28125 890.308594 194.742188 890.308594 C 203.460938 890.308594 210.535156 893.175781 210.609375 896.722656 C 213.539062 896.6875 216.195312 896.613281 218.625 896.515625 L 221.730469 893.421875 C 213.8125 891.753906 211.464844 887.484375 211.464844 885.363281 C 211.464844 881.699219 218.210938 880.894531 218.210938 880.894531 " /> <path d="M 234.261719 893.839844 L 260.527344 880.894531 L 234.28125 880.894531 L 221.726562 893.417969 C 223.785156 893.851562 226.210938 894.113281 229.074219 894.113281 C 230.910156 894.113281 232.625 894.011719 234.261719 893.839844 " /> <path d="M 208.660156 906.457031 L 230.40625 895.742188 C 227.105469 896.039062 223.285156 896.324219 218.628906 896.515625 Z M 208.660156 906.457031 " /> <path d="M 183.371094 892.265625 C 180.589844 893.433594 178.875 895.023438 178.875 896.777344 C 178.875 900.347656 185.980469 903.242188 194.742188 903.242188 C 203.507812 903.242188 210.609375 900.347656 210.609375 896.777344 C 210.609375 896.757812 210.609375 896.738281 210.609375 896.722656 C 209.292969 896.738281 207.921875 896.746094 206.488281 896.746094 C 197.710938 896.746094 189.824219 894.800781 183.371094 892.265625 " /> </g> </svg>
+          <span class="zh">臺灣劍玉公開賽</span>
+          <span class="en">Taiwan Kendama Open</span>
+        </div>
+        <a class="switch" href="/?lang=en" lang="en" hreflang="en" aria-label="English">EN</a>
+        <a class="switch" href="/" lang="zh-Hant" hreflang="zh-Hant" aria-label="繁體中文">中文</a>
+      </header>
+      <section aria-labelledby="title">
+        <div class="status"><span></span>SITE MAINTENANCE</div>
+        <h1 id="title"><span class="zh">官網維護中</span><span class="en">We’ll be back.</span></h1>
+        <p class="intro">
+          <span class="zh">賽事資訊更新中，謝謝你的耐心等候。<br>如有預覽密碼，請在下方輸入。</span>
+          <span class="en">We’re updating the event information. Thanks for your patience. Enter your password for preview access.</span>
+        </p>
+        <form method="post" action="/api/gate">
+          <input type="hidden" name="lang" value="{{lang}}">
+          <label for="password"><span class="zh">預覽密碼</span><span class="en">Preview password</span></label>
+          <div class="field">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4.5" y="10" width="15" height="11" rx="1.6"/><path d="M7.5 10V7a4.5 4.5 0 0 1 9 0v3M12 15v2"/></svg>
+            <input id="password" name="password" type="password" required maxlength="256" autocomplete="current-password"
+              autocapitalize="none" spellcheck="false" aria-invalid="{{invalid}}" aria-describedby="message" {{disabled}}>
+            <button id="reveal" type="button" hidden aria-controls="password" aria-pressed="false">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12Q12-3 22 12Q12 27 2 12Z"/><circle cx="12" cy="12" r="3.1"/><path class="strike" d="M4 4l16 16"/></svg>
+            </button>
+          </div>
+          <p id="message" role="alert">{{error}}</p>
+          <button type="submit" id="enter" {{disabled}}>
+            <span class="zh">進入官網</span><span class="en">Enter site</span>
+            <svg viewBox="0 0 32 24" aria-hidden="true"><path d="M1 12h28m-9-9 9 9-9 9"/></svg>
+          </button>
+        </form>
+      </section>
+      <footer><span>© 2027 SOUTH KENDAMA</span><span class="year">TKO ’27</span></footer>
+    </div>
+  </main>
+  <script nonce="{{nonce}}">
+    const field = document.getElementById('password')
+    const reveal = document.getElementById('reveal')
+    const en = document.documentElement.lang === 'en'
+    reveal.hidden = field.disabled
+    reveal.setAttribute('aria-label', en ? 'Show password' : '顯示密碼')
+    reveal.addEventListener('click', () => {
+      const visible = field.type === 'password'
+      field.type = visible ? 'text' : 'password'
+      reveal.setAttribute('aria-pressed', String(visible))
+    })
+    field.addEventListener('input', () => {
+      field.setAttribute('aria-invalid', 'false')
+      document.getElementById('message').textContent = ''
+    })
+    window.addEventListener('pagehide', () => {
+      field.value = ''
+      field.type = 'password'
+      reveal.setAttribute('aria-pressed', 'false')
+    })
+  </script>
+</body>
+</html>
