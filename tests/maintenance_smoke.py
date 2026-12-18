@@ -87,16 +87,29 @@ def check(browser, width, height):
     assert script.ok and "javascript" in script.headers["content-type"]
     no_store(script)
     assert PASSWORD not in script.text()
-    expect(page).to_have_title(re.compile(r"V7\.1"))
-    expect(page.locator(".v7 .jury__track .jscene")).to_have_count(9)
+    expect(page).to_have_title(re.compile(r"V7\.2"))
+    expect(page.locator(".v7 .jury__track .jscene")).to_have_count(8)
     expect(page.locator("#match .av-leaf")).to_have_count(3)
     expect(page.locator("#match .av-meter")).to_contain_text("/ 06")
     expect(page.locator(".v7-matrix tbody tr")).to_have_count(3)
     expect(page.locator(".cover-face")).to_be_visible()
     page.evaluate("document.fonts.ready")
     assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
+    expect(page.locator(".v7-matrix tbody td")).to_have_count(9)
+    expect(page.locator(".jury-seat")).to_have_count(3)
+    expect(page.locator(".jury-seat button")).to_have_count(2)
+    expect(page.locator(".jury-unannounced")).to_have_count(1)
+    expect(page.locator(".sponsors-more, .tracks")).to_have_count(0)
+    assert not any(re.search(r"\.(?:mp4|jpg)$|/judge-[12]-.*\.webp$", url) for url in urls)
+    page.locator("#judging").evaluate("el => el.scrollIntoView({behavior:'instant'})")
     page.wait_for_function("Array.from(document.querySelectorAll('.v7-printcrop img')).filter(x => x.naturalWidth).length >= 2")
     video = page.locator("#practice-player video").first
+    assert not video.get_attribute("src")
+    page.locator(".lab-row:last-child button[data-clip]").click()
+    page.wait_for_function("""() => {
+      const v = document.querySelector('#practice-player video')
+      return v.currentTime >= 15 && !v.paused
+    }""")
     src = video.evaluate("v => v.currentSrc || v.src")
     assert local(src) and urlsplit(src).path.endswith(".mp4")
     header = {"Range": "bytes=0-1"}
